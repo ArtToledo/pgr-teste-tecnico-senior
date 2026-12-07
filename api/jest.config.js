@@ -2,6 +2,7 @@ const base = {
   rootDir: '.',
   transform: { '^.+\.(t|j)s$': ['@swc/jest'] },
   moduleFileExtensions: ['js', 'json', 'ts'],
+  testRegex: '\\.spec\\.ts$',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@test/(.*)$': '<rootDir>/test/$1',
@@ -17,13 +18,9 @@ const comBanco = {
 
 module.exports = {
   projects: [
-    { ...base, displayName: 'unit', testMatch: ['<rootDir>/test/unit/**/*.spec.ts'] },
-    {
-      ...comBanco,
-      displayName: 'integration',
-      testMatch: ['<rootDir>/test/integration/**/*.spec.ts'],
-    },
-    { ...comBanco, displayName: 'e2e', testMatch: ['<rootDir>/test/e2e/**/*.spec.ts'] },
+    { ...base, displayName: 'unit', roots: ['<rootDir>/test/unit'] },
+    { ...comBanco, displayName: 'integration', roots: ['<rootDir>/test/integration'] },
+    { ...comBanco, displayName: 'e2e', roots: ['<rootDir>/test/e2e'] },
   ],
   collectCoverageFrom: [
     'src/shared/**/*.ts',
