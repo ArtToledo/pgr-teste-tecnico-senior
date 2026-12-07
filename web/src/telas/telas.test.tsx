@@ -1,27 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { comConsultas, respostas } from '../test/consultas';
 import { umaPaginaDeReunioes, umaReuniao } from '../test/contrato';
 import { TelaResumo } from './TelaResumo';
 import { TelaReunioes } from './TelaReunioes';
-
-function comConsultas(conteudo: ReactNode) {
-  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-  return render(<QueryClientProvider client={cliente}>{conteudo}</QueryClientProvider>);
-}
-
-function respostas(...corpos: [status: number, corpo: unknown][]) {
-  const buscar = vi.fn<typeof fetch>();
-  for (const [status, corpo] of corpos) {
-    buscar.mockResolvedValueOnce(new Response(JSON.stringify(corpo), { status }));
-  }
-  vi.stubGlobal('fetch', buscar);
-
-  return buscar;
-}
 
 afterEach(() => {
   vi.unstubAllGlobals();

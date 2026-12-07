@@ -1,10 +1,65 @@
 import type {
+  Escalonamento,
   KpiMedido,
+  PaginaLista,
   PaginaReunioes,
+  Piap,
   ReuniaoListada,
   ResumoReuniao,
   Snapshot,
 } from '../api/contrato';
+
+export function umaPagina<T>(
+  itens: T[],
+  sobrescrita: Partial<PaginaLista<T>> = {},
+): PaginaLista<T> {
+  return {
+    total: itens.length,
+    tempo_ms: 3,
+    consultas_sql: 2,
+    itens,
+    proximo_cursor: null,
+    ...sobrescrita,
+  };
+}
+
+export function umPiap(sobrescrita: Partial<Piap> = {}): Piap {
+  return {
+    id: 1,
+    planta_id: 5,
+    reuniao_id: 2,
+    criado_por: { id: 65, nome: 'Colaborador Simulado 065', cargo: 'Operador de Linha' },
+    problema: 'Desvio operacional #1',
+    impacto: 'Impacto estimado de 5.3%',
+    acao_imediata: 'Contenção imediata',
+    top3: false,
+    go_and_see: false,
+    suporte_solicitado: true,
+    status: 'ABERTO',
+    criado_em: '2026-10-22 08:15:00',
+    escalonamentos: [],
+    comentarios: [],
+    prioridade: 'P2_MEDIA',
+    ...sobrescrita,
+  };
+}
+
+export function umEscalonamento(sobrescrita: Partial<Escalonamento> = {}): Escalonamento {
+  return {
+    id: 1,
+    piap_id: 1,
+    nivel_origem: 'N4',
+    nivel_destino: 'N5',
+    campo_escalonado_id: null,
+    escalonamento_anterior: null,
+    motivo: 'Subida N4->N5 do PIAP #1',
+    criado_em: '2026-10-22 09:00:00',
+    piap_resumo: { problema: 'Desvio operacional #1', status: 'ABERTO', planta_id: 5 },
+    tipo_movimento: 'ESCALONAMENTO_DIRETO',
+    profundidade_cadeia: 1,
+    ...sobrescrita,
+  };
+}
 
 export function umaReuniao(sobrescrita: Partial<ReuniaoListada> = {}): ReuniaoListada {
   return {
