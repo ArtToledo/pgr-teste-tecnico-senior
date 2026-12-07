@@ -85,7 +85,24 @@ deveria morar.
 ## Nomes
 
 - Domínio e casos de uso em português. Arquivos com sufixo do artefato:
-  `*.use-case.ts`, `*.port.ts`, `*.controller.ts`, `*.mapper.ts`, `*.spec.ts`.
+  `*.use-case.ts`, `*.port.ts`, `*.presenter.ts`, `*.prisma-adapter.ts`,
+  `*.controller.ts`, `*.spec.ts`.
+- O mesmo padrão nos três módulos, com o dashboard como exemplo:
+
+  | Artefato | Arquivo | Nome |
+  |---|---|---|
+  | caso de uso | `application/consultar-dashboard-da-planta.use-case.ts` | `ConsultarDashboardDaPlantaUseCase`, recebe `ParametrosDoDashboard` |
+  | porta | `application/consulta-do-dashboard.port.ts` | `ConsultaDoDashboardPort` e o token `CONSULTA_DO_DASHBOARD` |
+  | adaptador | `infrastructure/consulta-do-dashboard.prisma-adapter.ts` | `ConsultaDoDashboardPrisma` |
+  | 404 | `domain/erro-de-planta-inexistente.ts` | `ErroDePlantaInexistente` |
+  | teste de caso de uso ou adaptador | nome do arquivo testado + `.spec.ts` | `consulta-do-dashboard.prisma-adapter.spec.ts` |
+
+- O caso de uso chama o presenter e devolve o JSON pronto; o controller só
+  repassa os parâmetros da requisição.
+- Import da mesma pasta é relativo (`./arquivo`); de qualquer outra pasta, pelo
+  alias (`@/modules/<módulo>/<camada>`, `@/shared/...`). `../` não se usa. O
+  arquivo `*.module.ts` importa as próprias camadas por `./application` e
+  `./infrastructure`.
 - Barrel `index.ts` por pasta.
 - Colunas em `snake_case`, propriedades em `camelCase`.
 - Testes em português, sem acento no código-fonte (texto de usuário e

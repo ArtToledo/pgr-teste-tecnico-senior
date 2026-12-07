@@ -22,7 +22,7 @@ interface GrupoContadoPeloBanco {
 const CONTAR_TUDO = { _all: true } as const;
 
 @Injectable()
-export class PrismaListagemDeReunioes implements ListagemDeReunioesPort {
+export class ListagemDeReunioesPrisma implements ListagemDeReunioesPort {
   constructor(private readonly prisma: PrismaService) {}
 
   async listar(filtro: FiltroDaListagemDeReunioes): Promise<readonly ReuniaoDaListagem[]> {

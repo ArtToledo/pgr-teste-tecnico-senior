@@ -77,7 +77,7 @@ interface LinhaDoComentario {
 }
 
 @Injectable()
-export class PrismaResumoDaReuniao implements ResumoDaReuniaoPort {
+export class ResumoDaReuniaoPrisma implements ResumoDaReuniaoPort {
   constructor(private readonly prisma: PrismaService) {}
 
   async buscar(reuniaoId: number): Promise<DadosDoResumoDaReuniao | null> {

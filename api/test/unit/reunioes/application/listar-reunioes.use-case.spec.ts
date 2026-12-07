@@ -1,12 +1,12 @@
 import {
-  type ConsultaDaListagemDeReunioes,
+  type ParametrosDaListagemDeReunioes,
   ListarReunioesUseCase,
   type ReuniaoDaListagem,
 } from '@/modules/reunioes/application';
 import { Turno } from '@/modules/reunioes/domain';
 import { reuniaoDaListagem, reunioesDaListagem } from '@test/builders/reunioes/reuniao-da-listagem';
 import { MedidorFixo } from '@test/fakes';
-import { ListagemDeReunioesEmMemoria } from '@test/fakes/reunioes/listagem-de-reunioes-em-memoria';
+import { ListagemDeReunioesEmMemoria } from '@test/fakes/reunioes';
 
 function montar(reunioes: readonly ReuniaoDaListagem[] = []) {
   const listagem = new ListagemDeReunioesEmMemoria(reunioes);
@@ -17,7 +17,7 @@ function montar(reunioes: readonly ReuniaoDaListagem[] = []) {
 
   return {
     listagem,
-    listar: (consulta: ConsultaDaListagemDeReunioes = {}) => casoDeUso.execute(consulta),
+    listar: (consulta: ParametrosDaListagemDeReunioes = {}) => casoDeUso.execute(consulta),
   };
 }
 

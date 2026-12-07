@@ -7,7 +7,7 @@ import {
   medicaoDaReuniao,
 } from '@test/builders/reunioes/resumo-da-reuniao';
 import { MedidorFixo } from '@test/fakes';
-import { ResumoDaReuniaoEmMemoria } from '@test/fakes/reunioes/resumo-da-reuniao-em-memoria';
+import { ResumoDaReuniaoEmMemoria } from '@test/fakes/reunioes';
 
 const instante = (texto: string) => new Date(`${texto.replace(' ', 'T')}.000Z`);
 

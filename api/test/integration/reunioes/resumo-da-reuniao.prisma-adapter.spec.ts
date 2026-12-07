@@ -1,4 +1,4 @@
-import { PrismaResumoDaReuniao } from '@/modules/reunioes/infrastructure';
+import { ResumoDaReuniaoPrisma } from '@/modules/reunioes/infrastructure';
 import { dia, instante, MassaDeTeste } from '@test/builders';
 import {
   abrirBancoDeTeste,
@@ -10,14 +10,14 @@ import {
 
 const TETO_DE_COMANDOS_SQL = 9;
 
-describe('PrismaResumoDaReuniao', () => {
+describe('ResumoDaReuniaoPrisma', () => {
   let banco: BancoDeTeste;
   let massa: MassaDeTeste;
-  let resumo: PrismaResumoDaReuniao;
+  let resumo: ResumoDaReuniaoPrisma;
 
   beforeAll(() => {
     banco = abrirBancoDeTeste();
-    resumo = new PrismaResumoDaReuniao(banco.prisma);
+    resumo = new ResumoDaReuniaoPrisma(banco.prisma);
   });
 
   beforeEach(async () => {

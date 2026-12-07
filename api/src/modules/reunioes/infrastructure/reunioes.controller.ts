@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
-  type ConsultaDaListagemDeReunioes,
+  type ParametrosDaListagemDeReunioes,
   type ItemDaListagemDeReunioes,
   ListarReunioesUseCase,
   ResumirReuniaoUseCase,
@@ -17,9 +17,9 @@ export class ReunioesController {
 
   @Get()
   listar(
-    @Query() consulta: ConsultaDaListagemDeReunioes,
+    @Query() parametros: ParametrosDaListagemDeReunioes,
   ): Promise<RespostaPaginada<ItemDaListagemDeReunioes>> {
-    return this.listarReunioes.execute(consulta);
+    return this.listarReunioes.execute(parametros);
   }
 
   @Get(':id/resumo')

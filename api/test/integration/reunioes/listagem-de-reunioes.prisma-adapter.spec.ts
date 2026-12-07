@@ -3,7 +3,7 @@ import {
   type ReuniaoDaListagem,
 } from '@/modules/reunioes/application';
 import { Turno } from '@/modules/reunioes/domain';
-import { PrismaListagemDeReunioes } from '@/modules/reunioes/infrastructure';
+import { ListagemDeReunioesPrisma } from '@/modules/reunioes/infrastructure';
 import { DIA_PADRAO, dia, instante, MassaDeTeste } from '@test/builders';
 import {
   abrirBancoDeTeste,
@@ -26,14 +26,14 @@ const semFiltro: FiltroDaListagemDeReunioes = {
 const ids = (reunioes: readonly ReuniaoDaListagem[]) => reunioes.map((reuniao) => reuniao.id);
 const as = (hora: string) => instante(`${DIA_PADRAO} ${hora}`);
 
-describe('PrismaListagemDeReunioes', () => {
+describe('ListagemDeReunioesPrisma', () => {
   let banco: BancoDeTeste;
   let massa: MassaDeTeste;
-  let listagem: PrismaListagemDeReunioes;
+  let listagem: ListagemDeReunioesPrisma;
 
   beforeAll(() => {
     banco = abrirBancoDeTeste();
-    listagem = new PrismaListagemDeReunioes(banco.prisma);
+    listagem = new ListagemDeReunioesPrisma(banco.prisma);
   });
 
   beforeEach(async () => {

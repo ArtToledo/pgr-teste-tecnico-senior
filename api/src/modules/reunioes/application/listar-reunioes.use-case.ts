@@ -26,7 +26,7 @@ import {
 
 export const LIMITE_PADRAO_DE_REUNIOES = 12;
 
-export interface ConsultaDaListagemDeReunioes extends ConsultaPaginada {
+export interface ParametrosDaListagemDeReunioes extends ConsultaPaginada {
   readonly plantaId?: unknown;
   readonly nivel?: unknown;
   readonly turno?: unknown;
@@ -40,20 +40,20 @@ export class ListarReunioesUseCase {
   ) {}
 
   async execute(
-    consulta: ConsultaDaListagemDeReunioes,
+    parametros: ParametrosDaListagemDeReunioes,
   ): Promise<RespostaPaginada<ItemDaListagemDeReunioes>> {
     const plantaId = lerIdentificadorOpcional(
-      consulta.plantaId,
+      parametros.plantaId,
       (valorRecebido) =>
         new ErroDeParametroInvalido('plantaId inválido', { valor_recebido: valorRecebido }),
     );
-    const nivel = lerNivel(consulta.nivel);
-    const paginacao = lerPaginacao(consulta, LIMITE_PADRAO_DE_REUNIOES);
+    const nivel = lerNivel(parametros.nivel);
+    const paginacao = lerPaginacao(parametros, LIMITE_PADRAO_DE_REUNIOES);
 
     const reunioes = await this.listagem.listar({
       plantaId: plantaId ?? null,
       nivel,
-      turno: Turno.de(lerTextoInformado(consulta.turno)),
+      turno: Turno.de(lerTextoInformado(parametros.turno)),
       aposId: paginacao.cursor,
       quantidade: linhasABuscar(paginacao),
     });

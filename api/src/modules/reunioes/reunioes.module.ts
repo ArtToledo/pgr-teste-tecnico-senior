@@ -6,8 +6,8 @@ import {
   ResumirReuniaoUseCase,
 } from './application';
 import {
-  PrismaListagemDeReunioes,
-  PrismaResumoDaReuniao,
+  ListagemDeReunioesPrisma,
+  ResumoDaReuniaoPrisma,
   ReunioesController,
 } from './infrastructure';
 
@@ -16,8 +16,8 @@ import {
   providers: [
     ListarReunioesUseCase,
     ResumirReuniaoUseCase,
-    { provide: LISTAGEM_DE_REUNIOES, useClass: PrismaListagemDeReunioes },
-    { provide: RESUMO_DA_REUNIAO, useClass: PrismaResumoDaReuniao },
+    { provide: LISTAGEM_DE_REUNIOES, useClass: ListagemDeReunioesPrisma },
+    { provide: RESUMO_DA_REUNIAO, useClass: ResumoDaReuniaoPrisma },
   ],
 })
 export class ReunioesModule {}
