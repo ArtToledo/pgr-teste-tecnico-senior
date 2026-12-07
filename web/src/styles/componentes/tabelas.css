@@ -1,4 +1,5 @@
 .tabela-rolavel {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--linha);
   border-radius: var(--raio-m);
