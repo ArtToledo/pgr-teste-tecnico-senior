@@ -38,7 +38,7 @@ describe('GET /api/escalonamentos', () => {
     await api.app.close();
   });
 
-  it('responde 200 com a trilha no formato do legado e os campos aditivos', async () => {
+  it('responde 200 com a trilha no formato do legado, os campos aditivos e 3 comandos SQL: pagina, PIAPs e cadeia de anteriores', async () => {
     const resposta = await api.requisitar('/api/escalonamentos');
     const corpo = resposta.json<PaginaDeEscalonamentos>();
 
@@ -51,7 +51,7 @@ describe('GET /api/escalonamentos', () => {
       'proximo_cursor',
     ]);
     expect(corpo.total).toBe(4);
-    expect(corpo.consultas_sql).toBeGreaterThan(0);
+    expect(corpo.consultas_sql).toBe(3);
     expect(corpo.itens.map((item) => item.profundidade_cadeia)).toEqual([1, 2, 3, 4]);
     expect(corpo.itens.every((item) => item.tipo_movimento === 'ESCALONAMENTO_DIRETO')).toBe(true);
   });

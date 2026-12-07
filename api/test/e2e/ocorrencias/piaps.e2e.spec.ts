@@ -36,7 +36,7 @@ describe('GET /api/piaps', () => {
     await api.app.close();
   });
 
-  it('responde 200 com a lista no formato do legado e a medicao real', async () => {
+  it('responde 200 com a lista no formato do legado e 3 comandos SQL: PIAPs, escalonamentos e comentarios', async () => {
     const resposta = await api.requisitar('/api/piaps');
     const corpo = resposta.json<PaginaDePiaps>();
 
@@ -49,7 +49,7 @@ describe('GET /api/piaps', () => {
       'proximo_cursor',
     ]);
     expect(corpo.total).toBe(5);
-    expect(corpo.consultas_sql).toBeGreaterThan(0);
+    expect(corpo.consultas_sql).toBe(3);
     expect(corpo.itens.map((piap) => piap.id)).toEqual(ids);
     expect(corpo.proximo_cursor).toBeNull();
   });
