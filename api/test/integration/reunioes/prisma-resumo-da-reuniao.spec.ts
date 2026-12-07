@@ -1,4 +1,4 @@
-import { PrismaResumoDaReuniao } from '@/modules/reunioes/infrastructure/prisma-resumo-da-reuniao.adapter';
+import { PrismaResumoDaReuniao } from '@/modules/reunioes/infrastructure';
 import { dia, instante, MassaDeTeste } from '@test/builders';
 import {
   abrirBancoDeTeste,

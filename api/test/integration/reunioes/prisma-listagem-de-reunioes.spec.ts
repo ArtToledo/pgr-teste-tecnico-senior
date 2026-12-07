@@ -3,7 +3,7 @@ import {
   type ReuniaoDaListagem,
 } from '@/modules/reunioes/application';
 import { Turno } from '@/modules/reunioes/domain';
-import { PrismaListagemDeReunioes } from '@/modules/reunioes/infrastructure/prisma-listagem-de-reunioes.adapter';
+import { PrismaListagemDeReunioes } from '@/modules/reunioes/infrastructure';
 import { DIA_PADRAO, dia, instante, MassaDeTeste } from '@test/builders';
 import {
   abrirBancoDeTeste,
