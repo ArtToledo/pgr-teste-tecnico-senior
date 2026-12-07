@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+if git diff --cached --name-only --diff-filter=ACMR | grep -q '^api/'; then
+  cd api && npm run lint
+fi

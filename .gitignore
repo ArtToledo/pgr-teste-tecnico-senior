@@ -7,3 +7,4 @@ coverage/
 *.tsbuildinfo
 legado/bin/
 legado/obj/
+.claude/worktrees/
