@@ -8,7 +8,7 @@ import {
   limparBanco,
 } from '../support/banco';
 
-const TETO_DE_COMANDOS_SQL = 9;
+const TETO_DE_COMANDOS_SQL = 8;
 
 describe('ResumoDaReuniaoPrisma', () => {
   let banco: BancoDeTeste;

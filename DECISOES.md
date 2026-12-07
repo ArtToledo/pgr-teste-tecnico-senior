@@ -172,8 +172,6 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 
 ## 7. O que eu faria com mais tempo
 
-1. **Tirar o comando evitável do resumo**: buscar escalonamentos só quando há
-   PIAP, e medir de novo o resumo em concorrência 20.
 3. **Rodar a paridade no CI**, com o perfil `legado` do Compose, que o job
    `compose` já builda.
 4. **Benchmark em máquina separada** do cliente, com Postgres fora da VM
@@ -187,9 +185,6 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 
 ## Pendências conhecidas
 
-- **Um comando evitável no resumo.** Quando a reunião não tem PIAP, o `select`
-  aninhado do Prisma ainda emite a busca de escalonamentos com
-  `piap_id IN (NULL)`. O resumo faz 8 comandos onde 7 bastariam nesse caso.
 - **O resumo é a rota que menos ganha no benchmark.** Em concorrência 20, 26×
   em req/s, contra 96× a 147× das listas, e o maior p50 da API (48,4 ms). É a
   rota com mais comandos na API (8) e menos no legado (27,3), então a razão é a

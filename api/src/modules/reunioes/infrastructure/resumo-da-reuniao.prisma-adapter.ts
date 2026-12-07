@@ -237,8 +237,8 @@ export class ResumoDaReuniaoPrisma implements ResumoDaReuniaoPort {
        ORDER BY c.id`;
   }
 
-  private piaps(reuniaoId: bigint): Promise<PiapDaReuniao[]> {
-    return this.prisma.piap.findMany({
+  private async piaps(reuniaoId: bigint): Promise<PiapDaReuniao[]> {
+    const piaps = await this.prisma.piap.findMany({
       where: { reuniaoId },
       orderBy: { id: 'asc' },
       select: {
@@ -252,18 +252,32 @@ export class ResumoDaReuniaoPrisma implements ResumoDaReuniaoPort {
         suporteSolicitado: true,
         status: true,
         criadoEm: true,
-        escalonamentos: {
-          orderBy: { id: 'asc' },
-          select: {
-            id: true,
-            nivelOrigem: true,
-            nivelDestino: true,
-            campoEscalonadoId: true,
-            motivo: true,
-          },
-        },
       },
     });
+
+    if (piaps.length === 0) {
+      return [];
+    }
+
+    const escalonamentos = await this.prisma.escalonamento.findMany({
+      where: { piapId: { in: piaps.map((piap) => piap.id) } },
+      orderBy: { id: 'asc' },
+      select: {
+        id: true,
+        piapId: true,
+        nivelOrigem: true,
+        nivelDestino: true,
+        campoEscalonadoId: true,
+        motivo: true,
+      },
+    });
+
+    return piaps.map((piap) => ({
+      ...piap,
+      escalonamentos: escalonamentos
+        .filter((escalonamento) => escalonamento.piapId === piap.id)
+        .map(({ piapId: _piapId, ...escalonamento }) => escalonamento),
+    }));
   }
 }
 

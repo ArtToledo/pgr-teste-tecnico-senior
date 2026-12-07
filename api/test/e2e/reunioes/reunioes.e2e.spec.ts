@@ -136,7 +136,7 @@ describe('rotas de reunioes', () => {
   });
 
   describe('GET /api/reunioes/:id/resumo', () => {
-    it('responde 200 com o resumo e o numero real de comandos SQL', async () => {
+    it('responde 200 com o resumo e o numero real de comandos SQL, 7 para reuniao sem PIAP', async () => {
       const planta = await massa.planta({ nome: 'Planta Alfa', codigo: 'ALF' });
       const reuniao = await massa.reuniao({ plantaId: planta.id });
 
@@ -144,7 +144,7 @@ describe('rotas de reunioes', () => {
 
       expect(resposta.statusCode).toBe(200);
       expect(resposta.json()).toMatchObject({
-        consultas_sql: 8,
+        consultas_sql: 7,
         reuniao: { id: Number(reuniao.id), planta: { nome: 'Planta Alfa', codigo: 'ALF' } },
         participantes: [],
         presentes: 0,

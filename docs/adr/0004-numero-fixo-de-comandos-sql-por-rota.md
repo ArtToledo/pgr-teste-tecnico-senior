@@ -64,9 +64,12 @@ um interceptor global no início da requisição; o caso de uso lê `tempo_ms` e
   liberou, isto é, no contexto assíncrono de outra requisição. Por isso a
   contagem acontece no ponto da chamada. Um teste de integração prova o
   isolamento com pool de uma conexão e quatro requisições concorrentes.
-- O resumo emite um comando evitável: quando a reunião não tem PIAP, o `select`
-  aninhado do Prisma ainda busca escalonamentos com `piap_id IN (NULL)`. Está
-  nas pendências.
+- O resumo faz 8 comandos quando a reunião tem PIAP e 7 quando não tem. A
+  primeira versão usava o `select` aninhado do Prisma, que buscava
+  escalonamentos com `piap_id IN (NULL)` mesmo sem PIAP; agora os
+  escalonamentos são buscados à parte, só quando há PIAP, e o teste de
+  integração fixa a diferença de exatamente um comando. Na massa do
+  enunciado, 12 000 das 20 000 reuniões não têm PIAP.
 - `tempo_ms` mede do interceptor até a leitura do medidor, como o legado: não
   inclui a serialização da resposta. A latência de ponta a ponta está no
   histograma de `/metrics`.
