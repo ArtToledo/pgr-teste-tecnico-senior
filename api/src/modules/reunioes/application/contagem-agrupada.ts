@@ -1,8 +1,8 @@
 export type Contado<T> = T & { readonly quantidade: number };
 
 export function somarQuantidades<T>(
-  _grupos: readonly Contado<T>[],
-  _criterio: (grupo: T) => boolean = () => true,
+  grupos: readonly Contado<T>[],
+  criterio: (grupo: T) => boolean = () => true,
 ): number {
-  throw new Error('nao implementado');
+  return grupos.reduce((soma, grupo) => (criterio(grupo) ? soma + grupo.quantidade : soma), 0);
 }
