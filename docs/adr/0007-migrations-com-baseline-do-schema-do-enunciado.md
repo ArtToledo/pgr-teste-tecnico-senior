@@ -27,14 +27,43 @@ rodado como `node dist/scripts/migrar.js` pelo serviço `migrator` do Compose e
 por `npm run migrate:deploy`):
 
 ```
-se a tabela reuniao existe e 0_init não está registrada como concluída
+pg_advisory_lock(20261130)
+se alguma das 14 tabelas de 0_init existe e 0_init não está registrada como concluída
+    executa 0_init                        (só CREATE TABLE IF NOT EXISTS)
     prisma migrate resolve --applied 0_init
 prisma migrate deploy
+pg_advisory_unlock(20261130)
 ```
 
 Em banco vazio, `migrate deploy` aplica as duas. Em banco carregado pelos
 scripts, `0_init` é marcada como aplicada e só `1_indices` roda. Rodar de novo
 não muda nada.
+
+**Banco carregado pela metade.** A primeira versão decidia olhando só
+`to_regclass('public.reuniao')`. Se o `schema.sql` parasse no meio (os scripts
+rodam o `psql` com `ON_ERROR_STOP=1`, mas sem `--single-transaction`: o que foi
+criado antes do erro fica), ou se alguém criasse parte das tabelas à mão,
+`0_init` seria marcada e as tabelas
+seguintes nunca seriam criadas. Agora o migrador lê as 14 tabelas do próprio
+arquivo de `0_init` e, se alguma existe, executa `0_init` antes de marcar.
+Como ela é toda `CREATE TABLE IF NOT EXISTS`, criar só o que falta é o mesmo
+que o script do enunciado faria ao rodar de novo; o que já existe, com dados,
+não é tocado. Executar em vez de falhar com mensagem porque a recuperação é
+segura e determinística, e a falha só mandaria o operador rodar o mesmo SQL à
+mão. O que isso não resolve: uma tabela que exista com colunas diferentes do
+enunciado não é corrigida (nenhuma migration alteraria tabela do legado).
+
+**Dois migradores ao mesmo tempo.** A documentação do Prisma 7
+([Development and production, "Advisory locking"](https://www.prisma.io/docs/orm/prisma-migrate/workflows/development-and-production))
+diz que `migrate deploy`, `migrate dev` e `migrate resolve` usam o advisory
+lock do Postgres, com 10 s de espera não configuráveis; ela não publica a
+chave. Isso protege cada comando, não a sequência "inspecionar, completar,
+marcar" do migrador: dois migradores no banco do enunciado viam `0_init` sem
+registro e o segundo `resolve` falhava com `P3008` (reproduzido em teste). O
+migrador toma um advisory lock próprio, de sessão, em volta da sequência
+inteira e do `deploy`; o segundo espera, relê o estado e só roda um `deploy`
+que não tem o que aplicar. No Compose há um `migrator` só; a trava é para
+réplicas e para o CI.
 
 **A carga do Compose é separada e idempotente.** O serviço `carga` usa o `psql`
 da própria imagem do Postgres para carregar `sql/dados` numa única transação,
@@ -43,8 +72,9 @@ regenera os CSVs.
 
 ## Consequências
 
-- Os dois caminhos, e a segunda execução, estão cobertos por teste de
-  integração (`test/integration/db/migracao.spec.ts`). O setup global dos
+- Os dois caminhos, a segunda execução, o banco carregado pela metade e dois
+  migradores em paralelo estão cobertos por teste de integração
+  (`test/integration/db/migracao.spec.ts`). O setup global dos
   testes usa o mesmo migrador, então cada suíte de integração e e2e começa de
   um banco migrado pelo código de produção.
 - Rodar `scripts/carga.*` depois do Compose também funciona: `schema.sql` usa
