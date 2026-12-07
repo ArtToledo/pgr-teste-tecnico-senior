@@ -13,6 +13,8 @@ module.exports = {
         'http',
         'db',
         'metrics',
+        'paridade',
+        'benchmark',
         'web',
         'docker',
         'docs',
