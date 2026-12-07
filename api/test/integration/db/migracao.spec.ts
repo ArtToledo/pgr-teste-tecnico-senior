@@ -37,10 +37,24 @@ const migracoesAplicadas = (url: string) =>
     return rows.map((linha) => linha.migration_name);
   });
 
+const INDICES_DA_MIGRACAO = [
+  'comentario_entidade_tipo_entidade_id_criado_em_id_idx',
+  'dashboard_snapshot_planta_id_periodo_id_idx',
+  'escalonamento_piap_id_id_idx',
+  'indicador_valor_planta_id_periodo_id_idx',
+  'indicador_valor_reuniao_id_idx',
+  'meta_indicador_planta_id_periodo_indicador_id_id_idx',
+  'piap_reuniao_id_idx',
+  'piap_status_normalizado_id_idx',
+  'plano_acao_reuniao_id_idx',
+  'reuniao_nivel_id_idx',
+  'reuniao_planta_id_id_idx',
+];
+
 const indicesCriados = (url: string) =>
   executar(url, async (cliente) => {
     const { rows } = await cliente.query<{ indexname: string }>(
-      "SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND indexname LIKE '%_idx'",
+      "SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND indexname LIKE '%_idx' ORDER BY indexname",
     );
     return rows.map((linha) => linha.indexname);
   });
@@ -52,7 +66,7 @@ describe('migracao do banco', () => {
     await migrarBanco(url, 'pipe');
 
     expect(await migracoesAplicadas(url)).toEqual(['0_init', '1_indices']);
-    expect(await indicesCriados(url)).toHaveLength(12);
+    expect(await indicesCriados(url)).toEqual(INDICES_DA_MIGRACAO);
   });
 
   it('em banco carregado pelo script do enunciado, marca 0_init sem reaplicar e cria so os indices', async () => {
@@ -70,7 +84,7 @@ describe('migracao do banco', () => {
     await migrarBanco(url, 'pipe');
 
     expect(await migracoesAplicadas(url)).toEqual(['0_init', '1_indices']);
-    expect(await indicesCriados(url)).toHaveLength(12);
+    expect(await indicesCriados(url)).toEqual(INDICES_DA_MIGRACAO);
     await expect(
       executar(url, (cliente) => cliente.query('SELECT codigo FROM planta')),
     ).resolves.toMatchObject({ rows: [{ codigo: 'PL-01' }] });
