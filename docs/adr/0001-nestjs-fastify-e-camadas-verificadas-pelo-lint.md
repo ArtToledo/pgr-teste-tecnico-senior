@@ -51,7 +51,7 @@ ou superior. TypeScript fica no 6.0, o último com a API em JS que o
 
 ## Consequências
 
-- O domínio inteiro roda em teste unitário sem nada: 19 suítes e 461 testes em
+- O domínio inteiro roda em teste unitário sem nada: 19 suítes e 466 testes em
   cerca de 4 segundos.
 - A aplicação pode importar Nest (os decorators `@Injectable` e `@Inject`). O
   acoplamento é o decorator, que não decide nada de negócio.

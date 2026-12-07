@@ -22,7 +22,8 @@ limite fixo (12, 15) sem forma de pedir a página seguinte.
 UTC (as colunas não têm fuso), nulo como `""` onde o legado faz isso, ids
 `BIGINT` convertidos para `number`. `tempo_ms` e `consultas_sql` continuam em
 toda resposta, agora medidos ([ADR 4](0004-numero-fixo-de-comandos-sql-por-rota.md)).
-A suíte de paridade confere isso em 221 requisições
+A suíte de paridade confere isso em 224 requisições, e a paginação
+emendando as páginas da API pelo cursor contra a única página do legado
 ([ADR 10](0010-piramide-de-testes-e-paridade-com-o-legado.md)).
 
 **Campo novo é sempre aditivo e vem depois dos do legado.** Nada some, nada

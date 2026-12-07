@@ -41,7 +41,7 @@ conjunto dos indicadores em que maior é melhor, hoje só OEE.
 **O resumo passa a devolver AMARELO para OEE entre 75 e 85.** É uma correção
 declarada: está no [`DECISOES.md`](../../DECISOES.md#4-correções-de-comportamento-declaradas)
 e é uma das divergências declaradas da suíte de paridade, que conta 10 casos
-atingidos nas 221 requisições comparadas.
+atingidos nas 224 requisições comparadas.
 
 Limite, meta e unidade nulos valem 0 e `%`, como o `LerDouble` e o `?? "%"` do
 legado. Isso fica na restauração do `Indicador`, para nenhum adaptador precisar

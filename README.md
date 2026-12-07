@@ -193,14 +193,14 @@ cd api && npm ci && npm test
 
 Roda os três projetos do Jest: unitário, integração e e2e. Integração e e2e
 sobem um Postgres próprio com Testcontainers (precisa de Docker) e aplicam as
-migrations com o mesmo migrador da imagem. Medido nesta máquina: 33 suítes, 584
-testes, 38 segundos.
+migrations com o mesmo migrador da imagem. Medido nesta máquina: 33 suítes, 597
+testes, 49 segundos.
 
 | Comando (em `api/`) | O que roda | Medido |
 |---|---|---|
-| `npm run test:unit` | domínio e casos de uso com dublês em memória | 19 suítes, 461 testes, 4 s |
-| `npm run test:integration` | adaptadores Prisma contra Postgres real, teto de comandos SQL por rota, migrador | 7 suítes, 71 testes, 21 s |
-| `npm run test:e2e` | a API inteira por `app.inject`: status, formato de erro, paginação, `/metrics` | 7 suítes, 52 testes, 10 s |
+| `npm run test:unit` | domínio e casos de uso com dublês em memória | 19 suítes, 466 testes, 4 s |
+| `npm run test:integration` | adaptadores Prisma contra Postgres real, teto de comandos SQL por rota, migrador | 7 suítes, 74 testes, 34 s |
+| `npm run test:e2e` | a API inteira por `app.inject`: status, formato de erro, paginação, `/metrics` | 7 suítes, 57 testes, 16 s |
 | `npm run lint` | ESLint (com as fronteiras de camada), `tsc` e Prettier | — |
 
 Os scripts levam `--experimental-vm-modules` embutido: o Nest 12 é só ESM e o
@@ -223,14 +223,17 @@ docker compose --profile legado up -d --wait
 cd api && npm run test:paridade
 ```
 
-São 221 requisições determinísticas (todas as plantas, níveis, turnos, filtros
+São 224 requisições determinísticas (todas as plantas, níveis, turnos, filtros
 de status e `top3`, pares de nível, 62 resumos espalhados pelos 20 mil ids, e
-os casos de 400, 404 e 405). Todo campo do legado tem de existir na API com o
+os casos de 400, 404 e 405), mais 24 comparações de paginação: o legado não
+pagina, então as páginas da API (`limite` 1, 5 e 100), emendadas pelo
+`proximo_cursor`, têm de repetir a única página dele. Todo campo do legado tem de existir na API com o
 mesmo valor, tipo e posição; `tempo_ms` e `consultas_sql` ficam de fora. Uma
 divergência só passa se estiver declarada em
 `api/test/paridade/divergencias-declaradas.ts`, e o relatório no fim diz
-quantos casos cada uma atingiu. Última execução: 226 testes verdes, com 4
-divergências declaradas atingindo 10, 1, 4 e 4 casos. `LEGADO_URL` e `API_URL`
+quantos casos cada uma atingiu. Última execução: 253 testes verdes, com 8
+divergências declaradas atingindo 10, 1, 4, 4, 2, 1, 0 e 0 casos, e duas sem
+caso comparável. `LEGADO_URL` e `API_URL`
 trocam os endereços.
 
 ### Benchmark e planos de execução
