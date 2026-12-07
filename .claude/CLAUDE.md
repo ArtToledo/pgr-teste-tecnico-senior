@@ -68,6 +68,7 @@ deveria morar.
 | `lerPaginacao`, `linhasABuscar`, `montarPagina`, `respostaPaginada` | `@/shared/application` | `limite` (1 a 100), `cursor` (último id), `proximo_cursor` |
 | `MEDIDOR_DA_REQUISICAO` | `@/shared/application` | `tempo_ms` e `consultas_sql` da requisição |
 | `PrismaService` | `@/shared/prisma` | cliente com o pool que conta cada comando SQL |
+| `MetricsService` | `@/shared/metrics` | `/metrics`: histogramas de duração e de comandos SQL por rota, coletados por hook `onResponse` |
 
 ## Banco
 
@@ -108,6 +109,7 @@ que lança erro, para o type-check do `pre-commit` passar.
 | unit/application | dublês em memória, **não mocks** | `test/unit/<modulo>/application` |
 | integração | Postgres real (Testcontainers) | `test/integration/<modulo>` |
 | e2e | API inteira por `app.inject` | `test/e2e/<modulo>` |
+| paridade | legado e API no ar no mesmo banco (`docker compose --profile legado up -d --wait`) | `test/paridade`, `npm run test:paridade`, fora do `npm test` |
 
 Apoio pronto para usar:
 
@@ -119,6 +121,8 @@ Apoio pronto para usar:
 - `test/e2e/support/app.ts`: `iniciarApp()` sobe o `AppModule` real com
   Fastify, sem porta aberta.
 - `test/fakes/medidor-fixo.ts`: medidor determinístico para testes de aplicação.
+- `test/paridade/divergencias-declaradas.ts`: toda diferença aceita entre legado
+  e API, com o motivo. Divergência fora da lista derruba a paridade.
 
 Todo teste de borda tem nome que diz a borda: "no limite e um acima",
 "exatamente 0,5 acima do anterior".
