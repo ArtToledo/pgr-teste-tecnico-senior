@@ -58,14 +58,10 @@ export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos })
             Troque a origem ou o destino.
           </Vazio>
         }
+        classeDaLista="cartoes cartoes--grade"
+        classeDoItem="cartao"
       >
-        {(escalonamentos) => (
-          <ul className="cartoes cartoes--grade">
-            {escalonamentos.map((escalonamento) => (
-              <CartaoEscalonamento key={escalonamento.id} escalonamento={escalonamento} />
-            ))}
-          </ul>
-        )}
+        {(escalonamento) => <CartaoEscalonamento escalonamento={escalonamento} />}
       </ListaPaginada>
     </>
   );
@@ -76,7 +72,7 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
   const piap = escalonamento.piap_resumo;
 
   return (
-    <li className="cartao">
+    <>
       <div className="cartao__topo">
         <h2 className="cartao__titulo">
           Escalonamento #{escalonamento.id}
@@ -119,6 +115,6 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
         <dt>Registrado em</dt>
         <dd className="tnum">{formatarDataHora(escalonamento.criado_em)}</dd>
       </dl>
-    </li>
+    </>
   );
 }

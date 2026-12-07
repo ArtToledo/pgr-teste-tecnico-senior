@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { lerInteiroPositivo } from '../lib/filtros';
 
 interface PropsCampoPlanta {
@@ -90,11 +90,27 @@ export function BarraDeFiltros({
   children: ReactNode;
   aoLimpar?: (() => void) | undefined;
 }) {
+  const formulario = useRef<HTMLFormElement>(null);
+
+  const limpar = (acao: () => void) => {
+    acao();
+    formulario.current?.querySelector<HTMLElement>('input, select')?.focus();
+  };
+
   return (
-    <form className="filtros" role="search" onSubmit={(evento) => evento.preventDefault()}>
+    <form
+      ref={formulario}
+      className="filtros"
+      role="search"
+      onSubmit={(evento) => evento.preventDefault()}
+    >
       {children}
       {aoLimpar !== undefined && (
-        <button type="button" className="botao botao--discreto filtros__limpar" onClick={aoLimpar}>
+        <button
+          type="button"
+          className="botao botao--discreto filtros__limpar"
+          onClick={() => limpar(aoLimpar)}
+        >
           Limpar filtros
         </button>
       )}

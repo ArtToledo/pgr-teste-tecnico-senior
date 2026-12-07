@@ -72,14 +72,10 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
             Troque o status ou o filtro de top 3.
           </Vazio>
         }
+        classeDaLista="cartoes"
+        classeDoItem="cartao"
       >
-        {(piaps) => (
-          <ul className="cartoes">
-            {piaps.map((piap) => (
-              <CartaoPiap key={piap.id} piap={piap} />
-            ))}
-          </ul>
-        )}
+        {(piap) => <CartaoPiap piap={piap} />}
       </ListaPaginada>
     </>
   );
@@ -87,7 +83,7 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
 
 function CartaoPiap({ piap }: { piap: Piap }) {
   return (
-    <li className="cartao">
+    <>
       <div className="cartao__topo">
         <h2 className="cartao__titulo">PIAP #{piap.id}</h2>
         <Selo rotulo={rotuloStatus(piap.status)} contexto="Status" />
@@ -131,6 +127,6 @@ function CartaoPiap({ piap }: { piap: Piap }) {
           <Comentarios comentarios={piap.comentarios} vazio="Sem comentários." />
         </div>
       </div>
-    </li>
+    </>
   );
 }

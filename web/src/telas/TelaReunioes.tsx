@@ -74,14 +74,10 @@ export function TelaReunioes({ filtro }: { filtro: FiltroReunioes }) {
             Ajuste a planta, o nível ou o turno.
           </Vazio>
         }
+        classeDaLista="cartoes cartoes--grade"
+        classeDoItem="cartao cartao--clicavel"
       >
-        {(reunioes) => (
-          <ul className="cartoes cartoes--grade">
-            {reunioes.map((reuniao) => (
-              <CartaoReuniao key={reuniao.id} reuniao={reuniao} />
-            ))}
-          </ul>
-        )}
+        {(reuniao) => <CartaoReuniao reuniao={reuniao} />}
       </ListaPaginada>
     </>
   );
@@ -89,7 +85,7 @@ export function TelaReunioes({ filtro }: { filtro: FiltroReunioes }) {
 
 function CartaoReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
   return (
-    <li className="cartao cartao--clicavel">
+    <>
       <div className="cartao__topo">
         <Nivel nivel={reuniao.nivel} />
         <h2 className="cartao__titulo">
@@ -147,6 +143,6 @@ function CartaoReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
           </dd>
         </div>
       </dl>
-    </li>
+    </>
   );
 }
