@@ -1,13 +1,11 @@
 import type { FiltroEscalonamentos, FiltroPiaps, FiltroReunioes } from '../api/contrato';
+import { lerInteiroPositivo, lerJanela, lerSimNao } from './filtros';
 import {
-  DIAS_PADRAO,
-  lerDias,
-  lerInteiroPositivo,
-  lerNivel,
-  lerSimNao,
-  lerStatus,
-  lerTurno,
-} from './filtros';
+  OPCOES_DE_NIVEL,
+  OPCOES_DE_STATUS_DO_PIAP,
+  OPCOES_DE_TURNO,
+  lerOpcao,
+} from './opcoes-de-filtro';
 import { montarQuery } from './query';
 
 export const PLANTA_PADRAO = 1;
@@ -15,7 +13,7 @@ export const PLANTA_PADRAO = 1;
 export type Rota =
   | { tela: 'reunioes'; filtro: FiltroReunioes }
   | { tela: 'resumo'; reuniaoId: number }
-  | { tela: 'dashboard'; plantaId: number; dias: number }
+  | { tela: 'dashboard'; plantaId: number; dias: number | undefined }
   | { tela: 'piaps'; filtro: FiltroPiaps }
   | { tela: 'escalonamentos'; filtro: FiltroEscalonamentos }
   | { tela: 'inexistente'; caminho: string };
@@ -34,8 +32,8 @@ export function lerRota(caminho: string, busca: string): Rota {
       tela: 'reunioes',
       filtro: {
         plantaId: lerInteiroPositivo(query.get('plantaId')),
-        nivel: lerNivel(query.get('nivel')),
-        turno: lerTurno(query.get('turno')),
+        nivel: lerOpcao(query.get('nivel'), OPCOES_DE_NIVEL),
+        turno: lerOpcao(query.get('turno'), OPCOES_DE_TURNO),
       },
     };
   }
@@ -52,7 +50,7 @@ export function lerRota(caminho: string, busca: string): Rota {
     const plantaId = segunda === undefined ? PLANTA_PADRAO : lerInteiroPositivo(segunda);
     if (plantaId === undefined) return { tela: 'inexistente', caminho };
 
-    return { tela: 'dashboard', plantaId, dias: lerDias(query.get('dias')) };
+    return { tela: 'dashboard', plantaId, dias: lerJanela(query.get('dias')) };
   }
 
   if (segunda !== undefined) return { tela: 'inexistente', caminho };
@@ -60,7 +58,10 @@ export function lerRota(caminho: string, busca: string): Rota {
   if (primeira === 'piaps') {
     return {
       tela: 'piaps',
-      filtro: { status: lerStatus(query.get('status')), top3: lerSimNao(query.get('top3')) },
+      filtro: {
+        status: lerOpcao(query.get('status'), OPCOES_DE_STATUS_DO_PIAP),
+        top3: lerSimNao(query.get('top3')),
+      },
     };
   }
 
@@ -68,8 +69,8 @@ export function lerRota(caminho: string, busca: string): Rota {
     return {
       tela: 'escalonamentos',
       filtro: {
-        nivelOrigem: lerNivel(query.get('nivelOrigem')),
-        nivelDestino: lerNivel(query.get('nivelDestino')),
+        nivelOrigem: lerOpcao(query.get('nivelOrigem'), OPCOES_DE_NIVEL),
+        nivelDestino: lerOpcao(query.get('nivelDestino'), OPCOES_DE_NIVEL),
       },
     };
   }
@@ -84,9 +85,7 @@ export function enderecoDe(rota: Rota): string {
     case 'resumo':
       return `/reunioes/${rota.reuniaoId}`;
     case 'dashboard':
-      return `/dashboard/${rota.plantaId}${montarQuery({
-        dias: rota.dias === DIAS_PADRAO ? undefined : rota.dias,
-      })}`;
+      return `/dashboard/${rota.plantaId}${montarQuery({ dias: rota.dias })}`;
     case 'piaps':
       return `/piaps${montarQuery({ ...rota.filtro })}`;
     case 'escalonamentos':

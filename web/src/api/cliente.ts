@@ -79,7 +79,7 @@ export const api = {
   resumoDaReuniao: (id: number, sinal?: AbortSignal) =>
     obter<ResumoReuniao>(`/reunioes/${id}/resumo`, sinal),
 
-  dashboard: (plantaId: number, dias: number, sinal?: AbortSignal) =>
+  dashboard: (plantaId: number, dias: number | undefined, sinal?: AbortSignal) =>
     obter<Dashboard>(`/dashboard/${plantaId}${montarQuery({ dias })}`, sinal),
 
   listarPiaps: (filtro: FiltroPiaps, cursor?: number, sinal?: AbortSignal) =>

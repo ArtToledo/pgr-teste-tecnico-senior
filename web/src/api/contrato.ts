@@ -1,8 +1,4 @@
-export const NIVEIS = ['N1', 'N2', 'N3', 'N4', 'N5'] as const;
-export type Nivel = (typeof NIVEIS)[number];
-
-export const TURNOS = ['A', 'B', 'C'] as const;
-export type Turno = (typeof TURNOS)[number];
+import type { Nivel, Turno } from '../lib/opcoes-de-filtro';
 
 export type Semaforo = 'VERDE' | 'AMARELO' | 'VERMELHO';
 
@@ -23,8 +19,6 @@ export type TipoMovimento =
   | 'DEVOLUCAO_NIVEL_INFERIOR'
   | 'INDEFINIDO';
 
-export type Tendencia = 'MELHORA' | 'QUEDA' | 'ESTAVEL';
-
 export interface Medicao {
   tempo_ms: number;
   consultas_sql: number;
@@ -34,11 +28,6 @@ export interface PaginaLista<T> extends Medicao {
   total: number;
   itens: T[];
   proximo_cursor: number | null;
-}
-
-export interface CorpoErro {
-  erro: string;
-  [detalhe: string]: unknown;
 }
 
 export interface ReuniaoListada {

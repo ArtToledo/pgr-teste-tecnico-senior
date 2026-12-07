@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { lerDias, lerInteiroPositivo, lerNivel, lerSimNao, lerStatus, lerTurno } from './filtros';
+import { lerInteiroPositivo, lerJanela, lerSimNao } from './filtros';
+import {
+  OPCOES_DE_NIVEL,
+  OPCOES_DE_STATUS_DO_PIAP,
+  OPCOES_DE_TURNO,
+  lerOpcao,
+} from './opcoes-de-filtro';
 import { montarQuery } from './query';
 import { enderecoDe, lerRota, type Rota } from './rotas';
 
@@ -14,22 +20,14 @@ describe('filtros', () => {
     expect(lerInteiroPositivo(null)).toBeUndefined();
   });
 
-  it('normaliza nivel e rejeita fora de N1 a N5', () => {
-    expect(lerNivel('n3')).toBe('N3');
-    expect(lerNivel('N6')).toBeUndefined();
-    expect(lerNivel('')).toBeUndefined();
-  });
-
-  it('aceita turno por letra ou pelo nome que o legado tambem aceita', () => {
-    expect(lerTurno('a')).toBe('A');
-    expect(lerTurno('TARDE')).toBe('B');
-    expect(lerTurno('noite')).toBe('C');
-    expect(lerTurno('madrugada')).toBeUndefined();
-  });
-
-  it('status segue a mesma regra de caracteres do legado', () => {
-    expect(lerStatus('em_analise')).toBe('EM_ANALISE');
-    expect(lerStatus("ABERTO' OR 1=1")).toBeUndefined();
+  it('filtro da URL so vale se for uma das opcoes que a tela oferece', () => {
+    expect(lerOpcao('n3', OPCOES_DE_NIVEL)).toBe('N3');
+    expect(lerOpcao('N6', OPCOES_DE_NIVEL)).toBeUndefined();
+    expect(lerOpcao('b', OPCOES_DE_TURNO)).toBe('B');
+    expect(lerOpcao('TARDE', OPCOES_DE_TURNO)).toBeUndefined();
+    expect(lerOpcao('em_analise', OPCOES_DE_STATUS_DO_PIAP)).toBe('EM_ANALISE');
+    expect(lerOpcao("ABERTO' OR 1=1", OPCOES_DE_STATUS_DO_PIAP)).toBeUndefined();
+    expect(lerOpcao('', OPCOES_DE_NIVEL)).toBeUndefined();
   });
 
   it('top3 so vale true ou false explicitos', () => {
@@ -38,12 +36,12 @@ describe('filtros', () => {
     expect(lerSimNao('sim')).toBeUndefined();
   });
 
-  it('janela do dashboard fica entre 1 e 30 e cai no padrao fora disso', () => {
-    expect(lerDias('1')).toBe(1);
-    expect(lerDias('30')).toBe(30);
-    expect(lerDias('31')).toBe(10);
-    expect(lerDias('0')).toBe(10);
-    expect(lerDias(null)).toBe(10);
+  it('janela fora das opcoes fica ausente, e a API aplica o padrao dela', () => {
+    expect(lerJanela('1')).toBe(1);
+    expect(lerJanela('30')).toBe(30);
+    expect(lerJanela('31')).toBeUndefined();
+    expect(lerJanela('7')).toBeUndefined();
+    expect(lerJanela(null)).toBeUndefined();
   });
 });
 
@@ -66,7 +64,7 @@ describe('rotas', () => {
   });
 
   it('descarta filtro invalido vindo da URL em vez de mandar para a API', () => {
-    expect(lerRota('/reunioes', '?plantaId=abc&nivel=n2&turno=MANHA')).toEqual({
+    expect(lerRota('/reunioes', '?plantaId=abc&nivel=n2&turno=a')).toEqual({
       tela: 'reunioes',
       filtro: { plantaId: undefined, nivel: 'N2', turno: 'A' },
     });
@@ -75,7 +73,11 @@ describe('rotas', () => {
   it('le resumo e dashboard pelos parametros de caminho', () => {
     expect(lerRota('/reunioes/42', '')).toEqual({ tela: 'resumo', reuniaoId: 42 });
     expect(lerRota('/dashboard/7', '?dias=5')).toEqual({ tela: 'dashboard', plantaId: 7, dias: 5 });
-    expect(lerRota('/dashboard', '')).toEqual({ tela: 'dashboard', plantaId: 1, dias: 10 });
+    expect(lerRota('/dashboard', '')).toEqual({
+      tela: 'dashboard',
+      plantaId: 1,
+      dias: undefined,
+    });
   });
 
   it('marca caminho desconhecido ou id invalido como inexistente', () => {
@@ -97,7 +99,7 @@ describe('rotas', () => {
     expect(lerRota(url.pathname, url.search)).toEqual(rota);
   });
 
-  it('nao poe a janela padrao na URL', () => {
-    expect(enderecoDe({ tela: 'dashboard', plantaId: 1, dias: 10 })).toBe('/dashboard/1');
+  it('sem janela escolhida, a URL nao leva dias e a API decide o padrao', () => {
+    expect(enderecoDe({ tela: 'dashboard', plantaId: 1, dias: undefined })).toBe('/dashboard/1');
   });
 });

@@ -85,8 +85,6 @@ export function textoDoPeriodo(codigo: string): string {
   return PERIODO[codigo.trim().toUpperCase()] ?? humanizar(codigo).toLowerCase();
 }
 
-export const STATUS_PIAP = ['ABERTO', 'EM_ANALISE', 'EM_TRATATIVA', 'CONCLUIDO'] as const;
-
 export const rotuloSemaforo = (codigo: string) => rotular(SEMAFORO, codigo);
 export const rotuloStatusTempo = (codigo: string) => rotular(STATUS_TEMPO, codigo);
 export const rotuloNivelAlerta = (codigo: string) => rotular(NIVEL_ALERTA, codigo);

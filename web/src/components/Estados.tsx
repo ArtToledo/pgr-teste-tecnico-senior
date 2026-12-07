@@ -28,6 +28,24 @@ interface PropsFalha {
   children?: ReactNode;
 }
 
+export function FalhaAoAtualizar({
+  erro,
+  aoTentarNovamente,
+}: {
+  erro: Error | null;
+  aoTentarNovamente: () => void;
+}) {
+  if (erro === null) return null;
+
+  return (
+    <Falha
+      erro={erro}
+      titulo="Não foi possível atualizar. Os dados abaixo são da última consulta que deu certo."
+      aoTentarNovamente={aoTentarNovamente}
+    />
+  );
+}
+
 export function Falha({ erro, titulo, aoTentarNovamente, children }: PropsFalha) {
   const status = erro instanceof ErroApi && erro.status > 0 ? erro.status : undefined;
   const repetivel = !(erro instanceof ErroApi && erro.doCliente);

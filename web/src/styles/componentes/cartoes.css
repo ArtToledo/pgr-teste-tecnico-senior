@@ -1,0 +1,132 @@
+.lista-paginada {
+  display: grid;
+  gap: 12px;
+  transition: opacity var(--rapido);
+}
+
+.lista-paginada[aria-busy='true'],
+.painel[data-atualizando='true'] {
+  opacity: 0.6;
+}
+
+.lista-paginada__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.lista-paginada__mais {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.cartoes {
+  display: grid;
+  gap: 12px;
+}
+
+.cartoes--grade {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+}
+
+.cartoes--grade .metricas {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cartao {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+  box-shadow: var(--sombra);
+  min-width: 0;
+}
+
+.cartao--clicavel:hover {
+  border-color: var(--linha-forte);
+}
+
+.cartao--clicavel:focus-within {
+  border-color: var(--acento);
+}
+
+.cartao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cartao__titulo {
+  font-size: 16px;
+  margin-right: auto;
+}
+
+.cartao__salto {
+  font-family: var(--fonte-mono);
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.cartao__elo {
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.cartao__elo:hover {
+  color: var(--acento);
+  text-decoration: underline;
+}
+
+.cartao__elo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cartao__elo:focus-visible {
+  outline: none;
+}
+
+.cartao__elo:focus-visible::after {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.cartao__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--tinta-suave);
+  font-size: 13.5px;
+}
+
+.cartao__destaque {
+  font-weight: 600;
+}
+
+.cartao__subtitulo {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--apagado);
+  margin-bottom: 8px;
+}
+
+.cartao__colunas {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 760px) {
+  .cartao__colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+}

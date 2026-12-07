@@ -9,17 +9,7 @@
       content="CR Digital: reuniões de rotina, indicadores, PIAPS e escalonamentos."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script>
-      function preferenciaGuardada() {
-        try {
-          return localStorage.getItem('cr-tema');
-        } catch (erro) {
-          return null;
-        }
-      }
-      var tema = preferenciaGuardada();
-      if (tema === 'claro' || tema === 'escuro') document.documentElement.dataset.tema = tema;
-    </script>
+    <script src="/tema.js"></script>
     <title>CR Digital</title>
   </head>
   <body>

@@ -1,3 +1,15 @@
 @import './tokens.css';
 @import './base.css';
-@import './components.css';
+@import './componentes/estrutura.css';
+@import './componentes/topo.css';
+@import './componentes/tela.css';
+@import './componentes/filtros.css';
+@import './componentes/selos.css';
+@import './componentes/estados.css';
+@import './componentes/cartoes.css';
+@import './componentes/metricas.css';
+@import './componentes/tabelas.css';
+@import './componentes/resumo.css';
+@import './componentes/escalonamento.css';
+@import './componentes/dashboard.css';
+@import './componentes/celular.css';

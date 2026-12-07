@@ -6,21 +6,19 @@ import { ListaPaginada } from '../components/ListaPaginada';
 import { Comentarios, MarcadoresPiap } from '../components/Ocorrencias';
 import { Selo } from '../components/Selo';
 import { usePiaps } from '../lib/consultas';
-import { lerSimNao, lerStatus } from '../lib/filtros';
-import { formatarDataHora, textoOuVazio } from '../lib/formatar';
+import { lerSimNao } from '../lib/filtros';
+import { formatarDataHora, idInformado, referenciaA, textoOuVazio } from '../lib/formatar';
 import { Elo, navegar } from '../lib/navegacao';
-import { STATUS_PIAP, rotuloPrioridade, rotuloStatus } from '../lib/rotulos';
+import {
+  OPCOES_DE_STATUS_DO_PIAP,
+  OPCOES_DE_TOP3,
+  comOpcaoTodos,
+  lerOpcao,
+} from '../lib/opcoes-de-filtro';
+import { rotuloPrioridade, rotuloStatus } from '../lib/rotulos';
 
-const OPCOES_STATUS = [
-  { valor: '', texto: 'Todos' },
-  ...STATUS_PIAP.map((status) => ({ valor: status, texto: rotuloStatus(status).texto })),
-];
-
-const OPCOES_TOP3 = [
-  { valor: '', texto: 'Todos' },
-  { valor: 'true', texto: 'Somente top 3' },
-  { valor: 'false', texto: 'Fora do top 3' },
-];
+const OPCOES_STATUS = comOpcaoTodos(OPCOES_DE_STATUS_DO_PIAP);
+const OPCOES_TOP3 = comOpcaoTodos(OPCOES_DE_TOP3);
 
 export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
   const consulta = usePiaps(filtro);
@@ -44,16 +42,8 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
         <Selecao
           rotulo="Status"
           valor={filtro.status ?? ''}
-          opcoes={
-            filtro.status === undefined ||
-            OPCOES_STATUS.some((opcao) => opcao.valor === filtro.status)
-              ? OPCOES_STATUS
-              : [
-                  ...OPCOES_STATUS,
-                  { valor: filtro.status, texto: rotuloStatus(filtro.status).texto },
-                ]
-          }
-          aoMudar={(valor) => filtrar({ status: lerStatus(valor) })}
+          opcoes={OPCOES_STATUS}
+          aoMudar={(valor) => filtrar({ status: lerOpcao(valor, OPCOES_DE_STATUS_DO_PIAP) })}
         />
         <Selecao
           rotulo="Top 3"
@@ -72,14 +62,10 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
             Troque o status ou o filtro de top 3.
           </Vazio>
         }
+        classeDaLista="cartoes"
+        classeDoItem="cartao"
       >
-        {(piaps) => (
-          <ul className="cartoes">
-            {piaps.map((piap) => (
-              <CartaoPiap key={piap.id} piap={piap} />
-            ))}
-          </ul>
-        )}
+        {(piap) => <CartaoPiap piap={piap} />}
       </ListaPaginada>
     </>
   );
@@ -87,7 +73,7 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
 
 function CartaoPiap({ piap }: { piap: Piap }) {
   return (
-    <li className="cartao">
+    <>
       <div className="cartao__topo">
         <h2 className="cartao__titulo">PIAP #{piap.id}</h2>
         <Selo rotulo={rotuloStatus(piap.status)} contexto="Status" />
@@ -98,8 +84,14 @@ function CartaoPiap({ piap }: { piap: Piap }) {
       <p className="cartao__destaque">{piap.problema}</p>
 
       <p className="cartao__meta">
-        <span>Planta #{piap.planta_id}</span>
-        <Elo para={{ tela: 'resumo', reuniaoId: piap.reuniao_id }}>Reunião #{piap.reuniao_id}</Elo>
+        <span>{referenciaA('Planta', piap.planta_id, 'Planta não informada')}</span>
+        {idInformado(piap.reuniao_id) ? (
+          <Elo para={{ tela: 'resumo', reuniaoId: piap.reuniao_id }}>
+            Reunião #{piap.reuniao_id}
+          </Elo>
+        ) : (
+          <span>Reunião não informada</span>
+        )}
         <span>
           {piap.criado_por === null
             ? 'Autor não informado'
@@ -125,6 +117,6 @@ function CartaoPiap({ piap }: { piap: Piap }) {
           <Comentarios comentarios={piap.comentarios} vazio="Sem comentários." />
         </div>
       </div>
-    </li>
+    </>
   );
 }

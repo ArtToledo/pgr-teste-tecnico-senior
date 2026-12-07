@@ -1,27 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { umaPaginaDeReunioes, umaReuniao } from '../test/contrato';
+import { comConsultas, respostas } from '../test/consultas';
+import { umDashboard, umaPaginaDeReunioes, umaReuniao, umResumo } from '../test/contrato';
+import { TelaDashboard } from './TelaDashboard';
 import { TelaResumo } from './TelaResumo';
 import { TelaReunioes } from './TelaReunioes';
-
-function comConsultas(conteudo: ReactNode) {
-  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
-  return render(<QueryClientProvider client={cliente}>{conteudo}</QueryClientProvider>);
-}
-
-function respostas(...corpos: [status: number, corpo: unknown][]) {
-  const buscar = vi.fn<typeof fetch>();
-  for (const [status, corpo] of corpos) {
-    buscar.mockResolvedValueOnce(new Response(JSON.stringify(corpo), { status }));
-  }
-  vi.stubGlobal('fetch', buscar);
-
-  return buscar;
-}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -86,6 +70,68 @@ describe('TelaReunioes', () => {
     expect(screen.getByText('Acima do previsto')).toBeInTheDocument();
     expect(screen.getByText('Alerta moderado')).toBeInTheDocument();
     expect(screen.getByText('1 top 3')).toBeInTheDocument();
+  });
+});
+
+describe('falha ao atualizar em segundo plano', () => {
+  it('mantem a lista ja exibida e avisa, em vez de trocar a tela pelo erro', async () => {
+    respostas([200, umaPaginaDeReunioes()], [500, { erro: 'Erro interno do servidor' }]);
+    const { cliente } = comConsultas(<TelaReunioes filtro={{}} />);
+    expect(await screen.findByRole('link', { name: 'Reunião #10' })).toBeInTheDocument();
+
+    await act(() => cliente.refetchQueries());
+
+    const aviso = await screen.findByRole('alert');
+    expect(screen.getByRole('link', { name: 'Reunião #10' })).toBeInTheDocument();
+    expect(aviso).toHaveTextContent('Não foi possível atualizar');
+    expect(aviso).toHaveTextContent('Erro interno do servidor');
+    expect(within(aviso).getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
+  });
+
+  it('mantem o resumo ja exibido e avisa', async () => {
+    respostas([200, umResumo()], [500, { erro: 'Erro interno do servidor' }]);
+    const { cliente } = comConsultas(<TelaResumo reuniaoId={10} />);
+    expect(await screen.findByRole('heading', { name: 'Reunião #10' })).toBeInTheDocument();
+
+    await act(() => cliente.refetchQueries());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível atualizar');
+    expect(screen.getByRole('heading', { name: 'Reunião #10' })).toBeInTheDocument();
+  });
+
+  it('mantem o dashboard ja exibido e avisa', async () => {
+    respostas([200, umDashboard()], [500, { erro: 'Erro interno do servidor' }]);
+    const { cliente } = comConsultas(<TelaDashboard plantaId={1} dias={10} />);
+    expect(await screen.findByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+
+    await act(() => cliente.refetchQueries());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível atualizar');
+    expect(screen.getByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+  });
+});
+
+describe('ordem e padroes vem da API', () => {
+  it('mostra os pilares na ordem em que a API devolve, sem reordenar', async () => {
+    respostas([200, umResumo()]);
+
+    comConsultas(<TelaResumo reuniaoId={10} />);
+
+    const pilares = await screen.findByRole('list', { name: 'Pilares cronometrados' });
+    expect(
+      within(pilares)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('.pilar__nome')?.textContent),
+    ).toEqual(['Qualidade', 'Segurança', 'Entrega']);
+  });
+
+  it('sem janela escolhida, nao manda dias e deixa a API aplicar o padrao', async () => {
+    const buscar = respostas([200, umDashboard()]);
+
+    comConsultas(<TelaDashboard plantaId={1} dias={undefined} />);
+
+    expect(await screen.findByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+    expect(buscar.mock.calls[0]?.[0]).toBe('/api/dashboard/1');
   });
 });
 

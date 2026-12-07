@@ -12,7 +12,6 @@ interface Props {
   titulo: string;
   serie: PontoSerie[];
   unidade: string;
-  meta?: number | undefined;
 }
 
 export interface Escala {
@@ -30,15 +29,13 @@ export function calcularEscala(valores: readonly number[]): Escala {
   return { minimo: Math.max(piso, minimo - folga), maximo: maximo + folga };
 }
 
-export function GraficoSerie({ titulo, serie, unidade, meta }: Props) {
+export function GraficoSerie({ titulo, serie, unidade }: Props) {
   const idDescricao = useId();
   const [ativo, setAtivo] = useState<number | undefined>(undefined);
 
   if (serie.length === 0) return null;
 
-  const escala = calcularEscala(
-    meta === undefined ? serie.map((p) => p.valor) : [...serie.map((p) => p.valor), meta],
-  );
+  const escala = calcularEscala(serie.map((p) => p.valor));
   const passo = serie.length > 1 ? AREA_X / (serie.length - 1) : 0;
   const xDe = (indice: number) =>
     MARGEM.esquerda + (serie.length > 1 ? indice * passo : AREA_X / 2);
@@ -97,20 +94,6 @@ export function GraficoSerie({ titulo, serie, unidade, meta }: Props) {
             </text>
           </g>
         ))}
-
-        {meta !== undefined && (
-          <g className="grafico__meta">
-            <line
-              x1={MARGEM.esquerda}
-              x2={LARGURA - MARGEM.direita}
-              y1={yDe(meta)}
-              y2={yDe(meta)}
-            />
-            <text x={MARGEM.esquerda + 4} y={yDe(meta) - 4} textAnchor="start">
-              meta {formatarValor(meta, unidade, 1)}
-            </text>
-          </g>
-        )}
 
         <path d={caminho} className="grafico__linha" />
 

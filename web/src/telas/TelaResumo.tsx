@@ -7,7 +7,7 @@ import type {
   ResumoReuniao,
 } from '../api/contrato';
 import { CadeiaDeEscalonamento } from '../components/Escalada';
-import { Carregando, Falha, Vazio } from '../components/Estados';
+import { Carregando, Falha, FalhaAoAtualizar, Vazio } from '../components/Estados';
 import { Medicao } from '../components/Medicao';
 import { Comentarios, MarcadoresPiap } from '../components/Ocorrencias';
 import { Marcador, Nivel, Selo } from '../components/Selo';
@@ -18,10 +18,10 @@ import {
   formatarDuracao,
   formatarHora,
   formatarValor,
+  referenciaA,
   textoOuVazio,
 } from '../lib/formatar';
 import { Elo } from '../lib/navegacao';
-import { pilaresEmOrdem } from '../lib/resumo';
 import { rotuloSemaforo, rotuloStatus, textoDoPeriodo } from '../lib/rotulos';
 
 const VOLTAR = { tela: 'reunioes', filtro: {} } as const;
@@ -36,7 +36,7 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
       </Elo>
       {consulta.isPending ? (
         <Carregando rotulo="Carregando resumo da reunião" linhas={5} />
-      ) : consulta.isError ? (
+      ) : consulta.data === undefined ? (
         <>
           <header className="tela__cabeca">
             <h1>Reunião #{reuniaoId}</h1>
@@ -48,7 +48,13 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
           />
         </>
       ) : (
-        <Resumo resumo={consulta.data} />
+        <>
+          <FalhaAoAtualizar
+            erro={consulta.error}
+            aoTentarNovamente={() => void consulta.refetch()}
+          />
+          <Resumo resumo={consulta.data} />
+        </>
       )}
     </>
   );
@@ -68,7 +74,7 @@ function Resumo({ resumo }: { resumo: ResumoReuniao }) {
         </div>
         <p className="tela__sub">
           {planta === null
-            ? `Planta #${reuniao.planta_id}`
+            ? referenciaA('Planta', reuniao.planta_id, 'Planta não informada')
             : `${textoOuVazio(planta.nome)} (${textoOuVazio(planta.codigo)})`}{' '}
           · {formatarData(reuniao.data_reuniao)}, {reuniao.dia_semana} ·{' '}
           {formatarHora(reuniao.inicio)}–{formatarHora(reuniao.fim)}
@@ -153,8 +159,8 @@ function Pilares({ resumo }: { resumo: ResumoReuniao }) {
   const maior = Math.max(...resumo.pilares.map((pilar) => pilar.timer_segundos), 1);
 
   return (
-    <ol className="pilares">
-      {pilaresEmOrdem(resumo.pilares).map((pilar) => {
+    <ol className="pilares" aria-label="Pilares cronometrados">
+      {resumo.pilares.map((pilar) => {
         const destaque = pilar.descricao === maisDemorado;
 
         return (

@@ -1,0 +1,40 @@
+.tabela-rolavel {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  background: var(--superficie);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabela th,
+.tabela td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--linha);
+  white-space: nowrap;
+}
+
+.tabela thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--apagado);
+  background: var(--superficie-2);
+}
+
+.tabela tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tabela tbody th {
+  font-weight: 600;
+}
+
+.tabela .num {
+  text-align: right;
+}

@@ -1,19 +1,16 @@
-import { NIVEIS, type Escalonamento, type FiltroEscalonamentos } from '../api/contrato';
+import type { Escalonamento, FiltroEscalonamentos } from '../api/contrato';
 import { BarraDeFiltros, Selecao } from '../components/Campos';
 import { TrilhaDeNiveis } from '../components/Escalada';
 import { Vazio } from '../components/Estados';
 import { ListaPaginada } from '../components/ListaPaginada';
 import { Marcador, Selo } from '../components/Selo';
 import { useEscalonamentos } from '../lib/consultas';
-import { lerNivel } from '../lib/filtros';
-import { formatarDataHora, pluralizar, textoOuVazio } from '../lib/formatar';
+import { OPCOES_DE_NIVEL, comOpcaoTodos, lerOpcao } from '../lib/opcoes-de-filtro';
+import { formatarDataHora, pluralizar, referenciaA, textoOuVazio } from '../lib/formatar';
 import { navegar } from '../lib/navegacao';
 import { rotuloStatus, rotuloTipoMovimento } from '../lib/rotulos';
 
-const OPCOES_NIVEL = [
-  { valor: '', texto: 'Todos' },
-  ...NIVEIS.map((nivel) => ({ valor: nivel, texto: nivel })),
-];
+const OPCOES_NIVEL = comOpcaoTodos(OPCOES_DE_NIVEL);
 
 export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos }) {
   const consulta = useEscalonamentos(filtro);
@@ -39,13 +36,13 @@ export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos })
           rotulo="Nível de origem"
           valor={filtro.nivelOrigem ?? ''}
           opcoes={OPCOES_NIVEL}
-          aoMudar={(valor) => filtrar({ nivelOrigem: lerNivel(valor) })}
+          aoMudar={(valor) => filtrar({ nivelOrigem: lerOpcao(valor, OPCOES_DE_NIVEL) })}
         />
         <Selecao
           rotulo="Nível de destino"
           valor={filtro.nivelDestino ?? ''}
           opcoes={OPCOES_NIVEL}
-          aoMudar={(valor) => filtrar({ nivelDestino: lerNivel(valor) })}
+          aoMudar={(valor) => filtrar({ nivelDestino: lerOpcao(valor, OPCOES_DE_NIVEL) })}
         />
       </BarraDeFiltros>
 
@@ -58,14 +55,10 @@ export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos })
             Troque a origem ou o destino.
           </Vazio>
         }
+        classeDaLista="cartoes cartoes--grade"
+        classeDoItem="cartao"
       >
-        {(escalonamentos) => (
-          <ul className="cartoes cartoes--grade">
-            {escalonamentos.map((escalonamento) => (
-              <CartaoEscalonamento key={escalonamento.id} escalonamento={escalonamento} />
-            ))}
-          </ul>
-        )}
+        {(escalonamento) => <CartaoEscalonamento escalonamento={escalonamento} />}
       </ListaPaginada>
     </>
   );
@@ -76,7 +69,7 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
   const piap = escalonamento.piap_resumo;
 
   return (
-    <li className="cartao">
+    <>
       <div className="cartao__topo">
         <h2 className="cartao__titulo">
           Escalonamento #{escalonamento.id}
@@ -102,13 +95,14 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
             ? 'Início da cadeia'
             : `Escalonamento #${anterior.id} (${textoOuVazio(anterior.nivel_origem)} → ${textoOuVazio(anterior.nivel_destino)})`}
         </dd>
-        <dt>PIAP #{escalonamento.piap_id}</dt>
+        <dt>{referenciaA('PIAP', escalonamento.piap_id, 'PIAP não informado')}</dt>
         <dd>
           {piap === null ? (
             'Resumo indisponível'
           ) : (
             <>
-              {textoOuVazio(piap.problema)} · Planta #{piap.planta_id}{' '}
+              {textoOuVazio(piap.problema)} ·{' '}
+              {referenciaA('Planta', piap.planta_id, 'Planta não informada')}{' '}
               {piap.status !== null && (
                 <Selo rotulo={rotuloStatus(piap.status)} contexto="Status do PIAP" />
               )}
@@ -118,6 +112,6 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
         <dt>Registrado em</dt>
         <dd className="tnum">{formatarDataHora(escalonamento.criado_em)}</dd>
       </dl>
-    </li>
+    </>
   );
 }
