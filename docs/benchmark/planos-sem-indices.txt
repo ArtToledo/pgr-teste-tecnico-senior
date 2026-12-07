@@ -1,0 +1,875 @@
+### reunioes: sem filtro
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..1.43 rows=13 width=187) (actual time=0.039..0.052 rows=13 loops=1)
+   Buffers: shared hit=19
+   ->  Nested Loop Left Join  (cost=0.43..1540.10 rows=20000 width=187) (actual time=0.039..0.051 rows=13 loops=1)
+         Buffers: shared hit=19
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..1059.29 rows=20000 width=157) (actual time=0.028..0.029 rows=13 loops=1)
+               Buffers: shared hit=3
+         ->  Memoize  (cost=0.15..0.16 rows=1 width=34) (actual time=0.001..0.001 rows=1 loops=13)
+               Cache Key: r.planta_id
+               Cache Mode: logical
+               Hits: 5  Misses: 8  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=16
+               ->  Index Scan using planta_pkey on planta p  (cost=0.14..0.15 rows=1 width=34) (actual time=0.001..0.001 rows=1 loops=8)
+                     Index Cond: (id = r.planta_id)
+                     Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=243
+ Planning Time: 1.549 ms
+ Execution Time: 0.129 ms
+(18 rows)
+
+### reunioes: plantaId=3
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..9.54 rows=13 width=187) (actual time=0.026..0.046 rows=13 loops=1)
+   Buffers: shared hit=8
+   ->  Nested Loop Left Join  (cost=0.29..1130.28 rows=1587 width=187) (actual time=0.025..0.045 rows=13 loops=1)
+         Buffers: shared hit=8
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..1109.29 rows=1587 width=157) (actual time=0.016..0.032 rows=13 loops=1)
+               Filter: (planta_id = '3'::bigint)
+               Rows Removed by Filter: 154
+               Buffers: shared hit=7
+         ->  Materialize  (cost=0.00..1.15 rows=1 width=34) (actual time=0.001..0.001 rows=1 loops=13)
+               Buffers: shared hit=1
+               ->  Seq Scan on planta p  (cost=0.00..1.15 rows=1 width=34) (actual time=0.003..0.003 rows=1 loops=1)
+                     Filter: (id = '3'::bigint)
+                     Rows Removed by Filter: 2
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.130 ms
+ Execution Time: 0.089 ms
+(18 rows)
+
+### reunioes: plantaId=999 (planta inexistente)
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=779.17..779.17 rows=1 width=187) (actual time=1.618..1.619 rows=0 loops=1)
+   Buffers: shared hit=531
+   ->  Sort  (cost=779.17..779.17 rows=1 width=187) (actual time=1.618..1.618 rows=0 loops=1)
+         Sort Key: r.id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=531
+         ->  Nested Loop Left Join  (cost=0.00..779.16 rows=1 width=187) (actual time=1.575..1.576 rows=0 loops=1)
+               Buffers: shared hit=528
+               ->  Seq Scan on reuniao r  (cost=0.00..778.00 rows=1 width=157) (actual time=1.575..1.575 rows=0 loops=1)
+                     Filter: (planta_id = '999'::bigint)
+                     Rows Removed by Filter: 20000
+                     Buffers: shared hit=528
+               ->  Seq Scan on planta p  (cost=0.00..1.15 rows=1 width=34) (never executed)
+                     Filter: (id = '999'::bigint)
+ Planning Time: 0.089 ms
+ Execution Time: 1.664 ms
+(16 rows)
+
+### reunioes: plantaId=3, cursor=19000
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..10.84 rows=13 width=187) (actual time=0.071..0.092 rows=13 loops=1)
+   Buffers: shared hit=14
+   ->  Nested Loop Left Join  (cost=0.29..64.43 rows=79 width=187) (actual time=0.071..0.090 rows=13 loops=1)
+         Buffers: shared hit=14
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..62.29 rows=79 width=157) (actual time=0.061..0.077 rows=13 loops=1)
+               Index Cond: (id > 19000)
+               Filter: (planta_id = '3'::bigint)
+               Rows Removed by Filter: 224
+               Buffers: shared hit=13
+         ->  Materialize  (cost=0.00..1.15 rows=1 width=34) (actual time=0.001..0.001 rows=1 loops=13)
+               Buffers: shared hit=1
+               ->  Seq Scan on planta p  (cost=0.00..1.15 rows=1 width=34) (actual time=0.003..0.003 rows=1 loops=1)
+                     Filter: (id = '3'::bigint)
+                     Rows Removed by Filter: 2
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.124 ms
+ Execution Time: 0.137 ms
+(19 rows)
+
+### reunioes: nivel=N5
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..15.54 rows=13 width=187) (actual time=0.070..0.116 rows=13 loops=1)
+   Buffers: shared hit=29
+   ->  Nested Loop Left Join  (cost=0.43..1134.77 rows=976 width=187) (actual time=0.069..0.115 rows=13 loops=1)
+         Buffers: shared hit=29
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..1109.29 rows=976 width=157) (actual time=0.052..0.087 rows=13 loops=1)
+               Filter: ((nivel)::text = 'N5'::text)
+               Rows Removed by Filter: 355
+               Buffers: shared hit=13
+         ->  Memoize  (cost=0.15..0.17 rows=1 width=34) (actual time=0.002..0.002 rows=1 loops=13)
+               Cache Key: r.planta_id
+               Cache Mode: logical
+               Hits: 5  Misses: 8  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=16
+               ->  Index Scan using planta_pkey on planta p  (cost=0.14..0.16 rows=1 width=34) (actual time=0.002..0.002 rows=1 loops=8)
+                     Index Cond: (id = r.planta_id)
+                     Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.150 ms
+ Execution Time: 0.155 ms
+(20 rows)
+
+### reunioes: nivel=N5, cursor=19900
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=13.63..13.64 rows=5 width=187) (actual time=0.080..0.081 rows=6 loops=1)
+   Buffers: shared hit=7
+   ->  Sort  (cost=13.63..13.64 rows=5 width=187) (actual time=0.079..0.080 rows=6 loops=1)
+         Sort Key: r.id
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=7
+         ->  Hash Left Join  (cost=1.56..13.57 rows=5 width=187) (actual time=0.050..0.062 rows=6 loops=1)
+               Hash Cond: (r.planta_id = p.id)
+               Buffers: shared hit=7
+               ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..12.29 rows=5 width=157) (actual time=0.022..0.032 rows=6 loops=1)
+                     Index Cond: (id > 19900)
+                     Filter: ((nivel)::text = 'N5'::text)
+                     Rows Removed by Filter: 94
+                     Buffers: shared hit=6
+               ->  Hash  (cost=1.12..1.12 rows=12 width=34) (actual time=0.014..0.014 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on planta p  (cost=0.00..1.12 rows=12 width=34) (actual time=0.003..0.004 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=7
+ Planning Time: 0.220 ms
+ Execution Time: 0.204 ms
+(23 rows)
+
+### reunioes: turno=C
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..2.22 rows=13 width=187) (actual time=0.075..0.098 rows=13 loops=1)
+   Buffers: shared hit=24
+   ->  Nested Loop Left Join  (cost=0.43..1527.29 rows=11111 width=187) (actual time=0.075..0.097 rows=13 loops=1)
+         Buffers: shared hit=24
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..1259.29 rows=11111 width=157) (actual time=0.057..0.069 rows=13 loops=1)
+               Filter: ((EXTRACT(hour FROM inicio) >= '22'::numeric) OR (EXTRACT(hour FROM inicio) < '6'::numeric))
+               Rows Removed by Filter: 43
+               Buffers: shared hit=4
+         ->  Memoize  (cost=0.15..0.16 rows=1 width=34) (actual time=0.002..0.002 rows=1 loops=13)
+               Cache Key: r.planta_id
+               Cache Mode: logical
+               Hits: 3  Misses: 10  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=20
+               ->  Index Scan using planta_pkey on planta p  (cost=0.14..0.15 rows=1 width=34) (actual time=0.002..0.002 rows=1 loops=10)
+                     Index Cond: (id = r.planta_id)
+                     Buffers: shared hit=20
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.144 ms
+ Execution Time: 0.142 ms
+(20 rows)
+
+### reunioes: plantaId=3, nivel=N5, turno=B, cursor=15000
+                                                                                     QUERY PLAN                                                                                      
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..358.95 rows=1 width=187) (actual time=0.134..0.643 rows=6 loops=1)
+   Buffers: shared hit=151
+   ->  Nested Loop Left Join  (cost=0.29..358.95 rows=1 width=187) (actual time=0.134..0.642 rows=6 loops=1)
+         Buffers: shared hit=151
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..357.79 rows=1 width=157) (actual time=0.129..0.630 rows=6 loops=1)
+               Index Cond: (id > 15000)
+               Filter: ((planta_id = '3'::bigint) AND ((nivel)::text = 'N5'::text) AND (EXTRACT(hour FROM inicio) >= '14'::numeric) AND (EXTRACT(hour FROM inicio) < '22'::numeric))
+               Rows Removed by Filter: 4994
+               Buffers: shared hit=145
+         ->  Seq Scan on planta p  (cost=0.00..1.15 rows=1 width=34) (actual time=0.001..0.001 rows=1 loops=6)
+               Filter: (id = '3'::bigint)
+               Rows Removed by Filter: 2
+               Buffers: shared hit=6
+ Planning Time: 0.154 ms
+ Execution Time: 0.697 ms
+(15 rows)
+
+### reunioes: plantaId=12, nivel=N5, turno=C
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..393.38 rows=13 width=187) (actual time=0.032..1.444 rows=13 loops=1)
+   Buffers: shared hit=359
+   ->  Nested Loop Left Join  (cost=0.29..1361.00 rows=45 width=187) (actual time=0.031..1.442 rows=13 loops=1)
+         Buffers: shared hit=359
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..1359.29 rows=45 width=157) (actual time=0.022..1.428 rows=13 loops=1)
+               Filter: ((planta_id = '12'::bigint) AND ((nivel)::text = 'N5'::text) AND ((EXTRACT(hour FROM inicio) >= '22'::numeric) OR (EXTRACT(hour FROM inicio) < '6'::numeric)))
+               Rows Removed by Filter: 12626
+               Buffers: shared hit=358
+         ->  Materialize  (cost=0.00..1.15 rows=1 width=34) (actual time=0.001..0.001 rows=1 loops=13)
+               Buffers: shared hit=1
+               ->  Seq Scan on planta p  (cost=0.00..1.15 rows=1 width=34) (actual time=0.003..0.003 rows=1 loops=1)
+                     Filter: (id = '12'::bigint)
+                     Rows Removed by Filter: 11
+                     Buffers: shared hit=1
+ Planning Time: 0.094 ms
+ Execution Time: 1.488 ms
+(16 rows)
+
+### reunioes: presencas agrupadas
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=146.98..147.50 rows=52 width=29) (actual time=0.062..0.066 rows=47 loops=1)
+   Group Key: reuniao_id, presente, papel
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=30
+   ->  Index Scan using reuniao_usuario_pkey on reuniao_usuario  (cost=0.29..146.46 rows=52 width=21) (actual time=0.036..0.047 rows=52 loops=1)
+         Index Cond: (reuniao_id = ANY ('{1,2,3,4,5,6,7,8,9,10,11,12,13}'::bigint[]))
+         Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=47 read=1
+ Planning Time: 0.318 ms
+ Execution Time: 0.097 ms
+(11 rows)
+
+### reunioes: piaps agrupados
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=395.27..395.53 rows=13 width=17) (actual time=1.023..1.026 rows=12 loops=1)
+   Group Key: reuniao_id, top3
+   Buffers: shared hit=280
+   ->  Sort  (cost=395.27..395.31 rows=13 width=9) (actual time=1.020..1.021 rows=12 loops=1)
+         Sort Key: reuniao_id, top3
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=280
+         ->  Seq Scan on piap  (cost=0.03..395.03 rows=13 width=9) (actual time=0.016..0.984 rows=12 loops=1)
+               Filter: (reuniao_id = ANY ('{1,2,3,4,5,6,7,8,9,10,11,12,13}'::bigint[]))
+               Rows Removed by Filter: 7988
+               Buffers: shared hit=275
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.357 ms
+ Execution Time: 1.057 ms
+(15 rows)
+
+### reunioes: planos agrupados
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=678.27..678.60 rows=13 width=34) (actual time=1.830..1.833 rows=12 loops=1)
+   Group Key: reuniao_id, concluido, status, semaforo
+   Buffers: shared hit=411
+   ->  Sort  (cost=678.27..678.31 rows=13 width=26) (actual time=1.825..1.826 rows=12 loops=1)
+         Sort Key: reuniao_id, concluido, status, semaforo
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=411
+         ->  Seq Scan on plano_acao  (cost=0.03..678.03 rows=13 width=26) (actual time=0.010..1.797 rows=12 loops=1)
+               Filter: (reuniao_id = ANY ('{1,2,3,4,5,6,7,8,9,10,11,12,13}'::bigint[]))
+               Rows Removed by Filter: 17988
+               Buffers: shared hit=408
+ Planning:
+   Buffers: shared hit=38
+ Planning Time: 0.283 ms
+ Execution Time: 1.870 ms
+(15 rows)
+
+### dashboard: planta
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.00..1.15 rows=1 width=34) (actual time=0.006..0.006 rows=1 loops=1)
+   Buffers: shared hit=1
+   ->  Seq Scan on planta  (cost=0.00..1.15 rows=1 width=34) (actual time=0.005..0.005 rows=1 loops=1)
+         Filter: (id = 5)
+         Rows Removed by Filter: 4
+         Buffers: shared hit=1
+ Planning Time: 0.055 ms
+ Execution Time: 0.013 ms
+(8 rows)
+
+### dashboard: snapshots, dias=30
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=488.45..488.52 rows=30 width=179) (actual time=2.699..2.703 rows=30 loops=1)
+   Buffers: shared hit=312
+   ->  Sort  (cost=488.45..490.94 rows=997 width=179) (actual time=2.698..2.700 rows=30 loops=1)
+         Sort Key: periodo DESC, id DESC
+         Sort Method: top-N heapsort  Memory: 38kB
+         Buffers: shared hit=312
+         ->  Seq Scan on dashboard_snapshot  (cost=0.00..459.00 rows=997 width=179) (actual time=0.012..2.435 rows=997 loops=1)
+               Filter: (planta_id = 5)
+               Rows Removed by Filter: 11003
+               Buffers: shared hit=309
+ Planning:
+   Buffers: shared hit=102
+ Planning Time: 0.822 ms
+ Execution Time: 2.746 ms
+(14 rows)
+
+### dashboard: metas do dia
+                                                                                      QUERY PLAN                                                                                       
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Unique  (cost=1838.73..1839.55 rows=106 width=22) (actual time=2.737..2.748 rows=20 loops=1)
+   Buffers: shared hit=478
+   ->  Sort  (cost=1838.73..1839.00 rows=110 width=22) (actual time=2.737..2.740 rows=113 loops=1)
+         Sort Key: indicador_id, periodo, id
+         Sort Method: quicksort  Memory: 30kB
+         Buffers: shared hit=478
+         ->  Seq Scan on meta_indicador  (cost=0.00..1835.00 rows=110 width=22) (actual time=0.034..2.675 rows=113 loops=1)
+               Filter: ((indicador_id IS NOT NULL) AND (planta_id = 5) AND (periodo = ANY ('{2026-12-31,2026-12-30,2026-12-29,2026-12-28,2026-12-27,2026-12-26,2026-12-25}'::date[])))
+               Rows Removed by Filter: 63887
+               Buffers: shared hit=475
+ Planning:
+   Buffers: shared hit=48
+ Planning Time: 0.353 ms
+ Execution Time: 2.779 ms
+(14 rows)
+
+### dashboard: indicadores
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Seq Scan on indicador  (cost=0.00..1.04 rows=4 width=36) (actual time=0.013..0.014 rows=4 loops=1)
+   Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.333 ms
+ Execution Time: 0.021 ms
+(6 rows)
+
+### dashboard: medicoes do dia
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=12844.35..12844.49 rows=56 width=47) (actual time=18.626..18.629 rows=47 loops=1)
+   Sort Key: indicador_valor.periodo, indicador_valor.id
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=6294
+   ->  Nested Loop  (cost=0.29..12842.72 rows=56 width=47) (actual time=0.253..18.585 rows=47 loops=1)
+         Buffers: shared hit=6294
+         ->  Function Scan on unnest dia  (cost=0.00..0.07 rows=7 width=4) (actual time=0.005..0.009 rows=7 loops=1)
+         ->  Limit  (cost=0.29..1834.58 rows=8 width=47) (actual time=0.844..2.651 rows=7 loops=7)
+               Buffers: shared hit=6294
+               ->  Index Scan using indicador_valor_pkey on indicador_valor  (cost=0.29..3439.59 rows=15 width=47) (actual time=0.844..2.649 rows=7 loops=7)
+                     Filter: ((planta_id = 5) AND (periodo = dia.periodo))
+                     Rows Removed by Filter: 35999
+                     Buffers: shared hit=6294
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.379 ms
+ Execution Time: 18.679 ms
+(17 rows)
+
+### piaps: sem filtro
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.44..1.57 rows=13 width=280) (actual time=0.027..0.041 rows=13 loops=1)
+   Buffers: shared hit=25
+   ->  Nested Loop Left Join  (cost=0.44..699.73 rows=8000 width=280) (actual time=0.026..0.039 rows=13 loops=1)
+         Buffers: shared hit=25
+         ->  Index Scan using piap_pkey on piap p  (cost=0.28..494.28 rows=8000 width=236) (actual time=0.014..0.015 rows=13 loops=1)
+               Buffers: shared hit=3
+         ->  Memoize  (cost=0.15..0.18 rows=1 width=48) (actual time=0.001..0.001 rows=1 loops=13)
+               Cache Key: p.criado_por
+               Cache Mode: logical
+               Hits: 2  Misses: 11  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=22
+               ->  Index Scan using pessoa_pkey on pessoa autor  (cost=0.14..0.17 rows=1 width=48) (actual time=0.001..0.001 rows=1 loops=11)
+                     Index Cond: (id = p.criado_por)
+                     Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=83
+ Planning Time: 0.893 ms
+ Execution Time: 0.085 ms
+(18 rows)
+
+### piaps: status=ABERTO
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.44..179.51 rows=13 width=280) (actual time=0.030..0.054 rows=13 loops=1)
+   Buffers: shared hit=26
+   ->  Nested Loop Left Join  (cost=0.44..551.44 rows=40 width=280) (actual time=0.029..0.053 rows=13 loops=1)
+         Buffers: shared hit=26
+         ->  Index Scan using piap_pkey on piap p  (cost=0.28..534.28 rows=40 width=236) (actual time=0.020..0.032 rows=13 loops=1)
+               Filter: (upper((status)::text) = 'ABERTO'::text)
+               Rows Removed by Filter: 21
+               Buffers: shared hit=4
+         ->  Memoize  (cost=0.15..0.67 rows=1 width=48) (actual time=0.001..0.001 rows=1 loops=13)
+               Cache Key: p.criado_por
+               Cache Mode: logical
+               Hits: 2  Misses: 11  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=22
+               ->  Index Scan using pessoa_pkey on pessoa autor  (cost=0.14..0.66 rows=1 width=48) (actual time=0.001..0.001 rows=1 loops=11)
+                     Index Cond: (id = p.criado_por)
+                     Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.119 ms
+ Execution Time: 0.094 ms
+(20 rows)
+
+### piaps: status=CONCLUIDO, cursor=7900
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=19.04..19.05 rows=1 width=280) (actual time=0.103..0.105 rows=13 loops=1)
+   Buffers: shared hit=9
+   ->  Sort  (cost=19.04..19.05 rows=1 width=280) (actual time=0.103..0.104 rows=13 loops=1)
+         Sort Key: p.id
+         Sort Method: quicksort  Memory: 32kB
+         Buffers: shared hit=9
+         ->  Hash Right Join  (cost=13.54..19.03 rows=1 width=280) (actual time=0.075..0.094 rows=14 loops=1)
+               Hash Cond: (autor.id = p.criado_por)
+               Buffers: shared hit=9
+               ->  Seq Scan on pessoa autor  (cost=0.00..4.80 rows=180 width=48) (actual time=0.002..0.010 rows=180 loops=1)
+                     Buffers: shared hit=3
+               ->  Hash  (cost=13.53..13.53 rows=1 width=236) (actual time=0.057..0.057 rows=14 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                     Buffers: shared hit=6
+                     ->  Index Scan using piap_pkey on piap p  (cost=0.28..13.53 rows=1 width=236) (actual time=0.016..0.047 rows=14 loops=1)
+                           Index Cond: (id > 7900)
+                           Filter: (upper((status)::text) = 'CONCLUIDO'::text)
+                           Rows Removed by Filter: 86
+                           Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.183 ms
+ Execution Time: 0.159 ms
+(23 rows)
+
+### piaps: status=INEXISTENTE
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.44..179.51 rows=13 width=280) (actual time=2.284..2.285 rows=0 loops=1)
+   Buffers: shared hit=298
+   ->  Nested Loop Left Join  (cost=0.44..551.44 rows=40 width=280) (actual time=2.283..2.284 rows=0 loops=1)
+         Buffers: shared hit=298
+         ->  Index Scan using piap_pkey on piap p  (cost=0.28..534.28 rows=40 width=236) (actual time=2.283..2.283 rows=0 loops=1)
+               Filter: (upper((status)::text) = 'INEXISTENTE'::text)
+               Rows Removed by Filter: 8000
+               Buffers: shared hit=298
+         ->  Memoize  (cost=0.15..0.67 rows=1 width=48) (never executed)
+               Cache Key: p.criado_por
+               Cache Mode: logical
+               ->  Index Scan using pessoa_pkey on pessoa autor  (cost=0.14..0.66 rows=1 width=48) (never executed)
+                     Index Cond: (id = p.criado_por)
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.115 ms
+ Execution Time: 2.354 ms
+(17 rows)
+
+### piaps: top3=true, status=EM_ANALISE, cursor=6000
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=148.36..148.37 rows=3 width=280) (actual time=0.553..0.555 rows=13 loops=1)
+   Buffers: shared hit=79
+   ->  Sort  (cost=148.36..148.37 rows=3 width=280) (actual time=0.553..0.554 rows=13 loops=1)
+         Sort Key: p.id
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=79
+         ->  Hash Left Join  (cost=7.33..148.34 rows=3 width=280) (actual time=0.073..0.514 rows=132 loops=1)
+               Hash Cond: (p.criado_por = autor.id)
+               Buffers: shared hit=79
+               ->  Index Scan using piap_pkey on piap p  (cost=0.28..141.28 rows=3 width=236) (actual time=0.020..0.438 rows=132 loops=1)
+                     Index Cond: (id > 6000)
+                     Filter: (top3 AND (upper((status)::text) = 'EM_ANALISE'::text))
+                     Rows Removed by Filter: 1868
+                     Buffers: shared hit=76
+               ->  Hash  (cost=4.80..4.80 rows=180 width=48) (actual time=0.045..0.045 rows=180 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 23kB
+                     Buffers: shared hit=3
+                     ->  Seq Scan on pessoa autor  (cost=0.00..4.80 rows=180 width=48) (actual time=0.003..0.014 rows=180 loops=1)
+                           Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.163 ms
+ Execution Time: 0.625 ms
+(23 rows)
+
+### piaps: comentarios recentes
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=990.85..990.88 rows=13 width=157) (actual time=14.965..14.969 rows=8 loops=1)
+   Sort Key: alvo.piap_id, recente.criado_em DESC, recente.id DESC
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=7099
+   ->  Nested Loop  (cost=919.04..990.61 rows=13 width=157) (actual time=2.046..14.938 rows=8 loops=1)
+         Buffers: shared hit=7096
+         ->  Function Scan on unnest alvo  (cost=0.00..0.13 rows=13 width=8) (actual time=0.010..0.014 rows=13 loops=1)
+         ->  Hash Right Join  (cost=919.04..924.52 rows=1 width=149) (actual time=1.134..1.140 rows=1 loops=13)
+               Hash Cond: (autor.id = recente.pessoa_id)
+               Buffers: shared hit=7096
+               ->  Seq Scan on pessoa autor  (cost=0.00..4.80 rows=180 width=29) (actual time=0.002..0.009 rows=180 loops=8)
+                     Buffers: shared hit=24
+               ->  Hash  (cost=919.02..919.02 rows=1 width=128) (actual time=1.125..1.125 rows=1 loops=13)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=7072
+                     ->  Subquery Scan on recente  (cost=919.01..919.02 rows=1 width=128) (actual time=1.113..1.114 rows=1 loops=13)
+                           Buffers: shared hit=7072
+                           ->  Limit  (cost=919.01..919.01 rows=1 width=128) (actual time=1.113..1.113 rows=1 loops=13)
+                                 Buffers: shared hit=7072
+                                 ->  Sort  (cost=919.01..919.01 rows=1 width=128) (actual time=1.106..1.106 rows=1 loops=13)
+                                       Sort Key: c.criado_em DESC, c.id DESC
+                                       Sort Method: quicksort  Memory: 25kB
+                                       Buffers: shared hit=7072
+                                       ->  Seq Scan on comentario c  (cost=0.00..919.00 rows=1 width=128) (actual time=0.759..1.096 rows=1 loops=13)
+                                             Filter: (((entidade_tipo)::text = 'PIAP'::text) AND (entidade_id = alvo.piap_id))
+                                             Rows Removed by Filter: 24999
+                                             Buffers: shared hit=7072
+ Planning:
+   Buffers: shared hit=61
+ Planning Time: 0.524 ms
+ Execution Time: 15.067 ms
+(31 rows)
+
+### piaps: escalonamentos
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=445.84..445.89 rows=21 width=121) (actual time=1.052..1.054 rows=20 loops=1)
+   Sort Key: id
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=247
+   ->  Seq Scan on escalonamento  (cost=0.03..445.38 rows=21 width=121) (actual time=0.803..1.042 rows=20 loops=1)
+         Filter: (piap_id = ANY ('{6001,6002,6010,6021,6034,6040,6055,6062,6065,6068,6069,6073,6077}'::bigint[]))
+         Rows Removed by Filter: 13203
+         Buffers: shared hit=247
+ Planning:
+   Buffers: shared hit=49
+ Planning Time: 0.505 ms
+ Execution Time: 1.078 ms
+(12 rows)
+
+### escalonamentos: sem filtro
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..1.02 rows=16 width=121) (actual time=0.030..0.033 rows=16 loops=1)
+   Buffers: shared hit=3
+   ->  Index Scan using escalonamento_pkey on escalonamento  (cost=0.29..604.63 rows=13223 width=121) (actual time=0.029..0.031 rows=16 loops=1)
+         Buffers: shared hit=3
+ Planning Time: 0.068 ms
+ Execution Time: 0.052 ms
+(6 rows)
+
+### escalonamentos: nivelOrigem=N1
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..4.67 rows=16 width=121) (actual time=0.022..0.033 rows=16 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan using escalonamento_pkey on escalonamento  (cost=0.29..637.69 rows=2324 width=121) (actual time=0.021..0.032 rows=16 loops=1)
+         Filter: ((nivel_origem)::text = 'N1'::text)
+         Rows Removed by Filter: 87
+         Buffers: shared hit=4
+ Planning Time: 0.052 ms
+ Execution Time: 0.057 ms
+(8 rows)
+
+### escalonamentos: nivelOrigem=N4, cursor=13000
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..5.07 rows=16 width=121) (actual time=0.015..0.021 rows=16 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan using escalonamento_pkey on escalonamento  (cost=0.29..16.72 rows=55 width=121) (actual time=0.015..0.020 rows=16 loops=1)
+         Index Cond: (id > 13000)
+         Filter: ((nivel_origem)::text = 'N4'::text)
+         Rows Removed by Filter: 39
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.083 ms
+ Execution Time: 0.033 ms
+(11 rows)
+
+### escalonamentos: nivelDestino=N5
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..3.42 rows=16 width=121) (actual time=0.012..0.017 rows=16 loops=1)
+   Buffers: shared hit=3
+   ->  Index Scan using escalonamento_pkey on escalonamento  (cost=0.29..637.69 rows=3258 width=121) (actual time=0.012..0.016 rows=16 loops=1)
+         Filter: ((nivel_destino)::text = 'N5'::text)
+         Rows Removed by Filter: 31
+         Buffers: shared hit=3
+ Planning Time: 0.033 ms
+ Execution Time: 0.034 ms
+(8 rows)
+
+### escalonamentos: nivelOrigem=N1, nivelDestino=N5
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..19.01 rows=16 width=121) (actual time=1.064..1.064 rows=0 loops=1)
+   Buffers: shared hit=285
+   ->  Index Scan using escalonamento_pkey on escalonamento  (cost=0.29..670.75 rows=573 width=121) (actual time=1.063..1.063 rows=0 loops=1)
+         Filter: (((nivel_origem)::text = 'N1'::text) AND ((nivel_destino)::text = 'N5'::text))
+         Rows Removed by Filter: 13223
+         Buffers: shared hit=285
+ Planning Time: 0.035 ms
+ Execution Time: 1.080 ms
+(8 rows)
+
+### escalonamentos: nivelOrigem=N2, nivelDestino=N3, cursor=10000
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..12.73 rows=16 width=121) (actual time=0.021..0.028 rows=16 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan using escalonamento_pkey on escalonamento  (cost=0.29..176.80 rows=227 width=121) (actual time=0.021..0.027 rows=16 loops=1)
+         Index Cond: (id > 10000)
+         Filter: (((nivel_origem)::text = 'N2'::text) AND ((nivel_destino)::text = 'N3'::text))
+         Rows Removed by Filter: 36
+         Buffers: shared hit=4
+ Planning Time: 0.070 ms
+ Execution Time: 0.051 ms
+(9 rows)
+
+### escalonamentos: resumo dos piaps
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Index Scan using piap_pkey on piap  (cost=0.28..56.80 rows=16 width=90) (actual time=0.019..0.034 rows=16 loops=1)
+   Index Cond: (id = ANY ('{6049,6056,6057,6060,6061,6064,6066,6068,6070,6072,6073,6075,6077,6078,6079,6080}'::bigint[]))
+   Buffers: shared hit=34
+ Planning Time: 0.056 ms
+ Execution Time: 0.055 ms
+(5 rows)
+
+### escalonamentos: cadeia recursiva
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Unique  (cost=1493.09..1495.54 rows=196 width=40) (actual time=0.088..0.095 rows=20 loops=1)
+   Buffers: shared hit=48
+   CTE cadeia
+     ->  Recursive Union  (cost=0.29..1481.71 rows=196 width=26) (actual time=0.016..0.054 rows=20 loops=1)
+           Buffers: shared hit=48
+           ->  Index Scan using escalonamento_pkey on escalonamento e  (cost=0.29..64.84 rows=16 width=26) (actual time=0.016..0.029 rows=16 loops=1)
+                 Index Cond: (id = ANY ('{13000,13010,13020,13030,13040,13050,13060,13070,13080,13090,13100,13110,13120,13130,13140,13150}'::bigint[]))
+                 Buffers: shared hit=36
+           ->  Nested Loop  (cost=0.29..141.49 rows=18 width=26) (actual time=0.005..0.006 rows=1 loops=3)
+                 Buffers: shared hit=12
+                 ->  WorkTable Scan on cadeia cadeia_1  (cost=0.00..4.00 rows=18 width=12) (actual time=0.001..0.001 rows=1 loops=3)
+                       Filter: ((salto < 4) AND (campo_escalonado_id > 0))
+                       Rows Removed by Filter: 5
+                 ->  Index Scan using escalonamento_pkey on escalonamento e_1  (cost=0.29..7.64 rows=1 width=22) (actual time=0.003..0.003 rows=1 loops=4)
+                       Index Cond: (id = cadeia_1.campo_escalonado_id)
+                       Buffers: shared hit=12
+   ->  Sort  (cost=11.38..11.87 rows=196 width=40) (actual time=0.088..0.089 rows=20 loops=1)
+         Sort Key: cadeia.id, cadeia.nivel_origem, cadeia.nivel_destino, cadeia.campo_escalonado_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=48
+         ->  CTE Scan on cadeia  (cost=0.00..3.92 rows=196 width=40) (actual time=0.018..0.063 rows=20 loops=1)
+               Buffers: shared hit=48
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.274 ms
+ Execution Time: 0.240 ms
+(26 rows)
+
+### resumo: reuniao
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Hash Right Join  (cost=8.32..9.48 rows=1 width=187) (actual time=0.031..0.043 rows=1 loops=1)
+   Hash Cond: (p.id = r.planta_id)
+   Buffers: shared hit=4
+   ->  Seq Scan on planta p  (cost=0.00..1.12 rows=12 width=34) (actual time=0.003..0.004 rows=12 loops=1)
+         Buffers: shared hit=1
+   ->  Hash  (cost=8.30..8.30 rows=1 width=157) (actual time=0.018..0.018 rows=1 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=3
+         ->  Index Scan using reuniao_pkey on reuniao r  (cost=0.29..8.30 rows=1 width=157) (actual time=0.011..0.011 rows=1 loops=1)
+               Index Cond: (id = 12345)
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.137 ms
+ Execution Time: 0.079 ms
+(15 rows)
+
+### resumo: participantes
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=18.99..19.00 rows=4 width=90) (actual time=0.066..0.067 rows=4 loops=1)
+   Sort Key: ru.pessoa_id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=6
+   ->  Hash Right Join  (cost=13.66..18.95 rows=4 width=90) (actual time=0.042..0.058 rows=4 loops=1)
+         Hash Cond: (pe.id = ru.pessoa_id)
+         Buffers: shared hit=6
+         ->  Seq Scan on pessoa pe  (cost=0.00..4.80 rows=180 width=77) (actual time=0.002..0.009 rows=180 loops=1)
+               Buffers: shared hit=3
+         ->  Hash  (cost=13.61..13.61 rows=4 width=17) (actual time=0.031..0.031 rows=4 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=3
+               ->  Index Scan using reuniao_usuario_pkey on reuniao_usuario ru  (cost=0.29..13.61 rows=4 width=17) (actual time=0.024..0.025 rows=4 loops=1)
+                     Index Cond: (reuniao_id = 12345)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.176 ms
+ Execution Time: 0.095 ms
+(19 rows)
+
+### resumo: pilares
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Merge Left Join  (cost=1.56..18.52 rows=6 width=66) (actual time=0.049..0.053 rows=6 loops=1)
+   Merge Cond: (rp.pilar_id = pi.id)
+   Buffers: shared hit=5
+   ->  Index Scan using reuniao_pilar_pkey on reuniao_pilar rp  (cost=0.42..17.27 rows=6 width=55) (actual time=0.032..0.033 rows=6 loops=1)
+         Index Cond: (reuniao_id = 12345)
+         Buffers: shared hit=4
+   ->  Sort  (cost=1.14..1.15 rows=6 width=15) (actual time=0.015..0.015 rows=6 loops=1)
+         Sort Key: pi.id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=1
+         ->  Seq Scan on pilar pi  (cost=0.00..1.06 rows=6 width=15) (actual time=0.002..0.003 rows=6 loops=1)
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=66
+ Planning Time: 0.465 ms
+ Execution Time: 0.071 ms
+(16 rows)
+
+### resumo: indicadores com a meta do dia
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=4219.62..4219.63 rows=3 width=93) (actual time=5.691..5.693 rows=3 loops=1)
+   Sort Key: iv.id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1506
+   ->  Nested Loop Left Join  (cost=0.29..4219.59 rows=3 width=93) (actual time=0.714..5.680 rows=3 loops=1)
+         Buffers: shared hit=1506
+         ->  Nested Loop Left Join  (cost=0.00..2249.19 rows=3 width=79) (actual time=0.596..5.205 rows=3 loops=1)
+               Join Filter: (i.id = iv.indicador_id)
+               Buffers: shared hit=1449
+               ->  Seq Scan on indicador_valor iv  (cost=0.00..2248.00 rows=3 width=47) (actual time=0.586..5.190 rows=3 loops=1)
+                     Filter: (reuniao_id = 12345)
+                     Rows Removed by Filter: 63997
+                     Buffers: shared hit=1448
+               ->  Materialize  (cost=0.00..1.06 rows=4 width=36) (actual time=0.003..0.003 rows=1 loops=3)
+                     Buffers: shared hit=1
+                     ->  Seq Scan on indicador i  (cost=0.00..1.04 rows=4 width=36) (actual time=0.002..0.002 rows=1 loops=1)
+                           Buffers: shared hit=1
+         ->  Limit  (cost=0.29..656.79 rows=1 width=14) (actual time=0.156..0.156 rows=1 loops=3)
+               Buffers: shared hit=57
+               ->  Index Scan using meta_indicador_pkey on meta_indicador mi  (cost=0.29..2626.29 rows=4 width=14) (actual time=0.156..0.156 rows=1 loops=3)
+                     Filter: ((planta_id = 11) AND (indicador_id = iv.indicador_id) AND (periodo = iv.periodo))
+                     Rows Removed by Filter: 1668
+                     Buffers: shared hit=57
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.190 ms
+ Execution Time: 5.765 ms
+(27 rows)
+
+### resumo: planos de acao
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=640.06..640.06 rows=1 width=173) (actual time=1.073..1.074 rows=1 loops=1)
+   Sort Key: pa.id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=411
+   ->  Nested Loop Left Join  (cost=0.00..640.05 rows=1 width=173) (actual time=0.789..1.061 rows=1 loops=1)
+         Join Filter: (pe.id = pa.dono_id)
+         Rows Removed by Join Filter: 178
+         Buffers: shared hit=411
+         ->  Seq Scan on plano_acao pa  (cost=0.00..633.00 rows=1 width=129) (actual time=0.764..1.035 rows=1 loops=1)
+               Filter: (reuniao_id = 12345)
+               Rows Removed by Filter: 17999
+               Buffers: shared hit=408
+         ->  Seq Scan on pessoa pe  (cost=0.00..4.80 rows=180 width=48) (actual time=0.003..0.013 rows=179 loops=1)
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=26
+ Planning Time: 0.523 ms
+ Execution Time: 1.103 ms
+(18 rows)
+
+### resumo: piaps
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Sort  (cost=375.01..375.01 rows=1 width=224) (actual time=0.733..0.734 rows=0 loops=1)
+   Sort Key: id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=275
+   ->  Seq Scan on piap  (cost=0.00..375.00 rows=1 width=224) (actual time=0.711..0.711 rows=0 loops=1)
+         Filter: (reuniao_id = 12345)
+         Rows Removed by Filter: 8000
+         Buffers: shared hit=275
+ Planning Time: 0.057 ms
+ Execution Time: 0.757 ms
+(10 rows)
+
+### resumo: escalonamentos dos piaps
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Sort  (cost=412.31..412.32 rows=3 width=121) (actual time=0.962..0.963 rows=3 loops=1)
+   Sort Key: id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=247
+   ->  Seq Scan on escalonamento  (cost=0.00..412.29 rows=3 width=121) (actual time=0.726..0.952 rows=3 loops=1)
+         Filter: (piap_id = ANY ('{6001,6002}'::bigint[]))
+         Rows Removed by Filter: 13220
+         Buffers: shared hit=247
+ Planning Time: 0.058 ms
+ Execution Time: 0.985 ms
+(10 rows)
+
+### resumo: comentarios da reuniao e dos planos
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2435.60..2435.61 rows=2 width=163) (actual time=4.477..4.479 rows=2 loops=1)
+   Sort Key: "*SELECT* 1".id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1498
+   ->  Nested Loop Left Join  (cost=0.00..2435.59 rows=2 width=163) (actual time=1.299..4.466 rows=2 loops=1)
+         Join Filter: (pe.id = "*SELECT* 1".pessoa_id)
+         Rows Removed by Join Filter: 118
+         Buffers: shared hit=1498
+         ->  Append  (cost=0.00..2424.94 rows=2 width=142) (actual time=1.272..4.414 rows=2 loops=1)
+               Buffers: shared hit=1496
+               ->  Subquery Scan on "*SELECT* 1"  (cost=0.00..919.01 rows=1 width=142) (actual time=1.271..2.001 rows=1 loops=1)
+                     Buffers: shared hit=544
+                     ->  Seq Scan on comentario  (cost=0.00..919.00 rows=1 width=142) (actual time=1.270..1.999 rows=1 loops=1)
+                           Filter: (((entidade_tipo)::text = 'REUNIAO'::text) AND (entidade_id = 10))
+                           Rows Removed by Filter: 24999
+                           Buffers: shared hit=544
+               ->  Subquery Scan on "*SELECT* 2"  (cost=633.01..1505.92 rows=1 width=142) (actual time=2.194..2.411 rows=1 loops=1)
+                     Buffers: shared hit=952
+                     ->  Hash Join  (cost=633.01..1505.91 rows=1 width=142) (actual time=2.193..2.411 rows=1 loops=1)
+                           Hash Cond: (c_1.entidade_id = pa.id)
+                           Buffers: shared hit=952
+                           ->  Seq Scan on comentario c_1  (cost=0.00..856.50 rows=6247 width=142) (actual time=0.007..1.239 rows=6247 loops=1)
+                                 Filter: ((entidade_tipo)::text = 'PLANO'::text)
+                                 Rows Removed by Filter: 18753
+                                 Buffers: shared hit=544
+                           ->  Hash  (cost=633.00..633.00 rows=1 width=8) (actual time=0.872..0.872 rows=1 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=408
+                                 ->  Seq Scan on plano_acao pa  (cost=0.00..633.00 rows=1 width=8) (actual time=0.004..0.854 rows=1 loops=1)
+                                       Filter: (reuniao_id = 10)
+                                       Rows Removed by Filter: 17999
+                                       Buffers: shared hit=408
+         ->  Materialize  (cost=0.00..5.70 rows=180 width=29) (actual time=0.009..0.021 rows=60 loops=2)
+               Buffers: shared hit=2
+               ->  Seq Scan on pessoa pe  (cost=0.00..4.80 rows=180 width=29) (actual time=0.005..0.012 rows=100 loops=1)
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.449 ms
+ Execution Time: 4.555 ms
+(40 rows)
+
+### resumo: comentarios da reuniao e dos planos, forma anterior com OR
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1873.78..1881.59 rows=3124 width=163) (actual time=3.827..3.828 rows=2 loops=1)
+   Sort Key: c.id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=955
+   ->  Hash Left Join  (cost=640.05..1692.44 rows=3124 width=163) (actual time=3.040..3.818 rows=2 loops=1)
+         Hash Cond: (c.pessoa_id = pe.id)
+         Buffers: shared hit=955
+         ->  Seq Scan on comentario c  (cost=633.00..1677.00 rows=3124 width=142) (actual time=2.958..3.734 rows=2 loops=1)
+               Filter: ((((entidade_tipo)::text = 'REUNIAO'::text) AND (entidade_id = 10)) OR (((entidade_tipo)::text = 'PLANO'::text) AND (hashed SubPlan 1)))
+               Rows Removed by Filter: 24998
+               Buffers: shared hit=952
+               SubPlan 1
+                 ->  Seq Scan on plano_acao pa  (cost=0.00..633.00 rows=1 width=8) (actual time=0.003..1.159 rows=1 loops=1)
+                       Filter: (reuniao_id = 10)
+                       Rows Removed by Filter: 17999
+                       Buffers: shared hit=408
+         ->  Hash  (cost=4.80..4.80 rows=180 width=29) (actual time=0.067..0.068 rows=180 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 20kB
+               Buffers: shared hit=3
+               ->  Seq Scan on pessoa pe  (cost=0.00..4.80 rows=180 width=29) (actual time=0.004..0.021 rows=180 loops=1)
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.278 ms
+ Execution Time: 3.878 ms
+(25 rows)
+
