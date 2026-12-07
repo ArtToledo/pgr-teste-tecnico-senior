@@ -49,8 +49,9 @@ que determinaram o desenho do serviço novo.
 | Migrations com baseline: `0_init` marcada como aplicada quando o banco veio dos scripts do enunciado | o fluxo do avaliador e o `docker compose up` do zero precisam dar no mesmo banco | coberto por teste de integração nos dois caminhos, no banco carregado pela metade e com dois migradores em paralelo | [7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md) |
 | `/metrics` com histograma de duração e de comandos SQL por rota; Prometheus e Grafana provisionados | `consultas_sql` numa resposta é um ponto; o histograma mostra a regressão | seis painéis, rótulo de rota de baixa cardinalidade | [8](docs/adr/0008-observabilidade-com-prometheus-e-grafana.md) |
 | Sem cache de resposta nem Redis | a lentidão era N+1, pool e índice; com isso resolvido, a API responde em menos de 4 ms e não tem caminho de escrita para invalidar cache | p50 de 2,8 a 3,6 ms em concorrência 1 | [9](docs/adr/0009-sem-cache-de-resposta.md) |
-| Pirâmide de testes com dublês em memória, Postgres real no Testcontainers e paridade com o legado | o risco principal é divergir do legado sem perceber, e o teto de SQL só é visível com banco real | 597 testes na API, 58 no front, 253 na paridade | [10](docs/adr/0010-piramide-de-testes-e-paridade-com-o-legado.md) |
-| Front em React + Vite + TanStack Query, roteamento por hook, CSS com tokens, nginx sem root como proxy; nenhuma regra de domínio no navegador | cinco telas de leitura não pedem framework com servidor, o proxy dispensa CORS, e regra calculada em dois lugares diverge, como o semáforo do legado | 8 arquivos, 58 testes | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md) |
+| Pirâmide de testes com dublês em memória, Postgres real no Testcontainers e paridade com o legado | o risco principal é divergir do legado sem perceber, e o teto de SQL só é visível com banco real | 597 testes na API, 81 no front, 253 na paridade | [10](docs/adr/0010-piramide-de-testes-e-paridade-com-o-legado.md) |
+| Front em React + Vite + TanStack Query, roteamento por hook, CSS com tokens, nginx sem root como proxy; nenhuma regra de domínio no navegador | cinco telas de leitura não pedem framework com servidor, o proxy dispensa CORS, e regra calculada em dois lugares diverge, como o semáforo do legado | 9 arquivos, 81 testes | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md) |
+| Identidade Cadência e sistema "cor é sinal": grafite sobre papel, cor só em estado, fontes auto-hospedadas, desenhos em SVG | quem lê a tela a três metros precisa achar o desvio, e com tudo colorido o desvio some no normal | contraste ≥ 4,5:1 em todo texto nos dois temas, sem rolagem horizontal em 390 px, CSP sem exceção | [12](docs/adr/0012-identidade-visual-e-sistema-de-design.md) |
 
 Resultado, em concorrência 1 (p50 em ms, legado → API): reuniões 398,1 → 3,3;
 dashboard 627,0 → 3,2; PIAPs 330,4 → 3,5; escalonamentos 140,1 → 2,8; resumo
@@ -222,10 +223,15 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
   - a janela `dias` efetivamente aplicada no dashboard, para a tela dizer
     qual janela a API usou quando o valor pedido cai no padrão;
   - meta e semáforo por campo do snapshot (`delay`, `speed_loss`, `waste`,
-    `oee`), para o card do KPI ter referência sem o front escolher uma medição;
+    `oee`), para o mostrador do KPI ter referência sem o front escolher uma medição;
   - as medições agrupadas por dia, uma vez cada, em vez das 8 primeiras do dia
     repetidas em cada snapshot do mesmo dia, como o legado devolve (hoje o
-    front agrupa por `periodo` e mostra a primeira ocorrência).
+    front agrupa por `periodo` e mostra a primeira ocorrência);
+  - o tempo esperado por nível que decide o `status_tempo`, para a régua do
+    cronômetro marcar o previsto (hoje ela é uma escala fixa de 60 minutos e
+    o estado vem só do `status_tempo`);
+  - uma rota de plantas, para o seletor oferecer nomes em vez do número com
+    passo (hoje o nome aparece só depois que a resposta o traz).
 - **Nenhum job do CI rodou em remoto.** O repositório não tem remoto
   configurado. Os quatro jobs (commitlint no intervalo do push ou do PR; lint,
   build e testes da API; lint, testes e build do front; build das imagens,

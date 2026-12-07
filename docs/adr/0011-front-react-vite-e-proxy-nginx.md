@@ -39,8 +39,8 @@ ida e volta é testada. Tela e filtros ficam na URL. Um valor na barra de
 endereço que não esteja entre as opções da tela é ignorado na leitura (o filtro
 fica vazio), em vez de ir para a API e virar um 400.
 
-**Dashboard com duas fontes, separadas na tela.** Os cards de KPI e a série de
-cada um vêm do snapshot (`delay`, `speed_loss`, `waste`, `oee` e a tendência),
+**Painel com duas fontes, separadas na tela.** Os mostradores de KPI e a série
+de cada um vêm do snapshot (`delay`, `speed_loss`, `waste`, `oee` e a tendência),
 do mais antigo ao mais recente da janela. As medições de indicador (efetivo,
 meta e semáforo, calculados pela API) ficam numa seção própria, agrupadas por
 dia e mostradas uma vez por dia: a API, fiel ao legado, devolve em cada
@@ -51,13 +51,22 @@ meta sobre a série, porque o snapshot não tem meta nem semáforo por campo.
 **CSS com tokens**, em variáveis CSS com `light-dark()`, para tema claro e
 escuro, com escolha guardada pelo usuário. O tema guardado é aplicado antes da
 primeira pintura por `/tema.js`, um script externo e não inline, porque a CSP
-só permite script da própria origem. Semáforo e estados nunca dependem só de
-cor: cada selo tem texto e uma forma distinta. O gráfico do dashboard é SVG
-feito à mão em pequenos múltiplos, um por KPI, porque OEE (perto de 80%) e as
-perdas (perto de 5%) não cabem num eixo só.
+só permite script da própria origem. A identidade visual, a paleta em que a
+cor é reservada para estado, a tipografia auto-hospedada e os desenhos em SVG
+(régua do cronômetro, faixa de pilares, escada de níveis) estão no
+[ADR 12](0012-identidade-visual-e-sistema-de-design.md). O gráfico do painel
+continua SVG feito à mão em pequenos múltiplos, um por KPI, porque OEE (perto
+de 80%) e as perdas (perto de 5%) não cabem num eixo só.
 
-Toda tela tem estado de carregamento, vazio e erro com a mensagem `erro` da
-API, e mostra `tempo_ms` e `consultas_sql` da resposta. Se uma atualização
+**Estrutura de navegação.** Um trilho lateral fixo no desktop leva a marca, as
+quatro telas numeradas, a legenda dos sinais e o tema; abaixo de 1024 px ele
+vira uma barra compacta no topo. Toda tela tem a mesma cabeça, com a pergunta
+que ela responde e o mostrador de consulta.
+
+Toda tela tem estado de carregamento (um esqueleto no formato da tela: linhas
+do livro, ficha da ata, andon e mostradores do painel), vazio e erro com a
+mensagem `erro` da API, e mostra `tempo_ms` e `consultas_sql` da resposta na
+cabeça da página. Se uma atualização
 falha com dados já na tela, aparece um aviso com "Tentar novamente" e os dados
 da última consulta que deu certo continuam visíveis. Id 0 no contrato (o legado
 usa 0 para referência ausente) aparece como "não informado", sem link.
@@ -94,10 +103,14 @@ script ou estilo inline, `frame-ancestors 'none'`).
   expõe a lista de status de PIAP nem os turnos com horário. Os campos que
   faltam estão nas pendências do [`DECISOES.md`](../../DECISOES.md#pendências-conhecidas).
 - Vitest com Testing Library cobre formatação, rotas, a leitura dos dados do
-  painel, o foco, o cliente HTTP e as telas com estados de erro, vazio, falha
-  de atualização e paginação: 8 arquivos, 58 testes.
+  painel, o foco, o cliente HTTP, as telas com estados de erro, vazio, falha
+  de atualização e paginação, e os primitivos do sistema visual: 9 arquivos,
+  81 testes.
 - Sem rota de plantas na API, o filtro de planta é um campo numérico validado
-  (inteiro a partir de 1). Planta inexistente mostra o 404 da própria API.
+  (inteiro a partir de 1), com botões e setas de passo, e mostra o nome da
+  planta que a própria resposta trouxe (o `planta` do painel, o `planta_nome`
+  das reuniões filtradas). O front não lista plantas nem as guarda. Planta
+  inexistente mostra o 404 da própria API.
 
 ## Alternativas descartadas
 
@@ -118,6 +131,6 @@ snapshot; uma biblioteca resolveria o desenho, mas não a decisão de um eixo po
 KPI, e aumentaria o pacote. O SVG à mão tem foco por teclado e descrição
 textual.
 
-**Escolher uma medição por KPI para pôr meta e semáforo no card.** As medições
+**Escolher uma medição por KPI para pôr meta e semáforo no mostrador.** As medições
 são de indicadores, não dos campos do snapshot, e só as 8 primeiras do dia vêm
 na resposta; qualquer escolha no front seria uma regra nova, fora da API.
