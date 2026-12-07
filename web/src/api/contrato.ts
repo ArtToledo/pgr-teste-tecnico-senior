@@ -33,7 +33,7 @@ export interface Medicao {
 export interface PaginaLista<T> extends Medicao {
   total: number;
   itens: T[];
-  proximo_cursor?: number | null;
+  proximo_cursor: number | null;
 }
 
 export interface CorpoErro {
@@ -57,11 +57,11 @@ export interface ReuniaoListada {
   total_presentes: number;
   total_piaps: number;
   total_planos_abertos: number;
-  status_tempo?: StatusTempo;
-  total_lideres_presentes?: number;
-  total_top3?: number;
-  total_planos_vermelhos?: number;
-  nivel_alerta?: NivelAlerta;
+  status_tempo: StatusTempo;
+  total_lideres_presentes: number;
+  total_top3: number;
+  total_planos_vermelhos: number;
+  nivel_alerta: NivelAlerta;
 }
 
 export type PaginaReunioes = PaginaLista<ReuniaoListada>;
@@ -97,7 +97,7 @@ export interface Snapshot {
 export interface Dashboard extends Medicao {
   planta: { id: number; nome: string; codigo: string };
   snapshots: Snapshot[];
-  saude_operacional?: SaudeOperacional;
+  saude_operacional: SaudeOperacional;
 }
 
 export interface PessoaResumida {
@@ -137,7 +137,7 @@ export interface Piap {
   criado_em: string;
   escalonamentos: EscalonamentoDoPiap[];
   comentarios: Comentario[];
-  prioridade?: PrioridadePiap;
+  prioridade: PrioridadePiap;
 }
 
 export type PaginaPiaps = PaginaLista<Piap>;
@@ -156,8 +156,8 @@ export interface Escalonamento {
   motivo: string;
   criado_em: string;
   piap_resumo: { problema: string | null; status: string | null; planta_id: number } | null;
-  tipo_movimento?: TipoMovimento;
-  profundidade_cadeia?: number;
+  tipo_movimento: TipoMovimento;
+  profundidade_cadeia: number;
 }
 
 export type PaginaEscalonamentos = PaginaLista<Escalonamento>;
@@ -191,8 +191,8 @@ export interface IndicadorDaReuniao {
   valor_efetivo: number;
   origem: string;
   semaforo: Semaforo;
-  meta?: number;
-  tipo_periodo?: string;
+  meta: number;
+  tipo_periodo: string;
 }
 
 export interface PlanoDeAcao {
@@ -241,9 +241,9 @@ export interface ResumoReuniao extends Medicao {
   planos_acao: PlanoDeAcao[];
   piaps: PiapDaReuniao[];
   comentarios: Comentario[];
-  presentes?: number;
-  ausentes?: number;
-  pilar_mais_demorado?: string;
+  presentes: number;
+  ausentes: number;
+  pilar_mais_demorado: string;
 }
 
 export interface FiltroReunioes {

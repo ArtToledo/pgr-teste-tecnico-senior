@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { umKpi, umResumo, umSnapshot } from '../test/contrato';
 import { calcularEscala } from '../components/GraficoSerie';
 import { lerKpis } from './painel';
-import { pilaresEmOrdem, pilarMaisDemorado, presencaDoResumo } from './resumo';
+import { pilaresEmOrdem } from './resumo';
 
 describe('lerKpis', () => {
   const snapshots = [
@@ -54,22 +54,5 @@ describe('resumo', () => {
       'Qualidade',
       'Entrega',
     ]);
-  });
-
-  it('usa pilar_mais_demorado da API quando vem', () => {
-    expect(pilarMaisDemorado(umResumo({ pilar_mais_demorado: 'Entrega' }))).toBe('Entrega');
-  });
-
-  it('sem o campo aditivo, calcula o mais demorado e mantem o primeiro no empate como o legado', () => {
-    expect(pilarMaisDemorado(umResumo())).toBe('Qualidade');
-    expect(pilarMaisDemorado(umResumo({ pilares: [] }))).toBeUndefined();
-  });
-
-  it('presenca prefere os campos aditivos e cai na contagem dos participantes', () => {
-    expect(presencaDoResumo(umResumo())).toEqual({ presentes: 1, ausentes: 1 });
-    expect(presencaDoResumo(umResumo({ presentes: 5, ausentes: 0 }))).toEqual({
-      presentes: 5,
-      ausentes: 0,
-    });
   });
 });

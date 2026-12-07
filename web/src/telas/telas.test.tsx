@@ -65,7 +65,7 @@ describe('TelaReunioes', () => {
     expect(await screen.findByText('Estouro crítico')).toBeInTheDocument();
     expect(screen.getByText('Alerta alto')).toBeInTheDocument();
     expect(screen.getByText('2 top 3')).toBeInTheDocument();
-    expect(screen.getByText('443 ms · 61 consultas SQL')).toBeInTheDocument();
+    expect(screen.getByText('4 ms · 4 consultas SQL')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Carregar mais' }));
 
@@ -74,7 +74,7 @@ describe('TelaReunioes', () => {
     expect(screen.queryByRole('button', { name: 'Carregar mais' })).toBeNull();
   });
 
-  it('degrada sem quebrar quando aponta para o legado, sem aditivos nem cursor', async () => {
+  it('mostra os campos aditivos que a API calcula para cada reuniao', async () => {
     respostas([200, umaPaginaDeReunioes()]);
 
     comConsultas(<TelaReunioes filtro={{}} />);
@@ -83,8 +83,9 @@ describe('TelaReunioes', () => {
       'href',
       '/reunioes/10',
     );
-    expect(screen.queryByText(/prazo|estouro/i)).toBeNull();
-    expect(screen.getByText(/não informou paginação/)).toBeInTheDocument();
+    expect(screen.getByText('Acima do previsto')).toBeInTheDocument();
+    expect(screen.getByText('Alerta moderado')).toBeInTheDocument();
+    expect(screen.getByText('1 top 3')).toBeInTheDocument();
   });
 });
 

@@ -23,12 +23,24 @@ export function umaReuniao(sobrescrita: Partial<ReuniaoListada> = {}): ReuniaoLi
     total_presentes: 2,
     total_piaps: 1,
     total_planos_abertos: 1,
+    status_tempo: 'ACIMA_DO_PREVISTO',
+    total_lideres_presentes: 1,
+    total_top3: 1,
+    total_planos_vermelhos: 0,
+    nivel_alerta: 'MODERADO',
     ...sobrescrita,
   };
 }
 
 export function umaPaginaDeReunioes(sobrescrita: Partial<PaginaReunioes> = {}): PaginaReunioes {
-  return { total: 1, tempo_ms: 443, consultas_sql: 61, itens: [umaReuniao()], ...sobrescrita };
+  return {
+    total: 1,
+    tempo_ms: 4,
+    consultas_sql: 4,
+    itens: [umaReuniao()],
+    proximo_cursor: null,
+    ...sobrescrita,
+  };
 }
 
 export function umKpi(sobrescrita: Partial<KpiMedido> = {}): KpiMedido {
@@ -67,8 +79,8 @@ export function umSnapshot(sobrescrita: Partial<Snapshot> = {}): Snapshot {
 
 export function umResumo(sobrescrita: Partial<ResumoReuniao> = {}): ResumoReuniao {
   return {
-    tempo_ms: 276,
-    consultas_sql: 30,
+    tempo_ms: 6,
+    consultas_sql: 8,
     reuniao: {
       id: 10,
       planta_id: 1,
@@ -110,6 +122,9 @@ export function umResumo(sobrescrita: Partial<ResumoReuniao> = {}): ResumoReunia
     planos_acao: [],
     piaps: [],
     comentarios: [],
+    presentes: 1,
+    ausentes: 1,
+    pilar_mais_demorado: 'Qualidade',
     ...sobrescrita,
   };
 }

@@ -85,14 +85,10 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
             {escalonamento.nivel_origem} → {escalonamento.nivel_destino}
           </span>
         </h2>
-        {escalonamento.tipo_movimento !== undefined && (
-          <Selo rotulo={rotuloTipoMovimento(escalonamento.tipo_movimento)} contexto="Movimento" />
-        )}
-        {escalonamento.profundidade_cadeia !== undefined && (
-          <Marcador>
-            {`Cadeia com ${pluralizar(escalonamento.profundidade_cadeia, 'elo', 'elos')}`}
-          </Marcador>
-        )}
+        <Selo rotulo={rotuloTipoMovimento(escalonamento.tipo_movimento)} contexto="Movimento" />
+        <Marcador>
+          {`Cadeia com ${pluralizar(escalonamento.profundidade_cadeia, 'elo', 'elos')}`}
+        </Marcador>
       </div>
 
       <TrilhaDeNiveis origem={escalonamento.nivel_origem} destino={escalonamento.nivel_destino} />

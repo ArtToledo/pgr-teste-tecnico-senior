@@ -59,12 +59,6 @@ export function ListaPaginada<T>({
           </button>
         </div>
       )}
-
-      {ultima !== undefined && ultima.proximo_cursor === undefined && itens.length > 0 && (
-        <p className="dica dica--centro">
-          A API não informou paginação: exibindo a primeira página.
-        </p>
-      )}
     </div>
   );
 }

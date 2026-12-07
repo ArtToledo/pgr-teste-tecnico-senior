@@ -91,9 +91,7 @@ function CartaoPiap({ piap }: { piap: Piap }) {
       <div className="cartao__topo">
         <h2 className="cartao__titulo">PIAP #{piap.id}</h2>
         <Selo rotulo={rotuloStatus(piap.status)} contexto="Status" />
-        {piap.prioridade !== undefined && (
-          <Selo rotulo={rotuloPrioridade(piap.prioridade)} contexto="Prioridade" />
-        )}
+        <Selo rotulo={rotuloPrioridade(piap.prioridade)} contexto="Prioridade" />
         <MarcadoresPiap piap={piap} />
       </div>
 

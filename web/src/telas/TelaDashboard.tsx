@@ -84,11 +84,7 @@ function Painel({ dashboard, atualizando }: { dashboard: Dashboard; atualizando:
         <div className="metrica">
           <dt>Saúde operacional</dt>
           <dd>
-            {dashboard.saude_operacional === undefined ? (
-              <span className="dica">Não informada pela API</span>
-            ) : (
-              <Selo rotulo={rotuloSaude(dashboard.saude_operacional)} />
-            )}
+            <Selo rotulo={rotuloSaude(dashboard.saude_operacional)} />
           </dd>
         </div>
         <div className="metrica">

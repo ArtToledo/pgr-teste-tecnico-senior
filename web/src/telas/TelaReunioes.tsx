@@ -98,9 +98,7 @@ function CartaoReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
           </Elo>
         </h2>
         <Selo rotulo={rotuloStatus(reuniao.status)} contexto="Status" />
-        {reuniao.nivel_alerta !== undefined && (
-          <Selo rotulo={rotuloNivelAlerta(reuniao.nivel_alerta)} />
-        )}
+        <Selo rotulo={rotuloNivelAlerta(reuniao.nivel_alerta)} />
       </div>
 
       <p className="cartao__meta">
@@ -116,27 +114,23 @@ function CartaoReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
           <dt>Cronômetro</dt>
           <dd>
             <span className="tnum">{formatarDuracao(reuniao.campo_timer_segundos)}</span>
-            {reuniao.status_tempo !== undefined && (
-              <Selo rotulo={rotuloStatusTempo(reuniao.status_tempo)} contexto="Tempo" />
-            )}
+            <Selo rotulo={rotuloStatusTempo(reuniao.status_tempo)} contexto="Tempo" />
           </dd>
         </div>
         <div className="metrica">
           <dt>Presença</dt>
           <dd className="tnum">
             {formatarNumero(reuniao.total_presentes)}/{formatarNumero(reuniao.total_participantes)}
-            {reuniao.total_lideres_presentes !== undefined && (
-              <span className="metrica__extra">
-                {pluralizar(reuniao.total_lideres_presentes, 'líder', 'líderes')}
-              </span>
-            )}
+            <span className="metrica__extra">
+              {pluralizar(reuniao.total_lideres_presentes, 'líder', 'líderes')}
+            </span>
           </dd>
         </div>
         <div className="metrica">
           <dt>PIAPS</dt>
           <dd className="tnum">
             {formatarNumero(reuniao.total_piaps)}
-            {reuniao.total_top3 !== undefined && reuniao.total_top3 > 0 && (
+            {reuniao.total_top3 > 0 && (
               <Marcador>{`${formatarNumero(reuniao.total_top3)} top 3`}</Marcador>
             )}
           </dd>
@@ -145,7 +139,7 @@ function CartaoReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
           <dt>Planos em aberto</dt>
           <dd className="tnum">
             {formatarNumero(reuniao.total_planos_abertos)}
-            {reuniao.total_planos_vermelhos !== undefined && reuniao.total_planos_vermelhos > 0 && (
+            {reuniao.total_planos_vermelhos > 0 && (
               <Marcador>
                 {pluralizar(reuniao.total_planos_vermelhos, 'vermelho', 'vermelhos')}
               </Marcador>

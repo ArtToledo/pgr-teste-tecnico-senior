@@ -21,7 +21,7 @@ import {
   textoOuVazio,
 } from '../lib/formatar';
 import { Elo } from '../lib/navegacao';
-import { pilaresEmOrdem, pilarMaisDemorado, presencaDoResumo } from '../lib/resumo';
+import { pilaresEmOrdem } from '../lib/resumo';
 import { rotuloSemaforo, rotuloStatus, textoDoPeriodo } from '../lib/rotulos';
 
 const VOLTAR = { tela: 'reunioes', filtro: {} } as const;
@@ -56,7 +56,6 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
 
 function Resumo({ resumo }: { resumo: ResumoReuniao }) {
   const { reuniao } = resumo;
-  const presenca = presencaDoResumo(resumo);
   const planta = reuniao.planta;
 
   return (
@@ -89,12 +88,12 @@ function Resumo({ resumo }: { resumo: ResumoReuniao }) {
         <div className="metrica">
           <dt>Presença</dt>
           <dd className="tnum">
-            {presenca.presentes} presentes · {presenca.ausentes} ausentes
+            {resumo.presentes} presentes · {resumo.ausentes} ausentes
           </dd>
         </div>
         <div className="metrica">
           <dt>Pilar mais demorado</dt>
-          <dd>{pilarMaisDemorado(resumo) ?? '—'}</dd>
+          <dd>{resumo.pilar_mais_demorado === '' ? '—' : resumo.pilar_mais_demorado}</dd>
         </div>
       </dl>
 
@@ -150,7 +149,7 @@ function Secao({
 function Pilares({ resumo }: { resumo: ResumoReuniao }) {
   if (resumo.pilares.length === 0) return <Vazio titulo="Nenhum pilar cronometrado." />;
 
-  const maisDemorado = pilarMaisDemorado(resumo);
+  const maisDemorado = resumo.pilar_mais_demorado;
   const maior = Math.max(...resumo.pilares.map((pilar) => pilar.timer_segundos), 1);
 
   return (
@@ -240,9 +239,7 @@ function Indicadores({ indicadores }: { indicadores: IndicadorDaReuniao[] }) {
               </th>
               <td className="tnum">
                 {formatarData(indicador.periodo)}
-                {indicador.tipo_periodo !== undefined && (
-                  <span className="dica"> · meta {textoDoPeriodo(indicador.tipo_periodo)}</span>
-                )}
+                <span className="dica"> · meta {textoDoPeriodo(indicador.tipo_periodo)}</span>
               </td>
               <td className="num tnum">{formatarValor(indicador.real, indicador.unidade)}</td>
               <td className="num tnum">{formatarValor(indicador.acumulado, indicador.unidade)}</td>
@@ -256,11 +253,7 @@ function Indicadores({ indicadores }: { indicadores: IndicadorDaReuniao[] }) {
               <td className="num tnum">
                 {formatarValor(indicador.valor_efetivo, indicador.unidade)}
               </td>
-              <td className="num tnum">
-                {indicador.meta === undefined
-                  ? '—'
-                  : formatarValor(indicador.meta, indicador.unidade)}
-              </td>
+              <td className="num tnum">{formatarValor(indicador.meta, indicador.unidade)}</td>
               <td>
                 <Selo rotulo={rotuloSemaforo(indicador.semaforo)} contexto="Semáforo" />
               </td>
