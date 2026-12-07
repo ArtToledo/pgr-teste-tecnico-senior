@@ -10,7 +10,7 @@ interface EstadoDaRequisicao {
 export class ContextoDaRequisicao implements MedidorDaRequisicao {
   private readonly armazenamento = new AsyncLocalStorage<EstadoDaRequisicao>();
 
-  executar<T>(tarefa: () => T): T {
+  executar<T>(tarefa: () => T, _dono?: object): T {
     return this.armazenamento.run({ inicio: performance.now(), comandosSql: 0 }, tarefa);
   }
 
@@ -33,5 +33,9 @@ export class ContextoDaRequisicao implements MedidorDaRequisicao {
       tempoMs: Math.round(performance.now() - estado.inicio),
       consultasSql: estado.comandosSql,
     };
+  }
+
+  comandosSqlDe(_dono: object): number | undefined {
+    throw new Error('nao implementado');
   }
 }

@@ -50,4 +50,23 @@ describe('ContextoDaRequisicao', () => {
     expect(Number.isInteger(tempoMs)).toBe(true);
     expect(tempoMs).toBeGreaterThanOrEqual(15);
   });
+
+  it('deixa a contagem da requisicao legivel pelo dono depois que ela termina', async () => {
+    const contexto = new ContextoDaRequisicao();
+    const requisicao = {};
+
+    await contexto.executar(async () => {
+      contexto.registrarComandoSql();
+      await esperar(1);
+      contexto.registrarComandoSql();
+    }, requisicao);
+
+    expect(contexto.comandosSqlDe(requisicao)).toBe(2);
+  });
+
+  it('nao tem contagem para quem nao passou pelo contexto', () => {
+    const contexto = new ContextoDaRequisicao();
+
+    expect(contexto.comandosSqlDe({})).toBeUndefined();
+  });
 });
