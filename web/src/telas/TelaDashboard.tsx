@@ -1,6 +1,6 @@
 import type { Dashboard, KpiMedido, Snapshot } from '../api/contrato';
 import { BarraDeFiltros, CampoPlanta, Selecao } from '../components/Campos';
-import { Carregando, Falha, Vazio } from '../components/Estados';
+import { Carregando, Falha, FalhaAoAtualizar, Vazio } from '../components/Estados';
 import { GraficoSerie } from '../components/GraficoSerie';
 import { Medicao } from '../components/Medicao';
 import { Marcador, Selo } from '../components/Selo';
@@ -57,14 +57,20 @@ export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: numb
 
       {consulta.isPending ? (
         <Carregando rotulo="Carregando dashboard" linhas={4} />
-      ) : consulta.isError ? (
+      ) : consulta.data === undefined ? (
         <Falha
           erro={consulta.error}
           titulo="Não foi possível carregar o dashboard"
           aoTentarNovamente={() => void consulta.refetch()}
         />
       ) : (
-        <Painel dashboard={consulta.data} atualizando={consulta.isPlaceholderData} />
+        <>
+          <FalhaAoAtualizar
+            erro={consulta.error}
+            aoTentarNovamente={() => void consulta.refetch()}
+          />
+          <Painel dashboard={consulta.data} atualizando={consulta.isPlaceholderData} />
+        </>
       )}
     </>
   );

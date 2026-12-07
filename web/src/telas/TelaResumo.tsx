@@ -7,7 +7,7 @@ import type {
   ResumoReuniao,
 } from '../api/contrato';
 import { CadeiaDeEscalonamento } from '../components/Escalada';
-import { Carregando, Falha, Vazio } from '../components/Estados';
+import { Carregando, Falha, FalhaAoAtualizar, Vazio } from '../components/Estados';
 import { Medicao } from '../components/Medicao';
 import { Comentarios, MarcadoresPiap } from '../components/Ocorrencias';
 import { Marcador, Nivel, Selo } from '../components/Selo';
@@ -37,7 +37,7 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
       </Elo>
       {consulta.isPending ? (
         <Carregando rotulo="Carregando resumo da reunião" linhas={5} />
-      ) : consulta.isError ? (
+      ) : consulta.data === undefined ? (
         <>
           <header className="tela__cabeca">
             <h1>Reunião #{reuniaoId}</h1>
@@ -49,7 +49,13 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
           />
         </>
       ) : (
-        <Resumo resumo={consulta.data} />
+        <>
+          <FalhaAoAtualizar
+            erro={consulta.error}
+            aoTentarNovamente={() => void consulta.refetch()}
+          />
+          <Resumo resumo={consulta.data} />
+        </>
       )}
     </>
   );

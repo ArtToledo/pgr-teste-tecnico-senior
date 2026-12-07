@@ -2,7 +2,7 @@ import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query
 import type { ReactNode } from 'react';
 import type { PaginaLista } from '../api/contrato';
 import { pluralizar } from '../lib/formatar';
-import { Carregando, Falha } from './Estados';
+import { Carregando, Falha, FalhaAoAtualizar } from './Estados';
 import { Medicao } from './Medicao';
 
 interface Props<T> {
@@ -24,8 +24,11 @@ export function ListaPaginada<T>({
 
   if (isPending) return <Carregando rotulo={rotuloCarregando} />;
 
-  if (error !== null && !consulta.isFetchNextPageError) {
-    return <Falha erro={error} aoTentarNovamente={() => void consulta.refetch()} />;
+  const tentarNovamente = () => void consulta.refetch();
+  const falhaDaLista = error !== null && !consulta.isFetchNextPageError ? error : null;
+
+  if (falhaDaLista !== null && data === undefined) {
+    return <Falha erro={falhaDaLista} aoTentarNovamente={tentarNovamente} />;
   }
 
   const paginas = data?.pages ?? [];
@@ -34,6 +37,7 @@ export function ListaPaginada<T>({
 
   return (
     <div className="lista-paginada" aria-busy={isPlaceholderData}>
+      <FalhaAoAtualizar erro={falhaDaLista} aoTentarNovamente={tentarNovamente} />
       <div className="lista-paginada__resumo">
         <p className="dica" aria-live="polite">
           {isPlaceholderData ? 'Atualizando…' : pluralizar(itens.length, ...substantivo)}
