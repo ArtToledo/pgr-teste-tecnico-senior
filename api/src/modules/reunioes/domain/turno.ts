@@ -1,9 +1,18 @@
 export type NomeDoTurno = 'MANHA' | 'TARDE' | 'NOITE';
 
 export class Turno {
-  static readonly MANHA = new Turno('MANHA', 0, 0);
-  static readonly TARDE = new Turno('TARDE', 0, 0);
-  static readonly NOITE = new Turno('NOITE', 0, 0);
+  static readonly MANHA = new Turno('MANHA', 6, 14);
+  static readonly TARDE = new Turno('TARDE', 14, 22);
+  static readonly NOITE = new Turno('NOITE', 22, 6);
+
+  private static readonly porApelido: ReadonlyMap<string, Turno> = new Map([
+    ['A', Turno.MANHA],
+    ['MANHA', Turno.MANHA],
+    ['B', Turno.TARDE],
+    ['TARDE', Turno.TARDE],
+    ['C', Turno.NOITE],
+    ['NOITE', Turno.NOITE],
+  ]);
 
   private constructor(
     readonly nome: NomeDoTurno,
@@ -11,15 +20,17 @@ export class Turno {
     readonly horaFinal: number,
   ) {}
 
-  static de(_texto: string | null | undefined): Turno | null {
-    throw new Error('Turno ainda nao implementado');
+  static de(texto: string | null | undefined): Turno | null {
+    return Turno.porApelido.get(texto?.trim().toUpperCase() ?? '') ?? null;
   }
 
   get atravessaMeiaNoite(): boolean {
-    throw new Error('Turno ainda nao implementado');
+    return this.horaInicial > this.horaFinal;
   }
 
-  contemHora(_hora: number): boolean {
-    throw new Error('Turno ainda nao implementado');
+  contemHora(hora: number): boolean {
+    return this.atravessaMeiaNoite
+      ? hora >= this.horaInicial || hora < this.horaFinal
+      : hora >= this.horaInicial && hora < this.horaFinal;
   }
 }
