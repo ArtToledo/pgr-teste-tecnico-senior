@@ -6,6 +6,40 @@ on:
   pull_request:
 
 jobs:
+  commits:
+    name: Mensagens de commit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci --ignore-scripts
+
+      - name: commitlint no intervalo do PR
+        if: github.event_name == 'pull_request'
+        run: >-
+          npx commitlint --verbose
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
+
+      - name: commitlint no intervalo do push
+        if: github.event_name == 'push'
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          if [ "$ANTES" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$ANTES" 2>/dev/null; then
+            npx commitlint --verbose --last
+          else
+            npx commitlint --verbose --from "$ANTES" --to "$GITHUB_SHA"
+          fi
+
   api:
     name: API — lint, build e testes
     runs-on: ubuntu-latest
@@ -65,7 +99,7 @@ jobs:
 
       - run: docker compose --profile legado build
 
-      - run: docker compose up -d --wait --wait-timeout 300
+      - run: docker compose --profile legado up -d --wait --wait-timeout 600
 
       - name: Rotas respondem pela API e pelo front
         run: |
@@ -75,5 +109,18 @@ jobs:
           curl -sf -o /dev/null localhost:8080/api/piaps
           curl -sf localhost:3000/metrics | grep -q http_request_sql_commands
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - run: npm ci
+        working-directory: api
+
+      - name: Paridade com o legado no mesmo banco
+        run: npm run test:paridade
+        working-directory: api
+
       - if: failure()
-        run: docker compose logs --no-color
+        run: docker compose --profile legado logs --no-color

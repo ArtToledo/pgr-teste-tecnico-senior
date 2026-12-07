@@ -181,8 +181,6 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 
 ## 7. O que eu faria com mais tempo
 
-3. **Rodar a paridade no CI**, com o perfil `legado` do Compose, que o job
-   `compose` já builda.
 4. **Benchmark em máquina separada** do cliente, com Postgres fora da VM
    compartilhada, para ter números de capacidade, não só de comparação.
 5. **Alertas no Prometheus** para p95 por rota e para média de comandos SQL
@@ -204,9 +202,8 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
   Postgres, legado e API ao mesmo tempo, com o cliente no host. Servem para
   comparar os dois serviços, não como capacidade absoluta.
 - **Nenhum job do CI rodou em remoto.** O repositório não tem remoto
-  configurado. Os passos dos três jobs (lint, build e testes da API; lint,
-  testes e build do front; build das imagens, `up --wait` e as rotas pela API e
-  pelo nginx) foram executados localmente, mas não no runner do GitHub. Os jobs
-  `web` e `compose` foram os últimos a entrar.
-- **A paridade não roda no CI.** Ela exige o legado no ar e foi executada
-  localmente antes desta entrega (226 testes verdes).
+  configurado. Os quatro jobs (commitlint no intervalo do push ou do PR; lint,
+  build e testes da API; lint, testes e build do front; build das imagens,
+  `up --wait` com o perfil `legado`, as rotas pela API e pelo nginx e a suíte
+  de paridade) foram validados pelo `actionlint` 1.7.7 e tiveram os passos
+  executados localmente, mas não no runner do GitHub.
