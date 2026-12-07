@@ -25,7 +25,8 @@ próprio da aplicação, mais as métricas padrão do processo Node:
 | `http_request_sql_commands` | `route`, `status` | 0 a 150 comandos |
 
 As faixas de comandos vão até 150, acima do máximo que o legado emite (96 no
-dashboard); a API fica entre 1 e 8.
+dashboard); a API fica entre 1 e 8, e até 10 há uma faixa por inteiro, para que
+o painel de máximo distinga, por exemplo, o resumo sem PIAP (7) do com PIAP (8).
 
 **O rótulo `route` é o padrão registrado no Fastify** (`/api/reunioes/:id/resumo`),
 nunca o caminho com o id, e caminho inexistente vira `nao_encontrada`. A
@@ -40,7 +41,10 @@ mesmo contexto de requisição que alimenta `consultas_sql`
 **O Compose sobe Prometheus (coleta a cada 5 s) e Grafana com o dashboard
 provisionado por arquivo**, aberto como página inicial e com acesso anônimo de
 leitura. Seis painéis: p50 e p95 por rota, requisições e erros por segundo por
-rota e status, e comandos SQL por requisição (média e maior faixa observada).
+rota e status, e comandos SQL por requisição (média e maior faixa observada na
+janela, `histogram_quantile(1, ...)` sobre `rate(..._bucket[$__rate_interval])`;
+sem o `rate`, o painel mostraria o máximo desde que a API subiu, e uma
+regressão corrigida ficaria no gráfico para sempre).
 
 A biblioteca é `@prometheus-io/client`, o nome atual do `prom-client` depois
 que o projeto passou para a organização do Prometheus, com a mesma API.
@@ -55,6 +59,13 @@ que o projeto passou para a organização do Prometheus, com a mesma API.
   legado; o segundo é a requisição inteira vista pelo Fastify.
 - O CI confere que `/metrics` expõe `http_request_sql_commands` com a stack de
   pé.
+- **Escopo de ambiente local.** `/metrics` responde sem autenticação na mesma
+  porta da API, e o Grafana tem acesso anônimo de leitura e admin com senha
+  `admin` (trocável por `PGR_GRAFANA_ADMIN_PASSWORD`). É o que o Compose de
+  avaliação precisa; fora dele, `/metrics` ficaria numa porta ou rede só do
+  Prometheus e o Grafana atrás do login da empresa. A API não tem autenticação
+  nenhuma ([`DECISOES.md`](../../DECISOES.md#6-deixado-de-fora-e-por-quê)), então
+  proteger só `/metrics` não mudaria a exposição.
 - Não há alerta configurado. Com os dois histogramas, o primeiro seria p95 de
   latência e média de comandos SQL por rota acima do teto do teste de
   integração.

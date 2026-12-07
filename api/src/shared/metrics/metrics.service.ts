@@ -25,7 +25,7 @@ export class MetricsService {
     name: 'http_request_sql_commands',
     help: 'Comandos SQL emitidos por requisicao',
     labelNames: ['route', 'status'] as const,
-    buckets: [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 25, 50, 100, 150],
+    buckets: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 25, 50, 100, 150],
     registers: [this.registro],
   });
 
