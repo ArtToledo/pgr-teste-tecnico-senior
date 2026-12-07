@@ -15,5 +15,140 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  migrator:
+    build:
+      context: ./api
+    image: pgr-cr-digital-api
+    command: ["node", "dist/scripts/migrar.js"]
+    environment:
+      PGR_DB_HOST: pgr-postgres
+      PGR_DB_PORT: 5432
+    depends_on:
+      pgr-postgres:
+        condition: service_healthy
+    restart: "no"
+
+  carga:
+    image: postgres:16-alpine
+    command: ["sh", "/carga/carregar.sh"]
+    environment:
+      PGHOST: pgr-postgres
+      PGDATABASE: pgr_teste
+      PGUSER: pgr_dev
+      PGPASSWORD: pgr_dev_password
+    volumes:
+      - ./ops/carga:/carga:ro
+      - ./sql/dados:/dados:ro
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    build:
+      context: ./api
+    image: pgr-cr-digital-api
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PGR_DB_HOST: pgr-postgres
+      PGR_DB_PORT: 5432
+    ports:
+      - "${PGR_API_PORT:-3000}:3000"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      carga:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build:
+      context: ./web
+    ports:
+      - "${PGR_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1d
+    volumes:
+      - ./ops/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "${PGR_PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cr-digital.json
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "${PGR_GRAFANA_PORT:-3001}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  legado:
+    profiles: ["legado"]
+    build:
+      context: ./legado
+      dockerfile: ../ops/legado/Dockerfile
+    environment:
+      PORT: 3300
+      PGR_DB_HOST: pgr-postgres
+      PGR_DB_PORT: 5432
+    ports:
+      - "${PGR_LEGADO_PORT:-3300}:3300"
+    depends_on:
+      carga:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/3300 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   pgr_postgres_data:
