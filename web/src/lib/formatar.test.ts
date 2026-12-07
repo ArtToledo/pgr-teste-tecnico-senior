@@ -8,7 +8,9 @@ import {
   formatarMedicao,
   formatarValor,
   humanizar,
+  idInformado,
   pluralizar,
+  referenciaA,
   textoOuVazio,
 } from './formatar';
 
@@ -52,6 +54,14 @@ describe('formatar', () => {
   it('resume tempo e consultas SQL da resposta', () => {
     expect(formatarMedicao(443, 61)).toBe('443 ms · 61 consultas SQL');
     expect(formatarMedicao(3, 1)).toBe('3 ms · 1 consulta SQL');
+  });
+
+  it('trata o id 0 que a API manda no lugar de nulo como ausente, e o 1 como informado', () => {
+    expect(idInformado(0)).toBe(false);
+    expect(idInformado(1)).toBe(true);
+    expect(idInformado(null)).toBe(false);
+    expect(referenciaA('Planta', 0, 'Planta não informada')).toBe('Planta não informada');
+    expect(referenciaA('Planta', 1, 'Planta não informada')).toBe('Planta #1');
   });
 
   it('humaniza codigos desconhecidos em vez de quebrar', () => {

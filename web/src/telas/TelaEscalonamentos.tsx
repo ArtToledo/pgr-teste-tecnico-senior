@@ -6,7 +6,7 @@ import { ListaPaginada } from '../components/ListaPaginada';
 import { Marcador, Selo } from '../components/Selo';
 import { useEscalonamentos } from '../lib/consultas';
 import { lerNivel } from '../lib/filtros';
-import { formatarDataHora, pluralizar, textoOuVazio } from '../lib/formatar';
+import { formatarDataHora, pluralizar, referenciaA, textoOuVazio } from '../lib/formatar';
 import { navegar } from '../lib/navegacao';
 import { rotuloStatus, rotuloTipoMovimento } from '../lib/rotulos';
 
@@ -102,13 +102,14 @@ function CartaoEscalonamento({ escalonamento }: { escalonamento: Escalonamento }
             ? 'Início da cadeia'
             : `Escalonamento #${anterior.id} (${textoOuVazio(anterior.nivel_origem)} → ${textoOuVazio(anterior.nivel_destino)})`}
         </dd>
-        <dt>PIAP #{escalonamento.piap_id}</dt>
+        <dt>{referenciaA('PIAP', escalonamento.piap_id, 'PIAP não informado')}</dt>
         <dd>
           {piap === null ? (
             'Resumo indisponível'
           ) : (
             <>
-              {textoOuVazio(piap.problema)} · Planta #{piap.planta_id}{' '}
+              {textoOuVazio(piap.problema)} ·{' '}
+              {referenciaA('Planta', piap.planta_id, 'Planta não informada')}{' '}
               {piap.status !== null && (
                 <Selo rotulo={rotuloStatus(piap.status)} contexto="Status do PIAP" />
               )}

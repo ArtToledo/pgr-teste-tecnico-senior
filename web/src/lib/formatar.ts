@@ -84,6 +84,14 @@ export function humanizar(codigo: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+export function idInformado(id: number | null | undefined): id is number {
+  return id !== null && id !== undefined && id > 0;
+}
+
+export function referenciaA(entidade: string, id: number, ausente: string): string {
+  return idInformado(id) ? `${entidade} #${id}` : ausente;
+}
+
 export function textoOuVazio(texto: string | null | undefined): string {
   return texto === null || texto === undefined || texto.trim() === '' ? VAZIO : texto;
 }

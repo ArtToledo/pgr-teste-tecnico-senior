@@ -7,7 +7,7 @@ import { Comentarios, MarcadoresPiap } from '../components/Ocorrencias';
 import { Selo } from '../components/Selo';
 import { usePiaps } from '../lib/consultas';
 import { lerSimNao, lerStatus } from '../lib/filtros';
-import { formatarDataHora, textoOuVazio } from '../lib/formatar';
+import { formatarDataHora, idInformado, referenciaA, textoOuVazio } from '../lib/formatar';
 import { Elo, navegar } from '../lib/navegacao';
 import { STATUS_PIAP, rotuloPrioridade, rotuloStatus } from '../lib/rotulos';
 
@@ -98,8 +98,14 @@ function CartaoPiap({ piap }: { piap: Piap }) {
       <p className="cartao__destaque">{piap.problema}</p>
 
       <p className="cartao__meta">
-        <span>Planta #{piap.planta_id}</span>
-        <Elo para={{ tela: 'resumo', reuniaoId: piap.reuniao_id }}>Reunião #{piap.reuniao_id}</Elo>
+        <span>{referenciaA('Planta', piap.planta_id, 'Planta não informada')}</span>
+        {idInformado(piap.reuniao_id) ? (
+          <Elo para={{ tela: 'resumo', reuniaoId: piap.reuniao_id }}>
+            Reunião #{piap.reuniao_id}
+          </Elo>
+        ) : (
+          <span>Reunião não informada</span>
+        )}
         <span>
           {piap.criado_por === null
             ? 'Autor não informado'

@@ -18,6 +18,7 @@ import {
   formatarDuracao,
   formatarHora,
   formatarValor,
+  referenciaA,
   textoOuVazio,
 } from '../lib/formatar';
 import { Elo } from '../lib/navegacao';
@@ -68,7 +69,7 @@ function Resumo({ resumo }: { resumo: ResumoReuniao }) {
         </div>
         <p className="tela__sub">
           {planta === null
-            ? `Planta #${reuniao.planta_id}`
+            ? referenciaA('Planta', reuniao.planta_id, 'Planta não informada')
             : `${textoOuVazio(planta.nome)} (${textoOuVazio(planta.codigo)})`}{' '}
           · {formatarData(reuniao.data_reuniao)}, {reuniao.dia_semana} ·{' '}
           {formatarHora(reuniao.inicio)}–{formatarHora(reuniao.fim)}
