@@ -44,10 +44,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   private traduzir(excecao: unknown, requisicao: FastifyRequest): RespostaDeErro {
     if (requisicao.method !== METODO_ACEITO) {
-      return {
-        status: HttpStatus.METHOD_NOT_ALLOWED,
-        corpo: { erro: 'Método não permitido', metodo_recebido: requisicao.method },
-      };
+      return metodoNaoPermitido(requisicao.method);
     }
 
     if (excecao instanceof ErroDeDominio) {
@@ -70,6 +67,29 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     return { status: HttpStatus.INTERNAL_SERVER_ERROR, corpo: { erro: 'Erro interno' } };
   }
+}
+
+export function responderUrlInvalida(
+  _erro: Error,
+  requisicao: FastifyRequest,
+  resposta: FastifyReply,
+): void {
+  const { status, corpo } =
+    requisicao.method === METODO_ACEITO
+      ? {
+          status: HttpStatus.BAD_REQUEST,
+          corpo: { erro: 'URL inválida', caminho: caminhoSemConsulta(requisicao.url) },
+        }
+      : metodoNaoPermitido(requisicao.method);
+
+  void resposta.status(status).send(corpo);
+}
+
+function metodoNaoPermitido(metodo: string): RespostaDeErro {
+  return {
+    status: HttpStatus.METHOD_NOT_ALLOWED,
+    corpo: { erro: 'Método não permitido', metodo_recebido: metodo },
+  };
 }
 
 function caminhoSemConsulta(url: string): string {
