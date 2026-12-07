@@ -46,10 +46,10 @@ combinada ([ADR 1](docs/adr/0001-nestjs-fastify-e-camadas-verificadas-pelo-lint.
 ## Requisitos
 
 - Docker com Compose v2.
-- Node.js 24.9 ou superior, para os testes, o benchmark e a API fora do
-  container. O `docker compose up` sozinho não precisa de Node na máquina; os
-  scripts de carga do enunciado precisam, porque geram os CSVs com
-  `scripts/gerar-dados.js`.
+- Node.js 24.9 ou superior (o `engines` da API e do front), para os testes, o
+  benchmark e a API ou o front fora do container. O `docker compose up` sozinho
+  não precisa de Node na máquina; os scripts de carga do enunciado precisam,
+  porque geram os CSVs com `scripts/gerar-dados.js`.
 
 ---
 
@@ -62,16 +62,19 @@ docker compose up -d --wait
 Sobe, nesta ordem: Postgres, `migrator` (aplica as migrations), `carga` (carrega
 `sql/dados` numa transação, só se as 14 tabelas estiverem vazias), API, front,
 Prometheus e Grafana. `--wait` só volta quando todos os healthchecks estão
-verdes; `migrator` e `carga` terminam com código 0 e saem.
+verdes; `migrator` e `carga` terminam com código 0 e saem. Medido nesta
+máquina, com as imagens já construídas e o volume vazio: 42 segundos até tudo
+ficar saudável, com a carga dos CSVs incluída.
 
 O `api/Dockerfile` tem dois alvos: `runtime` (a API, 398 MB, sem o CLI do
 Prisma) e `migrator` (o CLI e o `schema-engine`, baixado no build). Depois do
 build, subir não baixa nada
 ([ADR 7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md)).
 As imagens de base têm versão fixa (`postgres:16.16-alpine3.24`,
-`node:24.21.0-alpine3.24`, `prom/prometheus:v3.1.0`, `grafana/grafana:11.3.1`,
-.NET `8.0.428`/`8.0.34` no legado), e os serviços que ficam de pé reiniciam
-sozinhos (`restart: unless-stopped`).
+`node:24.21.0-alpine3.24` na API e no build do front,
+`nginxinc/nginx-unprivileged:1.27.5-alpine` no front, `prom/prometheus:v3.1.0`,
+`grafana/grafana:11.3.1`, .NET `8.0.428`/`8.0.34` no legado), e os serviços que
+ficam de pé reiniciam sozinhos (`restart: unless-stopped`).
 
 | Serviço | Endereço |
 |---|---|
@@ -194,7 +197,7 @@ cd api && npm ci && npm test
 Roda os três projetos do Jest: unitário, integração e e2e. Integração e e2e
 sobem um Postgres próprio com Testcontainers (precisa de Docker) e aplicam as
 migrations com o mesmo migrador da imagem. Medido nesta máquina: 33 suítes, 597
-testes, 49 segundos.
+testes, 39 segundos.
 
 | Comando (em `api/`) | O que roda | Medido |
 |---|---|---|
@@ -209,7 +212,7 @@ Jest o carrega por `require(esm)`, o que exige Node 24.9 ou superior.
 Front:
 
 ```bash
-cd web && npm ci && npm test        # Vitest: 5 arquivos, 44 testes
+cd web && npm ci && npm test        # Vitest: 8 arquivos, 58 testes
 cd web && npm run lint && npm run build
 ```
 
