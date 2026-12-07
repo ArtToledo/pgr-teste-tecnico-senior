@@ -26,7 +26,7 @@ export interface ParametrosDaListagemDeEscalonamentos extends ConsultaPaginada {
 }
 
 @Injectable()
-export class ListarEscalonamentos {
+export class ListarEscalonamentosUseCase {
   constructor(
     @Inject(CONSULTA_DE_ESCALONAMENTOS) private readonly consulta: ConsultaDeEscalonamentosPort,
     @Inject(MEDIDOR_DA_REQUISICAO) private readonly medidor: MedidorDaRequisicao,

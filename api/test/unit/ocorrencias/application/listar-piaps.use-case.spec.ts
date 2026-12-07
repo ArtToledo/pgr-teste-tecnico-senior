@@ -1,4 +1,4 @@
-import { LIMITE_PADRAO_DE_PIAPS, ListarPiaps } from '@/modules/ocorrencias/application';
+import { LIMITE_PADRAO_DE_PIAPS, ListarPiapsUseCase } from '@/modules/ocorrencias/application';
 import { ErroDeParametroInvalido } from '@/shared/application';
 import { instante } from '@test/builders';
 import { umComentarioDoPiap, umEscalonamentoDoPiap, umPiap } from '@test/builders/ocorrencias';
@@ -6,10 +6,10 @@ import { MedidorFixo } from '@test/fakes';
 import { ConsultaDePiapsEmMemoria } from '@test/fakes/ocorrencias';
 
 function listarPiaps(consulta = new ConsultaDePiapsEmMemoria()) {
-  return new ListarPiaps(consulta, new MedidorFixo({ tempoMs: 4, consultasSql: 3 }));
+  return new ListarPiapsUseCase(consulta, new MedidorFixo({ tempoMs: 4, consultasSql: 3 }));
 }
 
-describe('ListarPiaps', () => {
+describe('ListarPiapsUseCase', () => {
   it('monta o PIAP com autor, escalonamentos, comentarios e prioridade, na ordem de campos do legado', async () => {
     const consulta = new ConsultaDePiapsEmMemoria([
       umPiap({

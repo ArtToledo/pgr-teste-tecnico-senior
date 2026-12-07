@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import {
   CONSULTA_DE_ESCALONAMENTOS,
   CONSULTA_DE_PIAPS,
-  ListarEscalonamentos,
-  ListarPiaps,
+  ListarEscalonamentosUseCase,
+  ListarPiapsUseCase,
 } from './application';
 import {
   ConsultaDeEscalonamentosPrisma,
@@ -14,8 +14,8 @@ import {
 @Module({
   controllers: [OcorrenciasController],
   providers: [
-    ListarPiaps,
-    ListarEscalonamentos,
+    ListarPiapsUseCase,
+    ListarEscalonamentosUseCase,
     { provide: CONSULTA_DE_PIAPS, useClass: ConsultaDePiapsPrisma },
     { provide: CONSULTA_DE_ESCALONAMENTOS, useClass: ConsultaDeEscalonamentosPrisma },
   ],

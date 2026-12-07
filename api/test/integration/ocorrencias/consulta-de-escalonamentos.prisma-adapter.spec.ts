@@ -1,5 +1,5 @@
 import { type Escalonamento, type Piap, type Prisma } from '@/generated/prisma/client';
-import { ListarEscalonamentos } from '@/modules/ocorrencias/application';
+import { ListarEscalonamentosUseCase } from '@/modules/ocorrencias/application';
 import { ConsultaDeEscalonamentosPrisma } from '@/modules/ocorrencias/infrastructure';
 import { MassaDeTeste } from '@test/builders';
 import {
@@ -54,7 +54,7 @@ describe('ConsultaDeEscalonamentosPrisma', () => {
 
   const listarComCasoDeUso = (parametros: Record<string, string> = {}) =>
     contarComandosSql(banco.contexto, () =>
-      new ListarEscalonamentos(consulta, banco.contexto).execute(parametros),
+      new ListarEscalonamentosUseCase(consulta, banco.contexto).execute(parametros),
     );
 
   it('traz o escalonamento com o resumo do PIAP, em ordem de id', async () => {

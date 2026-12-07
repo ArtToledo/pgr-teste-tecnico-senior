@@ -26,7 +26,7 @@ export interface ParametrosDaListagemDePiaps extends ConsultaPaginada {
 }
 
 @Injectable()
-export class ListarPiaps {
+export class ListarPiapsUseCase {
   constructor(
     @Inject(CONSULTA_DE_PIAPS) private readonly consulta: ConsultaDePiapsPort,
     @Inject(MEDIDOR_DA_REQUISICAO) private readonly medidor: MedidorDaRequisicao,

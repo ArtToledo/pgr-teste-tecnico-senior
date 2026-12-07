@@ -1,5 +1,5 @@
 import { type Pessoa, type Planta, type Prisma, type Reuniao } from '@/generated/prisma/client';
-import { ListarPiaps } from '@/modules/ocorrencias/application';
+import { ListarPiapsUseCase } from '@/modules/ocorrencias/application';
 import { ConsultaDePiapsPrisma } from '@/modules/ocorrencias/infrastructure';
 import { instante, MassaDeTeste } from '@test/builders';
 import {
@@ -216,7 +216,7 @@ describe('ConsultaDePiapsPrisma', () => {
 
     const listarComMedicao = () =>
       contarComandosSql(banco.contexto, () =>
-        new ListarPiaps(consulta, banco.contexto).execute({}),
+        new ListarPiapsUseCase(consulta, banco.contexto).execute({}),
       );
 
     it(`fica em ate ${TETO_DE_COMANDOS_SQL} comandos e o caso de uso informa o numero real`, async () => {

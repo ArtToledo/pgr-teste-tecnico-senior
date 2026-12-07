@@ -1,6 +1,6 @@
 import {
   LIMITE_PADRAO_DE_ESCALONAMENTOS,
-  ListarEscalonamentos,
+  ListarEscalonamentosUseCase,
 } from '@/modules/ocorrencias/application';
 import { ErroDeParametroInvalido } from '@/shared/application';
 import { umElo, umEscalonamentoDaTrilha } from '@test/builders/ocorrencias';
@@ -8,10 +8,13 @@ import { MedidorFixo } from '@test/fakes';
 import { ConsultaDeEscalonamentosEmMemoria } from '@test/fakes/ocorrencias';
 
 function listarEscalonamentos(consulta = new ConsultaDeEscalonamentosEmMemoria()) {
-  return new ListarEscalonamentos(consulta, new MedidorFixo({ tempoMs: 2, consultasSql: 3 }));
+  return new ListarEscalonamentosUseCase(
+    consulta,
+    new MedidorFixo({ tempoMs: 2, consultasSql: 3 }),
+  );
 }
 
-describe('ListarEscalonamentos', () => {
+describe('ListarEscalonamentosUseCase', () => {
   it('monta o escalonamento com anterior, resumo do PIAP e os campos aditivos, na ordem do legado', async () => {
     const consulta = new ConsultaDeEscalonamentosEmMemoria(
       [

@@ -1,8 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import {
   type EscalonamentoApresentado,
-  ListarEscalonamentos,
-  ListarPiaps,
+  ListarEscalonamentosUseCase,
+  ListarPiapsUseCase,
   type ParametrosDaListagemDeEscalonamentos,
   type ParametrosDaListagemDePiaps,
   type PiapApresentado,
@@ -12,8 +12,8 @@ import { type RespostaPaginada } from '@/shared/application';
 @Controller('api')
 export class OcorrenciasController {
   constructor(
-    private readonly listarPiaps: ListarPiaps,
-    private readonly listarEscalonamentos: ListarEscalonamentos,
+    private readonly listarPiaps: ListarPiapsUseCase,
+    private readonly listarEscalonamentos: ListarEscalonamentosUseCase,
   ) {}
 
   @Get('piaps')
