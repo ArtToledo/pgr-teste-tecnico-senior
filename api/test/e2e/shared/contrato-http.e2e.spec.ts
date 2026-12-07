@@ -89,6 +89,23 @@ describe('contrato HTTP compartilhado', () => {
     expect(resposta.json()).toEqual({ erro: 'Rota não encontrada', caminho: '/api/nao-existe' });
   });
 
+  it.each(['/api/%zz', '/api/reunioes/%zz/resumo'])(
+    'URL com escape percentual invalido (%s) vira 400 no formato do contrato, sem a query string',
+    async (caminho) => {
+      const resposta = await api.requisitar(`${caminho}?x=1`);
+
+      expect(resposta.statusCode).toBe(400);
+      expect(resposta.json()).toEqual({ erro: 'URL inválida', caminho });
+    },
+  );
+
+  it('URL com escape percentual invalido em metodo diferente de GET vira 405', async () => {
+    const resposta = await api.requisitar({ method: 'POST', url: '/api/%zz' });
+
+    expect(resposta.statusCode).toBe(405);
+    expect(resposta.json()).toEqual({ erro: 'Método não permitido', metodo_recebido: 'POST' });
+  });
+
   it.each(['POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'] as const)(
     '%s vira 405 com o metodo recebido, em rota existente ou nao',
     async (metodo) => {
