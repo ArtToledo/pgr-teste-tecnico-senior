@@ -94,7 +94,7 @@ num lugar só, e um indicador novo em que maior é melhor precisa entrar nele.
 
 ## 4. Correções de comportamento declaradas
 
-Onde a API deliberadamente não segue o legado. As quatro primeiras são
+Onde a API deliberadamente não segue o legado. Todas, menos a do 500, são
 divergências declaradas em `api/test/paridade/divergencias-declaradas.ts`, e a
 última execução da paridade contou os casos atingidos.
 
@@ -104,6 +104,7 @@ divergências declaradas em `api/test/paridade/divergencias-declaradas.ts`, e a
 | `/health` | devolve `servico: "cr-digital-legado"`, `ultimaRequisicaoEm` e `consultasAcumuladas`, que vêm de estado global; em falha, `detalhe` com o erro do banco | `{status, servico, banco}`, com `servico: "cr-digital"`; em falha, 500 com `banco: "offline"` e sem detalhe, para não vazar a string de conexão | 1 |
 | Ids grandes | planta acima de INT4 no dashboard: 500 com a mensagem da exceção; id com 16 dígitos ou mais: 404 no resumo, lista vazia no filtro de reuniões | 400. Ids acima de 2^53 não cabem num `number` sem perda, e planta acima de INT4 não existe na coluna | 4 |
 | Caminho malformado | separa o caminho por `/` e aceita segmento vazio ou extra (`/api/reunioes//resumo`, `/api/dashboard/1/extra`) | 404 de rota | 4 |
+| Decimal em texto (`override_valor`, `meta_indicador.valor`) | `double.TryParse` com `NumberStyles.Any` e cultura invariante (`MotorIndicadoresLegado.cs:844-858`, `GerenciadorCrDigital.cs:1216-1234`): `"1,5"` vira 15 (vírgula é milhar), `"1e2"` vira 100, `"(5)"` e `"5-"` viram -5, `"Infinity"` é aceito | vírgula ou ponto como separador decimal; o resto é ausente (cai no `real` ou na meta do indicador). O `Replace(",", ".")` do legado mostra que a intenção era ler vírgula como decimal, e 15 para `"1,5"` seria um valor absurdo num indicador em % | 0 (a massa só tem ponto: 5 027 overrides e 64 000 metas, nenhum com outro caractere) |
 | 500 | mensagem por rota e `detalhe` com o texto da exceção | `{"erro": "Erro interno"}`, sem detalhe; a exceção vai para o log da API | — (não reproduzível sem falha) |
 
 Mudanças que não alteram nenhuma resposta com os dados do enunciado, mas
@@ -114,10 +115,6 @@ mudam o comportamento definido:
   `id` (participantes por pessoa, pilares por pilar); os cinco comentários por
   PIAP desempatam `criado_em` igual por `id`. No legado essa escolha dependia
   do plano. A paridade compara as listas do resumo pela identidade dos itens.
-- **Decimal com vírgula.** `override_valor` e `meta_indicador.valor` são texto.
-  O legado usa `double.TryParse` com `NumberStyles.Any` e cultura invariante,
-  que lê `"12,5"` como 125 (a vírgula vira separador de milhar). A API lê
-  vírgula ou ponto como separador decimal. Os dados do enunciado só usam ponto.
 - **`profundidade_cadeia` é 1 quando não há anterior.** O legado só calcula a
   profundidade quando existe anterior (começa em 2) e a guarda em memória; sem
   anterior não há valor. A API devolve 1, o próprio elo.

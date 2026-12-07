@@ -17,14 +17,18 @@ describe('MedicaoDeIndicador', () => {
     expect(medicao.valorEfetivo).toBe(7.05);
   });
 
-  it.each([
-    ['4.49', 4.49],
-    ['4,49', 4.49],
-  ])('override %p substitui o real', (override, esperado) => {
-    const medicao = MedicaoDeIndicador.restaurar({ real: 7.05, overrideValor: override });
+  it('override com ponto decimal substitui o real, como no legado', () => {
+    const medicao = MedicaoDeIndicador.restaurar({ real: 7.05, overrideValor: '4.49' });
 
-    expect(medicao.overrideValor).toBe(esperado);
-    expect(medicao.valorEfetivo).toBe(esperado);
+    expect(medicao.overrideValor).toBe(4.49);
+    expect(medicao.valorEfetivo).toBe(4.49);
+  });
+
+  it('override com virgula e lido como decimal, divergencia declarada do legado, que leria 449', () => {
+    const medicao = MedicaoDeIndicador.restaurar({ real: 7.05, overrideValor: '4,49' });
+
+    expect(medicao.overrideValor).toBe(4.49);
+    expect(medicao.valorEfetivo).toBe(4.49);
   });
 
   it.each(['', '   ', 'sem leitura'])('override %p que nao e numero e ignorado', (override) => {
@@ -44,11 +48,15 @@ describe('MedicaoDeIndicador', () => {
 });
 
 describe('resolverMetaDoPeriodo', () => {
-  it('usa a meta cadastrada para o periodo, com virgula ou ponto', () => {
-    expect(resolverMetaDoPeriodo({ valor: '7,5', tipoPeriodo: 'MES' }, delay)).toEqual({
+  it('usa a meta cadastrada para o periodo, com ponto decimal como o legado', () => {
+    expect(resolverMetaDoPeriodo({ valor: '7.5', tipoPeriodo: 'MES' }, delay)).toEqual({
       meta: 7.5,
       tipoPeriodo: 'MES',
     });
+  });
+
+  it('meta cadastrada com virgula e lida como decimal, divergencia declarada do legado, que leria 75', () => {
+    expect(resolverMetaDoPeriodo({ valor: '7,5', tipoPeriodo: 'MES' }, delay).meta).toBe(7.5);
   });
 
   it('meta cadastrada que nao e numero cai na meta do indicador', () => {

@@ -21,17 +21,38 @@ const oee = Indicador.restaurar({
 describe('interpretarDecimal', () => {
   it.each([
     ['12.5', 12.5],
-    ['12,5', 12.5],
     [' 7 ', 7],
-    ['-3,25', -3.25],
-    [',5', 0.5],
     ['8', 8],
-  ])('le %p como %p, com virgula ou ponto', (texto, esperado) => {
+  ])('le %p como %p, com ponto decimal como o legado', (texto, esperado) => {
     expect(interpretarDecimal(texto)).toBe(esperado);
   });
 
-  it.each([null, undefined, '', '   ', 'abc', '12a', '1.234,5', '1,2,3', 'NaN', 'Infinity'])(
-    'ignora %p, que nao e numero',
+  it.each([
+    ['12,5', 12.5],
+    ['1,5', 1.5],
+    ['-3,25', -3.25],
+    [',5', 0.5],
+  ])(
+    'le %p como %p: virgula e separador decimal, divergencia declarada do legado, que a le como milhar',
+    (texto, esperado) => {
+      expect(interpretarDecimal(texto)).toBe(esperado);
+    },
+  );
+
+  it.each([
+    ['1e2', 'o legado le 100'],
+    ['(5)', 'o legado le -5'],
+    ['5-', 'o legado le -5'],
+    ['Infinity', 'o legado le Infinity'],
+  ])(
+    'ignora %p, que o NumberStyles.Any do legado aceitaria (%s): divergencia declarada',
+    (texto) => {
+      expect(interpretarDecimal(texto)).toBeNull();
+    },
+  );
+
+  it.each([null, undefined, '', '   ', 'abc', '12a', '1.234,5', '1,2,3', 'NaN'])(
+    'ignora %p, que nao e numero nem no legado',
     (texto) => {
       expect(interpretarDecimal(texto)).toBeNull();
     },

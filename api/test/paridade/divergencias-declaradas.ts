@@ -41,4 +41,18 @@ export const DIVERGENCIAS_DECLARADAS: readonly DivergenciaDeclarada[] = [
     requisicao: /^\/api\/(dashboard\/(\d+\/.+)?$|reunioes\/(\/|\d+\/.+\/)resumo)/,
     campo: /.*/,
   },
+  {
+    motivo:
+      'override_valor em texto: o legado le com double.TryParse(NumberStyles.Any, InvariantCulture), entao "1,5" vira 15, "1e2" vira 100, "(5)" e "5-" viram -5 e "Infinity" e aceito; a API le virgula como separador decimal e o resto como ausente. A massa do enunciado so tem ponto, entao nenhum caso atinge',
+    requisicao: /^\/api\/(dashboard\/\d+|reunioes\/\d+\/resumo)/,
+    campo:
+      /^\$\.(snapshots\[\*\]\.kpis|indicadores)\[\*\]\.(override_valor|valor_efetivo|semaforo)$/,
+    quando: (medicao) => medicao.override_valor !== null,
+  },
+  {
+    motivo:
+      'meta_indicador.valor em texto: a mesma leitura do override_valor; a API le "7,5" como 7,5 e o legado como 75. A massa do enunciado so tem ponto, entao nenhum caso atinge',
+    requisicao: /^\/api\/dashboard\/\d+/,
+    campo: /^\$\.snapshots\[\*\]\.kpis\[\*\]\.meta$/,
+  },
 ];
