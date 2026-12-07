@@ -3,6 +3,11 @@ export interface TempoDoPilar {
   readonly timerSegundos: number;
 }
 
-export function pilarMaisDemorado(_pilares: readonly TempoDoPilar[]): string {
-  throw new Error('pilarMaisDemorado ainda nao implementado');
+export function pilarMaisDemorado(pilares: readonly TempoDoPilar[]): string {
+  const maisDemorado = pilares.reduce<TempoDoPilar | null>(
+    (lider, pilar) => (lider === null || pilar.timerSegundos > lider.timerSegundos ? pilar : lider),
+    null,
+  );
+
+  return maisDemorado?.descricao ?? '';
 }

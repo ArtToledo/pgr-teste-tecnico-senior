@@ -7,6 +7,14 @@ export interface OcorrenciasDaReuniao {
   readonly totalPlanosVermelhos: number;
 }
 
-export function nivelDeAlerta(_ocorrencias: OcorrenciasDaReuniao): NivelDeAlerta {
-  throw new Error('nivelDeAlerta ainda nao implementado');
+export function nivelDeAlerta(ocorrencias: OcorrenciasDaReuniao): NivelDeAlerta {
+  if (ocorrencias.totalTop3 >= 2 || ocorrencias.totalPlanosVermelhos >= 2) {
+    return 'ALTO';
+  }
+
+  if (ocorrencias.totalPiaps >= 3 || ocorrencias.totalPlanosAbertos >= 3) {
+    return 'MODERADO';
+  }
+
+  return 'NORMAL';
 }

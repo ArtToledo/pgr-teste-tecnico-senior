@@ -9,7 +9,7 @@ import {
 } from '@/modules/reunioes/domain';
 
 describe('ehLiderPresente', () => {
-  it.each(['Facilitador', 'Líder de turno', 'lider', 'Coordenador de Área', 'COORDENACAO'])(
+  it.each(['Facilitador', 'Lider de turno', 'lider', 'Coordenador de Área', 'COORDENACAO'])(
     'papel %p presente conta como lideranca',
     (papel) => {
       expect(ehLiderPresente({ presente: true, papel })).toBe(true);
@@ -22,6 +22,10 @@ describe('ehLiderPresente', () => {
       expect(ehLiderPresente({ presente: true, papel })).toBe(false);
     },
   );
+
+  it('Líder com acento nao contem LIDER e nao conta, como no legado', () => {
+    expect(ehLiderPresente({ presente: true, papel: 'Líder de turno' })).toBe(false);
+  });
 
   it('lider ausente nao conta', () => {
     expect(ehLiderPresente({ presente: false, papel: 'Facilitador' })).toBe(false);
