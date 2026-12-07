@@ -58,6 +58,17 @@ describe('GET /metrics', () => {
     );
   });
 
+  it.each([7, 8])(
+    'o histograma de comandos SQL tem faixa propria para %i, os dois tamanhos do resumo',
+    async (comandos) => {
+      await api.requisitar('/teste-metricas/tres-consultas');
+
+      expect(await metricas()).toContain(
+        `http_request_sql_commands_bucket{le="${comandos}",route="/teste-metricas/tres-consultas",status="200"} 1`,
+      );
+    },
+  );
+
   it('usa o padrao da rota como rotulo, nao o caminho com o id', async () => {
     await api.requisitar('/api/reunioes/abc/resumo');
 
