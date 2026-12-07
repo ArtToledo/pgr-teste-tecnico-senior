@@ -151,7 +151,7 @@ model MetaIndicador {
   planta    Planta?    @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   indicador Indicador? @relation(fields: [indicadorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([plantaId, indicadorId, periodo, id], map: "meta_indicador_planta_id_indicador_id_periodo_id_idx")
+  @@index([plantaId, periodo, indicadorId, id], map: "meta_indicador_planta_id_periodo_indicador_id_id_idx")
   @@map("meta_indicador")
 }
 
@@ -209,8 +209,6 @@ model Escalonamento {
   piap Piap? @relation(fields: [piapId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([piapId, id], map: "escalonamento_piap_id_id_idx")
-  @@index([nivelOrigem, id], map: "escalonamento_nivel_origem_id_idx")
-  @@index([nivelDestino, id], map: "escalonamento_nivel_destino_id_idx")
   @@map("escalonamento")
 }
 
