@@ -1,5 +1,4 @@
 import { PLANTA_PADRAO, type Rota, type Tela } from '../lib/rotas';
-import { DIAS_PADRAO } from '../lib/filtros';
 import { Elo } from '../lib/navegacao';
 import { useTema } from '../lib/tema';
 
@@ -10,7 +9,7 @@ const ABAS: readonly { tela: Tela; texto: string; destino: Rota }[] = [
   {
     tela: 'dashboard',
     texto: 'Dashboard',
-    destino: { tela: 'dashboard', plantaId: PLANTA_PADRAO, dias: DIAS_PADRAO },
+    destino: { tela: 'dashboard', plantaId: PLANTA_PADRAO, dias: undefined },
   },
   { tela: 'piaps', texto: 'PIAPS', destino: { tela: 'piaps', filtro: {} } },
   {

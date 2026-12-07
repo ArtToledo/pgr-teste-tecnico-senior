@@ -5,26 +5,16 @@ import { GraficoSerie } from '../components/GraficoSerie';
 import { Medicao } from '../components/Medicao';
 import { Marcador, Selo } from '../components/Selo';
 import { useDashboard } from '../lib/consultas';
-import { DIAS_MAXIMO, DIAS_PADRAO, lerDias } from '../lib/filtros';
+import { lerJanela } from '../lib/filtros';
 import { formatarData, formatarDataCurta, formatarValor } from '../lib/formatar';
 import { navegar } from '../lib/navegacao';
+import { OPCOES_DE_JANELA } from '../lib/opcoes-de-filtro';
 import { KPIS, lerKpis, snapshotMaisRecente, type LeituraKpi } from '../lib/painel';
 import { rotuloSaude, rotuloSemaforo, rotuloTendencia, textoDoPeriodo } from '../lib/rotulos';
 
-const JANELAS = [1, 5, DIAS_PADRAO, 15, 20, DIAS_MAXIMO];
-
-function opcoesDeJanela(dias: number) {
-  const valores = JANELAS.includes(dias) ? JANELAS : [...JANELAS, dias].sort((a, b) => a - b);
-
-  return valores.map((valor) => ({
-    valor: String(valor),
-    texto: valor === 1 ? 'Último snapshot' : `Últimos ${valor} snapshots`,
-  }));
-}
-
-export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: number }) {
+export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: number | undefined }) {
   const consulta = useDashboard(plantaId, dias);
-  const ir = (mudanca: { plantaId?: number; dias?: number }) =>
+  const ir = (mudanca: { plantaId?: number; dias?: number | undefined }) =>
     navegar({ tela: 'dashboard', plantaId, dias, ...mudanca }, { substituir: true });
 
   return (
@@ -49,9 +39,9 @@ export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: numb
         />
         <Selecao
           rotulo="Janela"
-          valor={String(dias)}
-          opcoes={opcoesDeJanela(dias)}
-          aoMudar={(valor) => ir({ dias: lerDias(valor) })}
+          valor={dias === undefined ? '' : String(dias)}
+          opcoes={OPCOES_DE_JANELA}
+          aoMudar={(valor) => ir({ dias: lerJanela(valor) })}
         />
       </BarraDeFiltros>
 

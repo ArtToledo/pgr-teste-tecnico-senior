@@ -22,7 +22,6 @@ import {
   textoOuVazio,
 } from '../lib/formatar';
 import { Elo } from '../lib/navegacao';
-import { pilaresEmOrdem } from '../lib/resumo';
 import { rotuloSemaforo, rotuloStatus, textoDoPeriodo } from '../lib/rotulos';
 
 const VOLTAR = { tela: 'reunioes', filtro: {} } as const;
@@ -160,8 +159,8 @@ function Pilares({ resumo }: { resumo: ResumoReuniao }) {
   const maior = Math.max(...resumo.pilares.map((pilar) => pilar.timer_segundos), 1);
 
   return (
-    <ol className="pilares">
-      {pilaresEmOrdem(resumo.pilares).map((pilar) => {
+    <ol className="pilares" aria-label="Pilares cronometrados">
+      {resumo.pilares.map((pilar) => {
         const destaque = pilar.descricao === maisDemorado;
 
         return (

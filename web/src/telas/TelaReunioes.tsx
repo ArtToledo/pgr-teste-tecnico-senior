@@ -1,10 +1,10 @@
-import { NIVEIS, type FiltroReunioes, type ReuniaoListada } from '../api/contrato';
+import type { FiltroReunioes, ReuniaoListada } from '../api/contrato';
 import { BarraDeFiltros, CampoPlanta, Selecao } from '../components/Campos';
 import { Vazio } from '../components/Estados';
 import { ListaPaginada } from '../components/ListaPaginada';
 import { Marcador, Nivel, Selo } from '../components/Selo';
 import { useReunioes } from '../lib/consultas';
-import { lerNivel, lerTurno } from '../lib/filtros';
+import { OPCOES_DE_NIVEL, OPCOES_DE_TURNO, comOpcaoTodos, lerOpcao } from '../lib/opcoes-de-filtro';
 import {
   formatarData,
   formatarDuracao,
@@ -16,17 +16,8 @@ import {
 import { Elo, navegar } from '../lib/navegacao';
 import { rotuloNivelAlerta, rotuloStatus, rotuloStatusTempo } from '../lib/rotulos';
 
-const OPCOES_NIVEL = [
-  { valor: '', texto: 'Todos' },
-  ...NIVEIS.map((nivel) => ({ valor: nivel, texto: nivel })),
-];
-
-const OPCOES_TURNO = [
-  { valor: '', texto: 'Todos' },
-  { valor: 'A', texto: 'A · manhã (6h–14h)' },
-  { valor: 'B', texto: 'B · tarde (14h–22h)' },
-  { valor: 'C', texto: 'C · noite (22h–6h)' },
-];
+const OPCOES_NIVEL = comOpcaoTodos(OPCOES_DE_NIVEL);
+const OPCOES_TURNO = comOpcaoTodos(OPCOES_DE_TURNO);
 
 export function TelaReunioes({ filtro }: { filtro: FiltroReunioes }) {
   const consulta = useReunioes(filtro);
@@ -55,13 +46,13 @@ export function TelaReunioes({ filtro }: { filtro: FiltroReunioes }) {
           rotulo="Nível"
           valor={filtro.nivel ?? ''}
           opcoes={OPCOES_NIVEL}
-          aoMudar={(valor) => filtrar({ nivel: lerNivel(valor) })}
+          aoMudar={(valor) => filtrar({ nivel: lerOpcao(valor, OPCOES_DE_NIVEL) })}
         />
         <Selecao
           rotulo="Turno"
           valor={filtro.turno ?? ''}
           opcoes={OPCOES_TURNO}
-          aoMudar={(valor) => filtrar({ turno: lerTurno(valor) })}
+          aoMudar={(valor) => filtrar({ turno: lerOpcao(valor, OPCOES_DE_TURNO) })}
         />
       </BarraDeFiltros>
 

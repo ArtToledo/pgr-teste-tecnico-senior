@@ -57,7 +57,7 @@ export function useResumoDaReuniao(id: number) {
   });
 }
 
-export function useDashboard(plantaId: number, dias: number) {
+export function useDashboard(plantaId: number, dias: number | undefined) {
   return useQuery({
     queryKey: ['dashboard', plantaId, dias],
     queryFn: ({ signal }) => api.dashboard(plantaId, dias, signal),

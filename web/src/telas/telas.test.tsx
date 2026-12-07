@@ -111,6 +111,30 @@ describe('falha ao atualizar em segundo plano', () => {
   });
 });
 
+describe('ordem e padroes vem da API', () => {
+  it('mostra os pilares na ordem em que a API devolve, sem reordenar', async () => {
+    respostas([200, umResumo()]);
+
+    comConsultas(<TelaResumo reuniaoId={10} />);
+
+    const pilares = await screen.findByRole('list', { name: 'Pilares cronometrados' });
+    expect(
+      within(pilares)
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('.pilar__nome')?.textContent),
+    ).toEqual(['Qualidade', 'Segurança', 'Entrega']);
+  });
+
+  it('sem janela escolhida, nao manda dias e deixa a API aplicar o padrao', async () => {
+    const buscar = respostas([200, umDashboard()]);
+
+    comConsultas(<TelaDashboard plantaId={1} dias={undefined} />);
+
+    expect(await screen.findByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+    expect(buscar.mock.calls[0]?.[0]).toBe('/api/dashboard/1');
+  });
+});
+
 describe('TelaResumo', () => {
   it('trata o 404 com a mensagem da API e sem oferecer repeticao', async () => {
     respostas([404, { erro: 'Reunião não encontrada' }]);

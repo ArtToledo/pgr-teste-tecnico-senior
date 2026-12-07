@@ -1,8 +1,4 @@
-export const NIVEIS = ['N1', 'N2', 'N3', 'N4', 'N5'] as const;
-export type Nivel = (typeof NIVEIS)[number];
-
-export const TURNOS = ['A', 'B', 'C'] as const;
-export type Turno = (typeof TURNOS)[number];
+import type { Nivel, Turno } from '../lib/opcoes-de-filtro';
 
 export type Semaforo = 'VERDE' | 'AMARELO' | 'VERMELHO';
 

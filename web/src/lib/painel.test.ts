@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { umKpi, umResumo, umSnapshot } from '../test/contrato';
+import { umKpi, umSnapshot } from '../test/contrato';
 import { calcularEscala } from '../components/GraficoSerie';
 import { lerKpis } from './painel';
-import { pilaresEmOrdem } from './resumo';
 
 describe('lerKpis', () => {
   const snapshots = [
@@ -44,15 +43,5 @@ describe('calcularEscala', () => {
 
   it('abre folga quando a serie e constante', () => {
     expect(calcularEscala([85, 85])).toEqual({ minimo: 76.5, maximo: 93.5 });
-  });
-});
-
-describe('resumo', () => {
-  it('ordena pilares pela ordem do pilar, nao pela ordem da resposta', () => {
-    expect(pilaresEmOrdem(umResumo().pilares).map((pilar) => pilar.descricao)).toEqual([
-      'Segurança',
-      'Qualidade',
-      'Entrega',
-    ]);
   });
 });

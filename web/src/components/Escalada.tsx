@@ -1,4 +1,5 @@
-import { NIVEIS, type EscalonamentoDoPiap } from '../api/contrato';
+import type { EscalonamentoDoPiap } from '../api/contrato';
+import { NIVEIS } from '../lib/opcoes-de-filtro';
 import { formatarDataHora } from '../lib/formatar';
 
 export function CadeiaDeEscalonamento({ passos }: { passos: readonly EscalonamentoDoPiap[] }) {

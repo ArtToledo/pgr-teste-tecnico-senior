@@ -1,19 +1,16 @@
-import { NIVEIS, type Escalonamento, type FiltroEscalonamentos } from '../api/contrato';
+import type { Escalonamento, FiltroEscalonamentos } from '../api/contrato';
 import { BarraDeFiltros, Selecao } from '../components/Campos';
 import { TrilhaDeNiveis } from '../components/Escalada';
 import { Vazio } from '../components/Estados';
 import { ListaPaginada } from '../components/ListaPaginada';
 import { Marcador, Selo } from '../components/Selo';
 import { useEscalonamentos } from '../lib/consultas';
-import { lerNivel } from '../lib/filtros';
+import { OPCOES_DE_NIVEL, comOpcaoTodos, lerOpcao } from '../lib/opcoes-de-filtro';
 import { formatarDataHora, pluralizar, referenciaA, textoOuVazio } from '../lib/formatar';
 import { navegar } from '../lib/navegacao';
 import { rotuloStatus, rotuloTipoMovimento } from '../lib/rotulos';
 
-const OPCOES_NIVEL = [
-  { valor: '', texto: 'Todos' },
-  ...NIVEIS.map((nivel) => ({ valor: nivel, texto: nivel })),
-];
+const OPCOES_NIVEL = comOpcaoTodos(OPCOES_DE_NIVEL);
 
 export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos }) {
   const consulta = useEscalonamentos(filtro);
@@ -39,13 +36,13 @@ export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos })
           rotulo="Nível de origem"
           valor={filtro.nivelOrigem ?? ''}
           opcoes={OPCOES_NIVEL}
-          aoMudar={(valor) => filtrar({ nivelOrigem: lerNivel(valor) })}
+          aoMudar={(valor) => filtrar({ nivelOrigem: lerOpcao(valor, OPCOES_DE_NIVEL) })}
         />
         <Selecao
           rotulo="Nível de destino"
           valor={filtro.nivelDestino ?? ''}
           opcoes={OPCOES_NIVEL}
-          aoMudar={(valor) => filtrar({ nivelDestino: lerNivel(valor) })}
+          aoMudar={(valor) => filtrar({ nivelDestino: lerOpcao(valor, OPCOES_DE_NIVEL) })}
         />
       </BarraDeFiltros>
 
