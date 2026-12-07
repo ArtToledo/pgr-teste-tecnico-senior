@@ -55,4 +55,15 @@ export const DIVERGENCIAS_DECLARADAS: readonly DivergenciaDeclarada[] = [
     requisicao: /^\/api\/dashboard\/\d+/,
     campo: /^\$\.snapshots\[\*\]\.kpis\[\*\]\.meta$/,
   },
+  {
+    motivo:
+      'URL com escape percentual invalido: o legado reescreve o caminho e responde 404 de rota ou 400 do parametro; a API responde 400 "URL inválida" com o caminho recebido',
+    requisicao: /%(?![0-9A-Fa-f]{2})/,
+    campo: /.*/,
+  },
+];
+
+export const DIVERGENCIAS_SEM_CASO_COMPARAVEL: readonly string[] = [
+  'kpis do dashboard: o legado busca as medicoes do dia com LIMIT 8 sem ORDER BY (MotorIndicadoresLegado.cs:245-249), entao quais 8 aparecem depende da ordem fisica; a API fixa ORDER BY id. Com a massa recem-carregada a ordem fisica e a de id e as respostas coincidem; o LIMIT 8, que trunca dias com ate 51 medicoes, foi mantido por fidelidade',
+  '500: o legado devolve a mensagem da rota e "detalhe" com o texto da excecao; a API devolve {"erro": "Erro interno"}, sem detalhe. Nao ha como provocar a falha nos dois servicos com a mesma requisicao, entao nenhum caso compara',
 ];

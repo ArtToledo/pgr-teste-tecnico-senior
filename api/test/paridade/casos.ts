@@ -116,6 +116,8 @@ const gerais: Caso[] = [
   { caminho: '/nao-existe' },
   { caminho: '/api/reunioes', metodo: 'POST' },
   { caminho: '/api/piaps', metodo: 'DELETE' },
+  { caminho: '/api/%zz' },
+  { caminho: '/api/reunioes/%zz/resumo' },
 ];
 
 export const CASOS: readonly Caso[] = [
@@ -126,3 +128,21 @@ export const CASOS: readonly Caso[] = [
   ...escalonamentos,
   ...resumos,
 ];
+
+export interface CasoDePaginacao {
+  readonly caminho: string;
+  readonly limite: number;
+}
+
+const LIMITES_DE_PAGINA = [1, 5, 100];
+
+export const PAGINACOES: readonly CasoDePaginacao[] = [
+  '/api/reunioes',
+  '/api/reunioes?plantaId=4',
+  '/api/reunioes?nivel=N3',
+  '/api/reunioes?plantaId=9&nivel=N1&turno=B',
+  '/api/piaps',
+  '/api/piaps?status=ABERTO&top3=true',
+  '/api/escalonamentos',
+  '/api/escalonamentos?nivelOrigem=N2&nivelDestino=N3',
+].flatMap((caminho) => LIMITES_DE_PAGINA.map((limite) => ({ caminho, limite })));

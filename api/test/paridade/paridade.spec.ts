@@ -1,13 +1,19 @@
-import { CASOS, type Caso } from './casos';
+import { CASOS, type Caso, type CasoDePaginacao, PAGINACOES } from './casos';
 import { compararComLegado, normalizarCaminho, type Divergencia } from './comparar';
 import {
   DIVERGENCIAS_DECLARADAS,
+  DIVERGENCIAS_SEM_CASO_COMPARAVEL,
   type DivergenciaDeclarada,
   LISTAS_SEM_ORDEM_NO_LEGADO,
 } from './divergencias-declaradas';
 
 const URL_DO_LEGADO = process.env.LEGADO_URL ?? 'http://localhost:3300';
 const URL_DA_API = process.env.API_URL ?? 'http://localhost:3000';
+
+interface PaginaDaApi {
+  readonly itens: readonly unknown[];
+  readonly proximo_cursor: number | null;
+}
 
 interface Resposta {
   readonly status: number;
@@ -34,6 +40,23 @@ function declaracaoDe(caso: Caso, divergencia: Divergencia): DivergenciaDeclarad
   );
 }
 
+async function itensPaginados(caso: CasoDePaginacao, quantidade: number): Promise<unknown[]> {
+  const separador = caso.caminho.includes('?') ? '&' : '?';
+  const itens: unknown[] = [];
+  let cursor: number | null = null;
+
+  do {
+    const pagina = `${caso.caminho}${separador}limite=${caso.limite}${cursor === null ? '' : `&cursor=${cursor}`}`;
+    const { itens: daPagina, proximo_cursor } = (await (
+      await fetch(`${URL_DA_API}${pagina}`)
+    ).json()) as PaginaDaApi;
+    itens.push(...daPagina);
+    cursor = proximo_cursor;
+  } while (cursor !== null && itens.length < quantidade);
+
+  return itens.slice(0, quantidade);
+}
+
 describe('paridade com o legado no mesmo banco', () => {
   afterAll(() => {
     const linhas = DIVERGENCIAS_DECLARADAS.map((declarada) => {
@@ -41,8 +64,10 @@ describe('paridade com o legado no mesmo banco', () => {
       return `  ${String(casos).padStart(3)} caso(s): ${declarada.motivo}`;
     });
 
+    const semCaso = DIVERGENCIAS_SEM_CASO_COMPARAVEL.map((motivo) => `    sem caso: ${motivo}`);
+
     process.stdout.write(
-      `\n${CASOS.length} casos comparados. Divergencias declaradas:\n${linhas.join('\n')}\n`,
+      `\n${CASOS.length} casos comparados e ${PAGINACOES.length} paginacoes emendadas. Divergencias declaradas:\n${[...linhas, ...semCaso].join('\n')}\n`,
     );
   });
 
@@ -72,6 +97,25 @@ describe('paridade com o legado no mesmo banco', () => {
         return declarada === undefined;
       });
 
+      expect(naoDeclaradas).toEqual([]);
+    },
+  );
+
+  it.each(
+    PAGINACOES.map((caso) => [`${caso.caminho} em paginas de ${caso.limite}`, caso] as const),
+  )(
+    '%s: as paginas da API, emendadas pelo cursor, repetem a unica pagina do legado',
+    async (_nome, caso) => {
+      const legado = (await (await fetch(`${URL_DO_LEGADO}${caso.caminho}`)).json()) as {
+        itens: unknown[];
+      };
+      const itensDaApi = await itensPaginados(caso, legado.itens.length);
+
+      const naoDeclaradas = compararComLegado(legado.itens, itensDaApi, {}, '$.itens').filter(
+        (divergencia) => declaracaoDe(caso, divergencia) === undefined,
+      );
+
+      expect(legado.itens.length).toBeGreaterThan(0);
       expect(naoDeclaradas).toEqual([]);
     },
   );

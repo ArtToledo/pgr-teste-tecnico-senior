@@ -94,9 +94,11 @@ num lugar só, e um indicador novo em que maior é melhor precisa entrar nele.
 
 ## 4. Correções de comportamento declaradas
 
-Onde a API deliberadamente não segue o legado. Todas, menos a do 500, são
-divergências declaradas em `api/test/paridade/divergencias-declaradas.ts`, e a
-última execução da paridade contou os casos atingidos.
+Onde a API deliberadamente não segue o legado. Todas são divergências
+declaradas em `api/test/paridade/divergencias-declaradas.ts`, e a última
+execução da paridade contou os casos atingidos. As que nenhuma requisição
+consegue provocar nos dois serviços ficam numa lista à parte
+(`DIVERGENCIAS_SEM_CASO_COMPARAVEL`), impressa no relatório da paridade.
 
 | Comportamento | Legado | API | Casos na paridade |
 |---|---|---|---:|
@@ -106,13 +108,19 @@ divergências declaradas em `api/test/paridade/divergencias-declaradas.ts`, e a
 | Caminho malformado | separa o caminho por `/` e aceita segmento vazio ou extra (`/api/reunioes//resumo`, `/api/dashboard/1/extra`) | 404 de rota | 4 |
 | URL com escape percentual inválido (`/api/%zz`) | o `HttpListener` reescreve o caminho: 404 de rota (`/api/%zz`) ou 400 do parâmetro (`/api/reunioes/%zz/resumo`) | 400 `{"erro": "URL inválida", "caminho": ...}` para qualquer rota, pelo `frameworkErrors` do Fastify; antes saía o envelope do Fastify (`FST_ERR_BAD_URL`), fora do contrato | 2 |
 | Decimal em texto (`override_valor`, `meta_indicador.valor`) | `double.TryParse` com `NumberStyles.Any` e cultura invariante (`MotorIndicadoresLegado.cs:844-858`, `GerenciadorCrDigital.cs:1216-1234`): `"1,5"` vira 15 (vírgula é milhar), `"1e2"` vira 100, `"(5)"` e `"5-"` viram -5, `"Infinity"` é aceito | vírgula ou ponto como separador decimal; o resto é ausente (cai no `real` ou na meta do indicador). O `Replace(",", ".")` do legado mostra que a intenção era ler vírgula como decimal, e 15 para `"1,5"` seria um valor absurdo num indicador em % | 0 (a massa só tem ponto: 5 027 overrides e 64 000 metas, nenhum com outro caractere) |
-| 500 | mensagem por rota e `detalhe` com o texto da exceção | `{"erro": "Erro interno"}`, sem detalhe; a exceção vai para o log da API | — (não reproduzível sem falha) |
+| 500 | mensagem por rota e `detalhe` com o texto da exceção | `{"erro": "Erro interno"}`, sem detalhe; a exceção vai para o log da API | sem caso comparável: não há requisição que faça os dois falharem |
 
 Mudanças que não alteram nenhuma resposta com os dados do enunciado, mas
 mudam o comportamento definido:
 
 - **Ordenação explícita onde o legado não ordena.** As oito medições por dia e
-  a meta do dia passam a ser as de menor `id`; as listas do resumo saem por
+  a meta do dia passam a ser as de menor `id`. No legado, o `LIMIT 8` sem
+  `ORDER BY` (`MotorIndicadoresLegado.cs:245-249`) pega as primeiras pela ordem
+  física; com a massa recém-carregada ela coincide com a de `id`, e por isso a
+  paridade passa. O `LIMIT 8` em si trunca: 2 982 pares planta-dia têm mais de
+  8 medições (até 51). Ficou por fidelidade ao contrato; está declarado como
+  divergência sem caso comparável.
+  Além disso, as listas do resumo saem por
   `id` (participantes por pessoa, pilares por pilar); os cinco comentários por
   PIAP desempatam `criado_em` igual por `id`. No legado essa escolha dependia
   do plano. A paridade compara as listas do resumo pela identidade dos itens.
