@@ -1,0 +1,139 @@
+.registros {
+  display: grid;
+}
+
+.registro {
+  display: grid;
+  gap: var(--e3);
+  padding: var(--e4) 0 var(--e5);
+  border-top: var(--fio-regua);
+}
+
+.secao .registro {
+  border-top: var(--fio-fino);
+}
+
+.registro:focus {
+  outline: 2px solid var(--acao);
+  outline-offset: 2px;
+}
+
+.registro__cabeca {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e5);
+}
+
+.registro__titulo {
+  font: 500 16px/20px var(--fonte-dado);
+}
+
+.registro__cabeca .verificacoes {
+  margin-left: auto;
+}
+
+.registro__origem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.registro__origem > * + *::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin-right: var(--e4);
+  background: var(--fio);
+  vertical-align: -1px;
+}
+
+.quadro-piap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--fio-fino);
+  border-bottom: var(--fio-fino);
+}
+
+.quadro-piap__coluna {
+  display: grid;
+  align-content: start;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border-left: var(--fio-fino);
+}
+
+.quadro-piap__coluna:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.quadro-piap dt {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e2);
+  font: var(--t-rotulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.quadro-piap__letra {
+  font: 700 28px/24px var(--fonte-sinal);
+  color: var(--tinta);
+}
+
+.quadro-piap dd {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.quadro-piap__coluna:first-child dd {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.registro__pe {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e2) var(--e6);
+}
+
+.registro__pe > section {
+  display: grid;
+  align-content: start;
+  gap: var(--e1);
+}
+
+@media (max-width: 899px) {
+  .quadro-piap,
+  .registro__pe {
+    grid-template-columns: 1fr;
+  }
+
+  .quadro-piap__coluna {
+    border-left: 0;
+    border-top: var(--fio-fino);
+    padding-left: 0;
+    padding-right: 0;
+    grid-template-columns: 112px 1fr;
+  }
+
+  .quadro-piap__coluna:first-child {
+    border-top: 0;
+  }
+
+  .registro__cabeca .verificacoes {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 599px) {
+  .quadro-piap__coluna {
+    grid-template-columns: 1fr;
+  }
+}

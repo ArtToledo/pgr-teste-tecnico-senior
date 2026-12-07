@@ -1,40 +1,88 @@
 .tabela-rolavel {
   position: relative;
   overflow-x: auto;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-m);
-  background: var(--superficie);
+  max-width: 100%;
+}
+
+.tabela-rolavel:focus-visible {
+  outline-offset: 0;
 }
 
 .tabela {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  line-height: 20px;
 }
 
 .tabela th,
 .tabela td {
-  padding: 8px 12px;
+  padding: 7px var(--e3) 7px 0;
   text-align: left;
-  border-bottom: 1px solid var(--linha);
-  white-space: nowrap;
+  vertical-align: baseline;
+  border-bottom: var(--fio-fino);
+}
+
+.tabela th:last-child,
+.tabela td:last-child {
+  padding-right: 0;
 }
 
 .tabela thead th {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--apagado);
-  background: var(--superficie-2);
-}
-
-.tabela tbody tr:last-child > * {
-  border-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--tinta);
+  font: var(--t-rotulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+  white-space: nowrap;
 }
 
 .tabela tbody th {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabela tbody tr:hover {
+  background: var(--papel-2);
 }
 
 .tabela .num {
   text-align: right;
+  white-space: nowrap;
+}
+
+.tabela__forte {
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+.tabela td.dado {
+  white-space: nowrap;
+}
+
+.tabela__nota {
+  display: block;
+  font: 400 11px/14px var(--fonte-texto);
+  letter-spacing: 0.02em;
+  color: var(--apagado);
+  white-space: nowrap;
+}
+
+.tabela__codigo {
+  font: 400 12px/20px var(--fonte-dado);
+  color: var(--tinta-2);
+}
+
+.tabela__texto {
+  min-width: 24ch;
+}
+
+.tabela__anexo td {
+  padding-top: 0;
+}
+
+.tabela tr:has(+ .tabela__anexo) > * {
+  border-bottom: 0;
 }

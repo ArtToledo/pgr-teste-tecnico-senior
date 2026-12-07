@@ -1,0 +1,37 @@
+.logotipo {
+  display: block;
+  width: 152px;
+  height: 32px;
+  fill: currentColor;
+}
+
+.simbolo {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: currentColor;
+}
+
+.simbolo [data-aceso='false'] {
+  fill: var(--vazio-grafico);
+}
+
+.nivel {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  color: var(--tinta);
+}
+
+.nivel__texto {
+  font: 600 17px/16px var(--fonte-sinal);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 1023px) {
+  .logotipo {
+    width: 114px;
+    height: 24px;
+  }
+}

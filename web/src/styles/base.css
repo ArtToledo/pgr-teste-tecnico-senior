@@ -6,32 +6,35 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--papel);
 }
 
 body {
   margin: 0;
-  background: var(--fundo);
+  background: var(--papel);
   color: var(--tinta);
-  font-family: var(--fonte);
-  font-size: 15px;
-  line-height: 1.5;
+  font: var(--t-corpo);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
 }
 
 h1,
 h2,
 h3 {
-  margin: 0;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-p,
-dl,
-dd,
-ol,
-ul {
-  margin: 0;
+  font-weight: inherit;
 }
 
 ol,
@@ -41,8 +44,13 @@ ul {
 }
 
 a {
-  color: var(--acento);
-  text-underline-offset: 2px;
+  color: var(--acao);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 button,
@@ -53,17 +61,36 @@ select {
 }
 
 code {
-  font-family: var(--fonte-mono);
+  font-family: var(--fonte-dado);
   font-size: 0.92em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--acao);
   outline-offset: 2px;
 }
 
-.tnum {
+.tnum,
+.dado {
   font-variant-numeric: tabular-nums;
+}
+
+.dado {
+  font-family: var(--fonte-dado);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.rotulo {
+  font: var(--t-rotulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apagado);
+}
+
+.dica {
+  font: var(--t-pequeno);
+  color: var(--apagado);
 }
 
 .visually-hidden {
@@ -76,13 +103,4 @@ code {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-}
-
-.dica {
-  color: var(--apagado);
-  font-size: 13px;
-}
-
-.dica--centro {
-  text-align: center;
 }

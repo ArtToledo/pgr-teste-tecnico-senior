@@ -1,0 +1,183 @@
+.eventos {
+  display: grid;
+}
+
+.evento {
+  display: grid;
+  grid-template-columns: 148px minmax(180px, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
+  gap: var(--e3) var(--e5);
+  align-items: start;
+  padding: var(--e4) 0;
+  border-bottom: var(--fio-fino);
+}
+
+.eventos > .evento:first-child {
+  border-top: 1.5px solid var(--tinta);
+}
+
+.evento:focus {
+  outline: 2px solid var(--acao);
+  outline-offset: -2px;
+}
+
+.escada {
+  display: block;
+  overflow: visible;
+}
+
+.escada__degrau {
+  fill: none;
+  stroke: var(--fio);
+  stroke-width: 1.5;
+}
+
+.escada__nivel {
+  font: 500 10px var(--fonte-dado);
+  fill: var(--apagado);
+}
+
+[data-papel='percorrido'] .escada__degrau {
+  fill: var(--papel-2);
+  stroke: var(--tinta-2);
+}
+
+[data-papel='origem'] .escada__degrau,
+[data-papel='origem-destino'] .escada__degrau {
+  fill: var(--papel);
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+[data-papel='destino'] .escada__degrau,
+[data-papel='origem-destino'] .escada__degrau {
+  fill: var(--tinta);
+  stroke: var(--tinta);
+  stroke-dasharray: none;
+}
+
+[data-papel='origem'] .escada__nivel,
+[data-papel='destino'] .escada__nivel,
+[data-papel='origem-destino'] .escada__nivel {
+  fill: var(--tinta);
+  font-weight: 600;
+}
+
+.escada__arco {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1.75;
+}
+
+.escada__ponta {
+  fill: var(--tinta);
+}
+
+.evento__movimento {
+  display: grid;
+  gap: var(--e2);
+  justify-items: start;
+}
+
+.evento__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e3);
+}
+
+.evento__id {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.evento__salto {
+  font: 700 32px/32px var(--fonte-sinal);
+  letter-spacing: 0.02em;
+}
+
+.evento__cadeia {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.evento__elos {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.evento__elo {
+  width: 10px;
+  height: 6px;
+  border: 1.5px solid var(--tinta);
+}
+
+.evento__motivo {
+  display: grid;
+  gap: var(--e1);
+}
+
+.evento__quando {
+  font-size: 12px;
+  color: var(--apagado);
+}
+
+.evento__origem {
+  display: grid;
+  gap: var(--e3);
+  padding-left: var(--e4);
+  border-left: var(--fio-fino);
+}
+
+.evento__origem dd {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+
+.evento__problema {
+  font-weight: 500;
+}
+
+.evento__planta {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+@container lista (max-width: 1099px) {
+  .evento {
+    grid-template-columns: 148px minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .evento__escada {
+    grid-row: span 2;
+  }
+
+  .evento__origem {
+    grid-column: 2 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--e3) 0 0;
+    border-left: 0;
+    border-top: var(--fio-fino);
+  }
+}
+
+@container lista (max-width: 639px) {
+  .evento {
+    grid-template-columns: 1fr;
+  }
+
+  .evento__escada {
+    grid-row: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+  }
+
+  .evento__origem {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+}

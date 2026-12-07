@@ -7,6 +7,8 @@ import { TelaDashboard } from './TelaDashboard';
 import { TelaResumo } from './TelaResumo';
 import { TelaReunioes } from './TelaReunioes';
 
+const PLANTA_ALFA = 'Unidade Industrial Alfa PL-01';
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -49,7 +51,7 @@ describe('TelaReunioes', () => {
     expect(await screen.findByText('Estouro crítico')).toBeInTheDocument();
     expect(screen.getByText('Alerta alto')).toBeInTheDocument();
     expect(screen.getByText('2 top 3')).toBeInTheDocument();
-    expect(screen.getByText('4 ms · 4 consultas SQL')).toBeInTheDocument();
+    expect(screen.getByText('4 ms · 4 SQL')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Carregar mais' }));
 
@@ -102,12 +104,12 @@ describe('falha ao atualizar em segundo plano', () => {
   it('mantem o dashboard ja exibido e avisa', async () => {
     respostas([200, umDashboard()], [500, { erro: 'Erro interno do servidor' }]);
     const { cliente } = comConsultas(<TelaDashboard plantaId={1} dias={10} />);
-    expect(await screen.findByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: PLANTA_ALFA })).toBeInTheDocument();
 
     await act(() => cliente.refetchQueries());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível atualizar');
-    expect(screen.getByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: PLANTA_ALFA })).toBeInTheDocument();
   });
 });
 
@@ -121,7 +123,7 @@ describe('ordem e padroes vem da API', () => {
     expect(
       within(pilares)
         .getAllByRole('listitem')
-        .map((item) => item.querySelector('.pilar__nome')?.textContent),
+        .map((item) => item.querySelector('.faixa__nome')?.textContent),
     ).toEqual(['Qualidade', 'Segurança', 'Entrega']);
   });
 
@@ -130,7 +132,7 @@ describe('ordem e padroes vem da API', () => {
 
     comConsultas(<TelaDashboard plantaId={1} dias={undefined} />);
 
-    expect(await screen.findByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: PLANTA_ALFA })).toBeInTheDocument();
     expect(buscar.mock.calls[0]?.[0]).toBe('/api/dashboard/1');
   });
 });
@@ -145,5 +147,53 @@ describe('TelaResumo', () => {
     expect(alerta).toHaveTextContent('Reunião não encontrada');
     expect(alerta).toHaveTextContent('HTTP 404');
     expect(within(alerta).queryByRole('button')).toBeNull();
+  });
+});
+
+describe('livro de turno', () => {
+  it('cada reuniao e uma linha com um elo so ate a ata, e cada celula diz o que mede', async () => {
+    respostas([200, umaPaginaDeReunioes({ itens: [umaReuniao({ total_planos_vermelhos: 2 })] })]);
+
+    comConsultas(<TelaReunioes filtro={{}} />);
+
+    const elo = await screen.findByRole('link', { name: 'Reunião #10' });
+    const linha = elo.closest('li') as HTMLElement;
+    expect(within(linha).getAllByRole('link')).toHaveLength(1);
+    for (const rotulo of [
+      'Status',
+      'Cronômetro',
+      'Presença',
+      'PIAPS',
+      'Planos abertos',
+      'Alerta',
+    ]) {
+      expect(within(linha).getByText(rotulo)).toBeInTheDocument();
+    }
+    expect(linha).toHaveTextContent('13:19');
+    expect(linha).toHaveTextContent('Nível N1');
+    expect(within(linha).getByText('2 vermelhos')).toBeInTheDocument();
+  });
+
+  it('com planta filtrada, o campo mostra o nome que veio na resposta', async () => {
+    respostas([200, umaPaginaDeReunioes()]);
+
+    comConsultas(<TelaReunioes filtro={{ plantaId: 1 }} />);
+
+    expect(
+      await screen.findByText('Unidade Industrial Alfa (PL-01)', { selector: '.campo__nota' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('andon do painel', () => {
+  it('a faixa de saude mostra o estado que a API calculou, com texto e tom', async () => {
+    respostas([200, umDashboard()]);
+
+    comConsultas(<TelaDashboard plantaId={1} dias={undefined} />);
+
+    const andon = await screen.findByRole('region', { name: 'Saúde operacional da janela' });
+    expect(andon).toHaveTextContent('Crítico · escalonar ao N4');
+    expect(andon).toHaveAttribute('data-tom', 'critico');
+    expect(andon).toHaveTextContent('2 snapshots');
   });
 });

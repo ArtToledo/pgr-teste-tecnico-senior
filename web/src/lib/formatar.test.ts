@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatarData,
   formatarDataCurta,
+  formatarCronometro,
   formatarDataHora,
   formatarDuracao,
   formatarHora,
@@ -39,6 +40,15 @@ describe('formatar', () => {
     expect(formatarDuracao(-5)).toBe('0 s');
   });
 
+  it('le o cronometro como mostrador mm:ss, e com hora so a partir de uma hora', () => {
+    expect(formatarCronometro(0)).toBe('00:00');
+    expect(formatarCronometro(59)).toBe('00:59');
+    expect(formatarCronometro(953)).toBe('15:53');
+    expect(formatarCronometro(3599)).toBe('59:59');
+    expect(formatarCronometro(3600)).toBe('1:00:00');
+    expect(formatarCronometro(-3)).toBe('00:00');
+  });
+
   it('formata valor com virgula decimal e unidade colada quando e percentual', () => {
     expect(formatarValor(8.72, '%')).toBe('8,72%');
     expect(formatarValor(12, 'min', 0)).toBe('12 min');
@@ -52,8 +62,8 @@ describe('formatar', () => {
   });
 
   it('resume tempo e consultas SQL da resposta', () => {
-    expect(formatarMedicao(443, 61)).toBe('443 ms · 61 consultas SQL');
-    expect(formatarMedicao(3, 1)).toBe('3 ms · 1 consulta SQL');
+    expect(formatarMedicao(443, 61)).toBe('443 ms · 61 SQL');
+    expect(formatarMedicao(1200, 1)).toBe('1.200 ms · 1 SQL');
   });
 
   it('trata o id 0 que a API manda no lugar de nulo como ausente, e o 1 como informado', () => {

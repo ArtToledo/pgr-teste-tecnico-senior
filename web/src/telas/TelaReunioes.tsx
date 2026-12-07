@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react';
 import type { FiltroReunioes, ReuniaoListada } from '../api/contrato';
+import { CabecaDaTela } from '../components/CabecaDaTela';
 import { BarraDeFiltros, CampoPlanta, Selecao } from '../components/Campos';
+import { Cronometro } from '../components/Cronometro';
 import { Vazio } from '../components/Estados';
 import { ListaPaginada } from '../components/ListaPaginada';
-import { Marcador, Nivel, Selo } from '../components/Selo';
+import { IndicadorDeNivel } from '../components/Marca';
+import { Glifo, Sinal } from '../components/Sinal';
 import { useReunioes } from '../lib/consultas';
 import { OPCOES_DE_NIVEL, OPCOES_DE_TURNO, comOpcaoTodos, lerOpcao } from '../lib/opcoes-de-filtro';
 import {
   formatarData,
-  formatarDuracao,
   formatarHora,
   formatarNumero,
   pluralizar,
@@ -19,121 +22,173 @@ import { rotuloNivelAlerta, rotuloStatus, rotuloStatusTempo } from '../lib/rotul
 const OPCOES_NIVEL = comOpcaoTodos(OPCOES_DE_NIVEL);
 const OPCOES_TURNO = comOpcaoTodos(OPCOES_DE_TURNO);
 
+const COLUNAS = [
+  ['nivel', 'Nível'],
+  ['reuniao', 'Reunião'],
+  ['status', 'Status'],
+  ['crono', 'Cronômetro · régua de 60 min'],
+  ['presenca', 'Presença'],
+  ['piaps', 'PIAPS'],
+  ['planos', 'Planos abertos'],
+  ['alerta', 'Alerta'],
+] as const;
+
 export function TelaReunioes({ filtro }: { filtro: FiltroReunioes }) {
   const consulta = useReunioes(filtro);
   const filtrar = (mudanca: Partial<FiltroReunioes>) =>
     navegar({ tela: 'reunioes', filtro: { ...filtro, ...mudanca } }, { substituir: true });
   const filtrado = Object.values(filtro).some((valor) => valor !== undefined);
+  const paginas = consulta.data?.pages;
+  const primeira = paginas?.[0]?.itens[0];
+  const nomeDaPlanta =
+    filtro.plantaId !== undefined && primeira?.planta_id === filtro.plantaId
+      ? (primeira.planta_nome ?? undefined)
+      : undefined;
 
   return (
     <>
-      <header className="tela__cabeca">
-        <h1>Reuniões de rotina</h1>
-        <p className="tela__sub">
-          Rituais N1 a N5 com cronômetro, presença, PIAPS e planos em aberto.
-        </p>
-      </header>
-
-      <BarraDeFiltros
-        aoLimpar={
-          filtrado
-            ? () => filtrar({ plantaId: undefined, nivel: undefined, turno: undefined })
-            : undefined
-        }
+      <CabecaDaTela
+        sobretitulo="Livro de turno"
+        titulo="Reuniões de rotina"
+        pergunta="Quais rituais estouraram o tempo, deixaram plano vermelho ou subiram o alerta?"
+        medicao={consulta.isPlaceholderData ? undefined : paginas?.at(-1)}
       >
-        <CampoPlanta valor={filtro.plantaId} aoMudar={(plantaId) => filtrar({ plantaId })} />
-        <Selecao
-          rotulo="Nível"
-          valor={filtro.nivel ?? ''}
-          opcoes={OPCOES_NIVEL}
-          aoMudar={(valor) => filtrar({ nivel: lerOpcao(valor, OPCOES_DE_NIVEL) })}
-        />
-        <Selecao
-          rotulo="Turno"
-          valor={filtro.turno ?? ''}
-          opcoes={OPCOES_TURNO}
-          aoMudar={(valor) => filtrar({ turno: lerOpcao(valor, OPCOES_DE_TURNO) })}
-        />
-      </BarraDeFiltros>
+        <BarraDeFiltros
+          aoLimpar={
+            filtrado
+              ? () => filtrar({ plantaId: undefined, nivel: undefined, turno: undefined })
+              : undefined
+          }
+        >
+          <CampoPlanta
+            valor={filtro.plantaId}
+            nomeResolvido={nomeDaPlanta}
+            aoMudar={(plantaId) => filtrar({ plantaId })}
+          />
+          <Selecao
+            rotulo="Nível"
+            valor={filtro.nivel ?? ''}
+            opcoes={OPCOES_NIVEL}
+            aoMudar={(valor) => filtrar({ nivel: lerOpcao(valor, OPCOES_DE_NIVEL) })}
+          />
+          <Selecao
+            rotulo="Turno"
+            valor={filtro.turno ?? ''}
+            opcoes={OPCOES_TURNO}
+            aoMudar={(valor) => filtrar({ turno: lerOpcao(valor, OPCOES_DE_TURNO) })}
+          />
+        </BarraDeFiltros>
+      </CabecaDaTela>
 
       <ListaPaginada
         consulta={consulta}
         rotuloCarregando="Carregando reuniões"
-        substantivo={['reunião exibida', 'reuniões exibidas']}
+        forma="livro"
+        substantivo={['reunião no livro', 'reuniões no livro']}
+        cabecalho={
+          <div className="livro__cabecalho" aria-hidden="true">
+            {COLUNAS.map(([area, texto]) => (
+              <span key={area} className={`livro__coluna livro__coluna--${area} rotulo`}>
+                {texto}
+              </span>
+            ))}
+          </div>
+        }
         vazio={
           <Vazio titulo="Nenhuma reunião com esses filtros">
             Ajuste a planta, o nível ou o turno.
           </Vazio>
         }
-        classeDaLista="cartoes cartoes--grade"
-        classeDoItem="cartao cartao--clicavel"
+        classeDaLista="livro"
+        classeDoItem="livro__linha"
       >
-        {(reuniao) => <CartaoReuniao reuniao={reuniao} />}
+        {(reuniao) => <LinhaDaReuniao reuniao={reuniao} />}
       </ListaPaginada>
     </>
   );
 }
 
-function CartaoReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
+function Celula({
+  area,
+  rotulo,
+  children,
+}: {
+  area: (typeof COLUNAS)[number][0];
+  rotulo: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`livro__celula livro__celula--${area}`}>
+      <span className="livro__rotulo rotulo">{rotulo}</span>
+      {children}
+    </div>
+  );
+}
+
+function LinhaDaReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
+  const vermelhos = reuniao.total_planos_vermelhos;
+
   return (
     <>
-      <div className="cartao__topo">
-        <Nivel nivel={reuniao.nivel} />
-        <h2 className="cartao__titulo">
-          <Elo para={{ tela: 'resumo', reuniaoId: reuniao.id }} className="cartao__elo">
-            Reunião #{reuniao.id}
-          </Elo>
-        </h2>
-        <Selo rotulo={rotuloStatus(reuniao.status)} contexto="Status" />
-        <Selo rotulo={rotuloNivelAlerta(reuniao.nivel_alerta)} />
+      <div className="livro__celula livro__celula--nivel">
+        <IndicadorDeNivel nivel={reuniao.nivel} />
       </div>
 
-      <p className="cartao__meta">
-        <span>{textoOuVazio(reuniao.planta_nome)}</span>
-        <span className="tnum">
-          {formatarData(reuniao.data_reuniao)} · {reuniao.dia_semana} ·{' '}
+      <div className="livro__celula livro__celula--reuniao">
+        <p className="livro__planta">{textoOuVazio(reuniao.planta_nome)}</p>
+        <p className="livro__quando dado">
+          <Elo para={{ tela: 'resumo', reuniaoId: reuniao.id }} className="livro__elo">
+            <span className="visually-hidden">Reunião </span>#{reuniao.id}
+          </Elo>
+          <span aria-hidden="true"> · </span>
+          {formatarData(reuniao.data_reuniao)}
+          <span className="livro__dia"> {reuniao.dia_semana}</span>
+          <span aria-hidden="true"> · </span>
           {formatarHora(reuniao.inicio)}–{formatarHora(reuniao.fim)}
-        </span>
-      </p>
+        </p>
+      </div>
 
-      <dl className="metricas">
-        <div className="metrica">
-          <dt>Cronômetro</dt>
-          <dd>
-            <span className="tnum">{formatarDuracao(reuniao.campo_timer_segundos)}</span>
-            <Selo rotulo={rotuloStatusTempo(reuniao.status_tempo)} contexto="Tempo" />
-          </dd>
-        </div>
-        <div className="metrica">
-          <dt>Presença</dt>
-          <dd className="tnum">
-            {formatarNumero(reuniao.total_presentes)}/{formatarNumero(reuniao.total_participantes)}
-            <span className="metrica__extra">
-              {pluralizar(reuniao.total_lideres_presentes, 'líder', 'líderes')}
-            </span>
-          </dd>
-        </div>
-        <div className="metrica">
-          <dt>PIAPS</dt>
-          <dd className="tnum">
-            {formatarNumero(reuniao.total_piaps)}
-            {reuniao.total_top3 > 0 && (
-              <Marcador>{`${formatarNumero(reuniao.total_top3)} top 3`}</Marcador>
-            )}
-          </dd>
-        </div>
-        <div className="metrica">
-          <dt>Planos em aberto</dt>
-          <dd className="tnum">
-            {formatarNumero(reuniao.total_planos_abertos)}
-            {reuniao.total_planos_vermelhos > 0 && (
-              <Marcador>
-                {pluralizar(reuniao.total_planos_vermelhos, 'vermelho', 'vermelhos')}
-              </Marcador>
-            )}
-          </dd>
-        </div>
-      </dl>
+      <Celula area="status" rotulo="Status">
+        <Sinal rotulo={rotuloStatus(reuniao.status)} contexto="Status" />
+      </Celula>
+
+      <Celula area="crono" rotulo="Cronômetro">
+        <Cronometro
+          segundos={reuniao.campo_timer_segundos}
+          estado={rotuloStatusTempo(reuniao.status_tempo)}
+        />
+      </Celula>
+
+      <Celula area="presenca" rotulo="Presença">
+        <p className="livro__numero dado">
+          {formatarNumero(reuniao.total_presentes)}
+          <span className="livro__de">/{formatarNumero(reuniao.total_participantes)}</span>
+        </p>
+        <p className="livro__extra">
+          {pluralizar(reuniao.total_lideres_presentes, 'líder', 'líderes')}
+        </p>
+      </Celula>
+
+      <Celula area="piaps" rotulo="PIAPS">
+        <p className="livro__numero dado">{formatarNumero(reuniao.total_piaps)}</p>
+        {reuniao.total_top3 > 0 && (
+          <p className="livro__extra">{`${formatarNumero(reuniao.total_top3)} top 3`}</p>
+        )}
+      </Celula>
+
+      <Celula area="planos" rotulo="Planos abertos">
+        <p className="livro__numero dado">{formatarNumero(reuniao.total_planos_abertos)}</p>
+        {vermelhos > 0 && (
+          <p className="livro__extra livro__extra--vermelho">
+            <Glifo glifo="losango" />
+            {pluralizar(vermelhos, 'vermelho', 'vermelhos')}
+          </p>
+        )}
+      </Celula>
+
+      <Celula area="alerta" rotulo="Alerta">
+        <Sinal rotulo={rotuloNivelAlerta(reuniao.nivel_alerta)} />
+      </Celula>
     </>
   );
 }

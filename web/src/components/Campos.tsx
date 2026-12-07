@@ -1,13 +1,19 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { lerInteiroPositivo } from '../lib/filtros';
 
 interface PropsCampoPlanta {
   valor: number | undefined;
   obrigatorio?: boolean;
+  nomeResolvido?: string | undefined;
   aoMudar: (plantaId: number | undefined) => void;
 }
 
-export function CampoPlanta({ valor, obrigatorio = false, aoMudar }: PropsCampoPlanta) {
+export function CampoPlanta({
+  valor,
+  obrigatorio = false,
+  nomeResolvido,
+  aoMudar,
+}: PropsCampoPlanta) {
   const id = useId();
   const [rascunho, setRascunho] = useState(valor === undefined ? '' : String(valor));
   const [valorConfirmado, setValorConfirmado] = useState(valor);
@@ -21,6 +27,14 @@ export function CampoPlanta({ valor, obrigatorio = false, aoMudar }: PropsCampoP
   const lido = lerInteiroPositivo(rascunho);
   const invalido = vazio ? obrigatorio : lido === undefined;
 
+  const confirmar = (novo: number | undefined) => {
+    setRascunho(novo === undefined ? '' : String(novo));
+    if (novo !== valor) {
+      setValorConfirmado(novo);
+      aoMudar(novo);
+    }
+  };
+
   const aoDigitar = (texto: string) => {
     setRascunho(texto);
     const novo = texto.trim() === '' ? undefined : lerInteiroPositivo(texto);
@@ -31,23 +45,64 @@ export function CampoPlanta({ valor, obrigatorio = false, aoMudar }: PropsCampoP
     }
   };
 
+  const base = lido ?? valor;
+  const anterior = base === undefined || base <= 1 ? undefined : base - 1;
+  const proxima = base === undefined ? 1 : base + 1;
+
+  const aoTeclar = (evento: KeyboardEvent<HTMLInputElement>) => {
+    if (evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      confirmar(proxima);
+    } else if (evento.key === 'ArrowDown' && anterior !== undefined) {
+      evento.preventDefault();
+      confirmar(anterior);
+    }
+  };
+
+  const descricao = invalido ? `${id}-erro` : `${id}-nome`;
+
   return (
-    <div className="campo">
-      <label htmlFor={id}>Planta (id)</label>
-      <input
-        id={id}
-        type="text"
-        inputMode="numeric"
-        autoComplete="off"
-        placeholder={obrigatorio ? 'ex.: 1' : 'todas'}
-        value={rascunho}
-        aria-invalid={invalido}
-        aria-describedby={invalido ? `${id}-erro` : undefined}
-        onChange={(evento) => aoDigitar(evento.target.value)}
-      />
-      {invalido && (
+    <div className="campo campo--planta">
+      <label htmlFor={id}>Planta</label>
+      <div className="passo">
+        <button
+          type="button"
+          className="passo__botao"
+          aria-label="Planta anterior"
+          disabled={anterior === undefined}
+          onClick={() => confirmar(anterior)}
+        >
+          <span aria-hidden="true">−</span>
+        </button>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          className="passo__entrada dado"
+          placeholder={obrigatorio ? 'nº' : 'todas'}
+          value={rascunho}
+          aria-invalid={invalido}
+          aria-describedby={descricao}
+          onChange={(evento) => aoDigitar(evento.target.value)}
+          onKeyDown={aoTeclar}
+        />
+        <button
+          type="button"
+          className="passo__botao"
+          aria-label="Próxima planta"
+          onClick={() => confirmar(proxima)}
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+      {invalido ? (
         <p className="campo__erro" id={`${id}-erro`}>
           Use um número inteiro a partir de 1.
+        </p>
+      ) : (
+        <p className="campo__nota" id={`${id}-nome`} aria-live="polite">
+          {nomeResolvido ?? (valor === undefined ? 'Todas as plantas' : ' ')}
         </p>
       )}
     </div>
@@ -102,13 +157,17 @@ export function BarraDeFiltros({
       ref={formulario}
       className="filtros"
       role="search"
+      aria-label="Filtros"
       onSubmit={(evento) => evento.preventDefault()}
     >
+      <p className="filtros__rotulo rotulo" aria-hidden="true">
+        Filtrar
+      </p>
       {children}
       {aoLimpar !== undefined && (
         <button
           type="button"
-          className="botao botao--discreto filtros__limpar"
+          className="botao botao--fio filtros__limpar"
           onClick={() => limpar(aoLimpar)}
         >
           Limpar filtros

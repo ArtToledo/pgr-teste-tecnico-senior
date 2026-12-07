@@ -1,6 +1,6 @@
 import type { Comentario } from '../api/contrato';
 import { formatarDataHora, textoOuVazio } from '../lib/formatar';
-import { Marcador } from './Selo';
+import { Verificacao } from './Sinal';
 
 interface MarcadoresDoPiap {
   top3: boolean;
@@ -10,11 +10,57 @@ interface MarcadoresDoPiap {
 
 export function MarcadoresPiap({ piap }: { piap: MarcadoresDoPiap }) {
   return (
-    <>
-      {piap.top3 && <Marcador>Top 3</Marcador>}
-      {piap.go_and_see && <Marcador>Go &amp; See</Marcador>}
-      {piap.suporte_solicitado && <Marcador>Suporte solicitado</Marcador>}
-    </>
+    <ul className="verificacoes" aria-label="Marcadores do método">
+      <li>
+        <Verificacao marcado={piap.top3}>Top 3</Verificacao>
+      </li>
+      <li>
+        <Verificacao marcado={piap.go_and_see}>Go &amp; See</Verificacao>
+      </li>
+      <li>
+        <Verificacao marcado={piap.suporte_solicitado}>Suporte</Verificacao>
+      </li>
+    </ul>
+  );
+}
+
+interface ConteudoDoPiap {
+  problema: string | null;
+  impacto: string | null;
+  acao_imediata: string | null;
+}
+
+export function QuadroPiap({ piap }: { piap: ConteudoDoPiap }) {
+  return (
+    <dl className="quadro-piap">
+      <div className="quadro-piap__coluna">
+        <dt>
+          <span className="quadro-piap__letra" aria-hidden="true">
+            P
+          </span>
+          Problema
+        </dt>
+        <dd>{textoOuVazio(piap.problema)}</dd>
+      </div>
+      <div className="quadro-piap__coluna">
+        <dt>
+          <span className="quadro-piap__letra" aria-hidden="true">
+            I
+          </span>
+          Impacto
+        </dt>
+        <dd>{textoOuVazio(piap.impacto)}</dd>
+      </div>
+      <div className="quadro-piap__coluna">
+        <dt>
+          <span className="quadro-piap__letra" aria-hidden="true">
+            A
+          </span>
+          Ação imediata
+        </dt>
+        <dd>{textoOuVazio(piap.acao_imediata)}</dd>
+      </div>
+    </dl>
   );
 }
 
@@ -26,10 +72,12 @@ export function Comentarios({ comentarios, vazio }: { comentarios: Comentario[];
       {comentarios.map((comentario) => (
         <li key={comentario.id} className="comentario">
           <p className="comentario__cabeca">
-            <strong>{comentario.autor}</strong>{' '}
-            <span className="tnum">{formatarDataHora(comentario.criado_em)}</span>
+            <span className="comentario__quando dado">
+              {formatarDataHora(comentario.criado_em)}
+            </span>
+            <strong className="comentario__autor">{comentario.autor}</strong>
           </p>
-          <p>{textoOuVazio(comentario.texto)}</p>
+          <p className="comentario__texto">{textoOuVazio(comentario.texto)}</p>
         </li>
       ))}
     </ul>

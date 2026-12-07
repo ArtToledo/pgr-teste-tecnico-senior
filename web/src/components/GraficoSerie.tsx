@@ -2,9 +2,9 @@ import { useId, useState, type KeyboardEvent } from 'react';
 import { formatarDataCurta, formatarValor } from '../lib/formatar';
 import type { PontoSerie } from '../lib/painel';
 
-const LARGURA = 260;
-const ALTURA = 140;
-const MARGEM = { topo: 24, direita: 8, base: 20, esquerda: 36 };
+const LARGURA = 280;
+const ALTURA = 112;
+const MARGEM = { topo: 22, direita: 6, base: 18, esquerda: 34 };
 const AREA_X = LARGURA - MARGEM.esquerda - MARGEM.direita;
 const AREA_Y = ALTURA - MARGEM.topo - MARGEM.base;
 
@@ -95,6 +95,16 @@ export function GraficoSerie({ titulo, serie, unidade }: Props) {
           </g>
         ))}
 
+        {serie.map((ponto, indice) => (
+          <rect
+            key={`marca-${ponto.periodo}-${indice}`}
+            className="grafico__ponto"
+            x={xDe(indice) - 1.5}
+            y={yDe(ponto.valor) - 1.5}
+            width={3}
+            height={3}
+          />
+        ))}
         <path d={caminho} className="grafico__linha" />
 
         {pontoExibido !== undefined && (
@@ -105,13 +115,18 @@ export function GraficoSerie({ titulo, serie, unidade }: Props) {
               y1={MARGEM.topo}
               y2={MARGEM.topo + AREA_Y}
             />
-            <circle cx={xDe(indiceExibido)} cy={yDe(pontoExibido.valor)} r={4.5} />
+            <rect
+              x={xDe(indiceExibido) - 3.5}
+              y={yDe(pontoExibido.valor) - 3.5}
+              width={7}
+              height={7}
+            />
             <text
               x={Math.min(
                 Math.max(xDe(indiceExibido), MARGEM.esquerda + 40),
                 LARGURA - MARGEM.direita - 40,
               )}
-              y={12}
+              y={11}
               textAnchor="middle"
             >
               {formatarDataCurta(pontoExibido.periodo)} ·{' '}

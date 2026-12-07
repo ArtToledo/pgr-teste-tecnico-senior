@@ -2,12 +2,13 @@ import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PaginaLista } from '../api/contrato';
 import { pluralizar } from '../lib/formatar';
-import { Carregando, Falha, FalhaAoAtualizar } from './Estados';
-import { Medicao } from './Medicao';
+import { Carregando, Falha, FalhaAoAtualizar, type FormaDoEsqueleto } from './Estados';
 
 interface Props<T extends { id: number }> {
   consulta: UseInfiniteQueryResult<InfiniteData<PaginaLista<T>>>;
   rotuloCarregando: string;
+  forma: FormaDoEsqueleto;
+  cabecalho?: ReactNode;
   vazio: ReactNode;
   substantivo: [singular: string, plural: string];
   classeDaLista: string;
@@ -18,6 +19,8 @@ interface Props<T extends { id: number }> {
 export function ListaPaginada<T extends { id: number }>({
   consulta,
   rotuloCarregando,
+  forma,
+  cabecalho,
   vazio,
   substantivo,
   classeDaLista,
@@ -27,7 +30,6 @@ export function ListaPaginada<T extends { id: number }>({
   const { data, error, isPending, isPlaceholderData, hasNextPage, isFetchingNextPage } = consulta;
   const paginas = data?.pages ?? [];
   const itens = paginas.flatMap((pagina) => pagina.itens);
-  const ultima = paginas.at(-1);
 
   const primeiroNovo = useRef<HTMLLIElement>(null);
   const [indiceDoPrimeiroNovo, setIndiceDoPrimeiroNovo] = useState<number>();
@@ -45,7 +47,7 @@ export function ListaPaginada<T extends { id: number }>({
     primeiroNovo.current?.focus();
   }, [itens.length, indiceDoPrimeiroNovo, consulta.isFetchNextPageError]);
 
-  if (isPending) return <Carregando rotulo={rotuloCarregando} />;
+  if (isPending) return <Carregando rotulo={rotuloCarregando} forma={forma} />;
 
   const tentarNovamente = () => void consulta.refetch();
   const falhaDaLista = error !== null && !consulta.isFetchNextPageError ? error : null;
@@ -65,32 +67,32 @@ export function ListaPaginada<T extends { id: number }>({
     <div className="lista-paginada" aria-busy={isPlaceholderData}>
       <FalhaAoAtualizar erro={falhaDaLista} aoTentarNovamente={tentarNovamente} />
 
-      <div className="lista-paginada__resumo">
-        <p className="dica" aria-live="polite">
-          {isPlaceholderData ? 'Atualizando…' : pluralizar(itens.length, ...substantivo)}
-        </p>
-        <Medicao medicao={ultima} />
-      </div>
+      <p className="lista-paginada__contagem rotulo" aria-live="polite">
+        {isPlaceholderData ? 'Atualizando…' : pluralizar(itens.length, ...substantivo)}
+      </p>
 
       {itens.length === 0 ? (
         vazio
       ) : (
-        <ul className={classeDaLista}>
-          {itens.map((item, indice) => {
-            const alvo = indice === indiceDoPrimeiroNovo;
+        <>
+          {cabecalho}
+          <ul className={classeDaLista}>
+            {itens.map((item, indice) => {
+              const alvo = indice === indiceDoPrimeiroNovo;
 
-            return (
-              <li
-                key={item.id}
-                className={classeDoItem}
-                ref={alvo ? primeiroNovo : undefined}
-                tabIndex={alvo ? -1 : undefined}
-              >
-                {children(item)}
-              </li>
-            );
-          })}
-        </ul>
+              return (
+                <li
+                  key={item.id}
+                  className={classeDoItem}
+                  ref={alvo ? primeiroNovo : undefined}
+                  tabIndex={alvo ? -1 : undefined}
+                >
+                  {children(item)}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
 
       {consulta.isFetchNextPageError && error !== null && (
@@ -101,7 +103,7 @@ export function ListaPaginada<T extends { id: number }>({
         <div className="lista-paginada__mais">
           <button
             type="button"
-            className="botao"
+            className="botao botao--fio"
             onClick={carregarMais}
             aria-disabled={isFetchingNextPage}
           >

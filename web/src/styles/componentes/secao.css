@@ -1,0 +1,164 @@
+.secao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e3);
+  margin-top: var(--e7);
+}
+
+.secao__cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  padding-top: var(--e2);
+  border-top: var(--fio-regua);
+}
+
+.secao__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e3);
+  font: var(--t-h2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.secao__numero {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--apagado);
+}
+
+.secao__contagem {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-2);
+  padding: 0 6px;
+  border: 1px solid var(--fio);
+}
+
+.secao__nota {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--tinta-2);
+}
+
+.lista-paginada__contagem {
+  margin-bottom: var(--e2);
+}
+
+.lista-paginada__mais {
+  display: flex;
+  justify-content: center;
+  padding: var(--e5) 0;
+  border-bottom: var(--fio-fino);
+}
+
+.lista-paginada[aria-busy='true'] > :is(ul, .livro__cabecalho) {
+  opacity: 0.55;
+}
+
+.comentarios {
+  display: grid;
+}
+
+.comentario {
+  display: grid;
+  gap: 2px;
+  padding: var(--e2) 0;
+  border-bottom: var(--fio-fino);
+}
+
+.comentario:last-child {
+  border-bottom: 0;
+}
+
+.comentario__cabeca {
+  display: flex;
+  gap: var(--e3);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.comentario__quando {
+  font-size: 12px;
+  color: var(--apagado);
+}
+
+.comentario__autor {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.comentario__texto {
+  color: var(--tinta-2);
+}
+
+.comentarios--compacto .comentario {
+  padding: var(--e1) 0;
+  border: 0;
+}
+
+.cadeia {
+  display: grid;
+}
+
+.cadeia__passo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--e1) var(--e3);
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: var(--fio-fino);
+}
+
+.cadeia__passo:last-child {
+  border-bottom: 0;
+}
+
+.cadeia__salto {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.cadeia__salto .simbolo {
+  width: 16px;
+  height: 16px;
+}
+
+.cadeia__motivo {
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.cadeia__quando {
+  font-size: 12px;
+  color: var(--apagado);
+}
+
+@media (max-width: 599px) {
+  .secao {
+    margin-top: var(--e6);
+  }
+
+  .cadeia__passo {
+    grid-template-columns: auto 1fr;
+  }
+
+  .cadeia__motivo {
+    grid-column: 1 / -1;
+  }
+
+  .cadeia__quando {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+:is(.dias, .registros, .eventos, .comentarios, .cadeia, .faixa, .carregando, .registro, .evento__motivo) {
+  grid-template-columns: minmax(0, 1fr);
+}

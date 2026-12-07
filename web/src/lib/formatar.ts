@@ -69,12 +69,21 @@ export function formatarDuracao(totalSegundos: number): string {
   return `${resto} s`;
 }
 
+export function formatarCronometro(totalSegundos: number): string {
+  const segundos = Math.max(0, Math.round(totalSegundos));
+  const horas = Math.floor(segundos / 3600);
+  const minutos = Math.floor((segundos % 3600) / 60);
+  const resto = String(segundos % 60).padStart(2, '0');
+  if (horas > 0) return `${horas}:${String(minutos).padStart(2, '0')}:${resto}`;
+  return `${String(minutos).padStart(2, '0')}:${resto}`;
+}
+
 export function pluralizar(quantidade: number, singular: string, plural: string): string {
   return `${formatarNumero(quantidade)} ${quantidade === 1 ? singular : plural}`;
 }
 
 export function formatarMedicao(tempoMs: number, consultasSql: number): string {
-  return `${formatarNumero(tempoMs)} ms · ${pluralizar(consultasSql, 'consulta SQL', 'consultas SQL')}`;
+  return `${formatarNumero(tempoMs)} ms · ${formatarNumero(consultasSql)} SQL`;
 }
 
 export function humanizar(codigo: string): string {

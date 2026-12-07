@@ -1,77 +1,102 @@
 import { humanizar } from './formatar';
 
-export type Tom = 'ok' | 'atencao' | 'critico' | 'neutro' | 'destaque';
+export type Tom = 'ok' | 'atencao' | 'critico' | 'neutro';
+
+export type Glifo =
+  | 'circulo'
+  | 'triangulo'
+  | 'losango'
+  | 'traco'
+  | 'visto'
+  | 'andamento'
+  | 'agenda'
+  | 'cancelado'
+  | 'sobe'
+  | 'desce'
+  | 'segue';
 
 export interface Rotulo {
   texto: string;
   tom: Tom;
+  glifo: Glifo;
+}
+
+const GLIFO_DO_TOM: Readonly<Record<Tom, Glifo>> = {
+  ok: 'circulo',
+  atencao: 'triangulo',
+  critico: 'losango',
+  neutro: 'traco',
+};
+
+function sinal(texto: string, tom: Tom, glifo: Glifo = GLIFO_DO_TOM[tom]): Rotulo {
+  return { texto, tom, glifo };
 }
 
 type Mapa = Readonly<Record<string, Rotulo>>;
 
 function rotular(mapa: Mapa, codigo: string): Rotulo {
-  return mapa[codigo.trim().toUpperCase()] ?? { texto: humanizar(codigo), tom: 'neutro' };
+  return mapa[codigo.trim().toUpperCase()] ?? sinal(humanizar(codigo), 'neutro');
 }
 
 const SEMAFORO: Mapa = {
-  VERDE: { texto: 'Verde', tom: 'ok' },
-  AMARELO: { texto: 'Amarelo', tom: 'atencao' },
-  VERMELHO: { texto: 'Vermelho', tom: 'critico' },
+  VERDE: sinal('Verde', 'ok'),
+  AMARELO: sinal('Amarelo', 'atencao'),
+  VERMELHO: sinal('Vermelho', 'critico'),
 };
 
 const STATUS_TEMPO: Mapa = {
-  NO_PRAZO: { texto: 'No prazo', tom: 'ok' },
-  MUITO_CURTA: { texto: 'Muito curta', tom: 'atencao' },
-  ACIMA_DO_PREVISTO: { texto: 'Acima do previsto', tom: 'atencao' },
-  ESTOURO_CRITICO: { texto: 'Estouro crítico', tom: 'critico' },
+  NO_PRAZO: sinal('No prazo', 'neutro', 'visto'),
+  MUITO_CURTA: sinal('Muito curta', 'atencao'),
+  ACIMA_DO_PREVISTO: sinal('Acima do previsto', 'atencao'),
+  ESTOURO_CRITICO: sinal('Estouro crítico', 'critico'),
 };
 
 const NIVEL_ALERTA: Mapa = {
-  NORMAL: { texto: 'Alerta normal', tom: 'ok' },
-  MODERADO: { texto: 'Alerta moderado', tom: 'atencao' },
-  ALTO: { texto: 'Alerta alto', tom: 'critico' },
+  NORMAL: sinal('Alerta normal', 'neutro'),
+  MODERADO: sinal('Alerta moderado', 'atencao'),
+  ALTO: sinal('Alerta alto', 'critico'),
 };
 
 const SAUDE: Mapa = {
-  ESTAVEL_N1: { texto: 'Estável · rotina N1', tom: 'ok' },
-  OBSERVACAO_N2: { texto: 'Observação · N2', tom: 'neutro' },
-  ATENCAO_REVISAR_N3: { texto: 'Atenção · revisar no N3', tom: 'atencao' },
-  CRITICO_ESCALONAR_N4: { texto: 'Crítico · escalonar ao N4', tom: 'critico' },
+  ESTAVEL_N1: sinal('Estável · rotina N1', 'ok'),
+  OBSERVACAO_N2: sinal('Observação · N2', 'neutro', 'circulo'),
+  ATENCAO_REVISAR_N3: sinal('Atenção · revisar no N3', 'atencao'),
+  CRITICO_ESCALONAR_N4: sinal('Crítico · escalonar ao N4', 'critico'),
 };
 
 const PRIORIDADE: Mapa = {
-  P0_IMEDIATA: { texto: 'P0 · imediata', tom: 'critico' },
-  P1_ALTA: { texto: 'P1 · alta', tom: 'atencao' },
-  P2_MEDIA: { texto: 'P2 · média', tom: 'neutro' },
-  P3_ROTINA: { texto: 'P3 · rotina', tom: 'ok' },
+  P0_IMEDIATA: sinal('P0 · imediata', 'critico'),
+  P1_ALTA: sinal('P1 · alta', 'atencao'),
+  P2_MEDIA: sinal('P2 · média', 'neutro'),
+  P3_ROTINA: sinal('P3 · rotina', 'neutro', 'circulo'),
 };
 
 const TIPO_MOVIMENTO: Mapa = {
-  ESCALONAMENTO_DIRETO: { texto: 'Subida direta', tom: 'neutro' },
-  ESCALONAMENTO_ACELERADO: { texto: 'Subida acelerada', tom: 'atencao' },
-  ESCALONAMENTO_EMERGENCIAL: { texto: 'Subida emergencial', tom: 'critico' },
-  REABERTURA_MESMO_NIVEL: { texto: 'Reabertura no mesmo nível', tom: 'neutro' },
-  DEVOLUCAO_NIVEL_INFERIOR: { texto: 'Devolução a nível inferior', tom: 'neutro' },
-  INDEFINIDO: { texto: 'Movimento indefinido', tom: 'neutro' },
+  ESCALONAMENTO_DIRETO: sinal('Subida direta', 'neutro', 'sobe'),
+  ESCALONAMENTO_ACELERADO: sinal('Subida acelerada', 'atencao'),
+  ESCALONAMENTO_EMERGENCIAL: sinal('Subida emergencial', 'critico'),
+  REABERTURA_MESMO_NIVEL: sinal('Reabertura no mesmo nível', 'neutro', 'segue'),
+  DEVOLUCAO_NIVEL_INFERIOR: sinal('Devolução a nível inferior', 'neutro', 'desce'),
+  INDEFINIDO: sinal('Movimento indefinido', 'neutro'),
 };
 
 const TENDENCIA: Mapa = {
-  MELHORA: { texto: 'Melhora', tom: 'ok' },
-  ESTAVEL: { texto: 'Estável', tom: 'neutro' },
-  QUEDA: { texto: 'Queda', tom: 'critico' },
+  MELHORA: sinal('Melhora', 'neutro', 'sobe'),
+  ESTAVEL: sinal('Estável', 'neutro', 'segue'),
+  QUEDA: sinal('Queda', 'neutro', 'desce'),
 };
 
 const STATUS: Mapa = {
-  CONCLUIDA: { texto: 'Concluída', tom: 'ok' },
-  CONCLUIDO: { texto: 'Concluído', tom: 'ok' },
-  EM_ANDAMENTO: { texto: 'Em andamento', tom: 'destaque' },
-  AGENDADA: { texto: 'Agendada', tom: 'neutro' },
-  CANCELADA: { texto: 'Cancelada', tom: 'neutro' },
-  CANCELADO: { texto: 'Cancelado', tom: 'neutro' },
-  NAO_INICIADO: { texto: 'Não iniciado', tom: 'neutro' },
-  ABERTO: { texto: 'Aberto', tom: 'atencao' },
-  EM_ANALISE: { texto: 'Em análise', tom: 'destaque' },
-  EM_TRATATIVA: { texto: 'Em tratativa', tom: 'destaque' },
+  CONCLUIDA: sinal('Concluída', 'neutro', 'visto'),
+  CONCLUIDO: sinal('Concluído', 'neutro', 'visto'),
+  EM_ANDAMENTO: sinal('Em andamento', 'neutro', 'andamento'),
+  AGENDADA: sinal('Agendada', 'neutro', 'agenda'),
+  CANCELADA: sinal('Cancelada', 'neutro', 'cancelado'),
+  CANCELADO: sinal('Cancelado', 'neutro', 'cancelado'),
+  NAO_INICIADO: sinal('Não iniciado', 'neutro', 'agenda'),
+  ABERTO: sinal('Aberto', 'neutro', 'agenda'),
+  EM_ANALISE: sinal('Em análise', 'neutro', 'andamento'),
+  EM_TRATATIVA: sinal('Em tratativa', 'neutro', 'andamento'),
 };
 
 const PERIODO: Readonly<Record<string, string>> = {

@@ -1,10 +1,11 @@
 import type { FiltroPiaps, Piap } from '../api/contrato';
+import { CabecaDaTela } from '../components/CabecaDaTela';
 import { BarraDeFiltros, Selecao } from '../components/Campos';
-import { CadeiaDeEscalonamento } from '../components/Escalada';
+import { CadeiaDeEscalonamento } from '../components/Escada';
 import { Vazio } from '../components/Estados';
 import { ListaPaginada } from '../components/ListaPaginada';
-import { Comentarios, MarcadoresPiap } from '../components/Ocorrencias';
-import { Selo } from '../components/Selo';
+import { Comentarios, MarcadoresPiap, QuadroPiap } from '../components/Ocorrencias';
+import { Sinal } from '../components/Sinal';
 import { usePiaps } from '../lib/consultas';
 import { lerSimNao } from '../lib/filtros';
 import { formatarDataHora, idInformado, referenciaA, textoOuVazio } from '../lib/formatar';
@@ -28,62 +29,62 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
 
   return (
     <>
-      <header className="tela__cabeca">
-        <h1>PIAPS</h1>
-        <p className="tela__sub">
-          Anomalias apontadas nas reuniões, com marcadores, prioridade, escalonamentos e comentários
-          recentes.
-        </p>
-      </header>
-
-      <BarraDeFiltros
-        aoLimpar={filtrado ? () => filtrar({ status: undefined, top3: undefined }) : undefined}
+      <CabecaDaTela
+        sobretitulo="Problema · Impacto · Ação imediata"
+        titulo="PIAPS"
+        pergunta="Quais anomalias do turno pedem prioridade, ida ao local ou suporte de outra área?"
+        medicao={consulta.isPlaceholderData ? undefined : consulta.data?.pages.at(-1)}
       >
-        <Selecao
-          rotulo="Status"
-          valor={filtro.status ?? ''}
-          opcoes={OPCOES_STATUS}
-          aoMudar={(valor) => filtrar({ status: lerOpcao(valor, OPCOES_DE_STATUS_DO_PIAP) })}
-        />
-        <Selecao
-          rotulo="Top 3"
-          valor={filtro.top3 === undefined ? '' : String(filtro.top3)}
-          opcoes={OPCOES_TOP3}
-          aoMudar={(valor) => filtrar({ top3: lerSimNao(valor) })}
-        />
-      </BarraDeFiltros>
+        <BarraDeFiltros
+          aoLimpar={filtrado ? () => filtrar({ status: undefined, top3: undefined }) : undefined}
+        >
+          <Selecao
+            rotulo="Status"
+            valor={filtro.status ?? ''}
+            opcoes={OPCOES_STATUS}
+            aoMudar={(valor) => filtrar({ status: lerOpcao(valor, OPCOES_DE_STATUS_DO_PIAP) })}
+          />
+          <Selecao
+            rotulo="Top 3"
+            valor={filtro.top3 === undefined ? '' : String(filtro.top3)}
+            opcoes={OPCOES_TOP3}
+            aoMudar={(valor) => filtrar({ top3: lerSimNao(valor) })}
+          />
+        </BarraDeFiltros>
+      </CabecaDaTela>
 
       <ListaPaginada
         consulta={consulta}
         rotuloCarregando="Carregando PIAPS"
+        forma="registros"
         substantivo={['PIAP exibido', 'PIAPS exibidos']}
         vazio={
           <Vazio titulo="Nenhum PIAP com esses filtros">
             Troque o status ou o filtro de top 3.
           </Vazio>
         }
-        classeDaLista="cartoes"
-        classeDoItem="cartao"
+        classeDaLista="registros"
+        classeDoItem="registro"
       >
-        {(piap) => <CartaoPiap piap={piap} />}
+        {(piap) => <RegistroPiap piap={piap} />}
       </ListaPaginada>
     </>
   );
 }
 
-function CartaoPiap({ piap }: { piap: Piap }) {
+function RegistroPiap({ piap }: { piap: Piap }) {
   return (
     <>
-      <div className="cartao__topo">
-        <h2 className="cartao__titulo">PIAP #{piap.id}</h2>
-        <Selo rotulo={rotuloStatus(piap.status)} contexto="Status" />
-        <Selo rotulo={rotuloPrioridade(piap.prioridade)} contexto="Prioridade" />
+      <div className="registro__cabeca">
+        <h2 className="registro__titulo">
+          <span className="dado">PIAP #{piap.id}</span>
+        </h2>
+        <Sinal rotulo={rotuloPrioridade(piap.prioridade)} contexto="Prioridade" />
+        <Sinal rotulo={rotuloStatus(piap.status)} contexto="Status" />
         <MarcadoresPiap piap={piap} />
       </div>
 
-      <p className="cartao__destaque">{piap.problema}</p>
-
-      <p className="cartao__meta">
+      <p className="registro__origem">
         <span>{referenciaA('Planta', piap.planta_id, 'Planta não informada')}</span>
         {idInformado(piap.reuniao_id) ? (
           <Elo para={{ tela: 'resumo', reuniaoId: piap.reuniao_id }}>
@@ -95,27 +96,22 @@ function CartaoPiap({ piap }: { piap: Piap }) {
         <span>
           {piap.criado_por === null
             ? 'Autor não informado'
-            : `${textoOuVazio(piap.criado_por.nome)} (${textoOuVazio(piap.criado_por.cargo)})`}
+            : `${textoOuVazio(piap.criado_por.nome)} · ${textoOuVazio(piap.criado_por.cargo)}`}
         </span>
-        <span className="tnum">{formatarDataHora(piap.criado_em)}</span>
+        <span className="dado">{formatarDataHora(piap.criado_em)}</span>
       </p>
 
-      <dl className="definicoes">
-        <dt>Impacto</dt>
-        <dd>{textoOuVazio(piap.impacto)}</dd>
-        <dt>Ação imediata</dt>
-        <dd>{textoOuVazio(piap.acao_imediata)}</dd>
-      </dl>
+      <QuadroPiap piap={piap} />
 
-      <div className="cartao__colunas">
-        <div>
-          <h3 className="cartao__subtitulo">Escalonamentos</h3>
+      <div className="registro__pe">
+        <section aria-label={`Escalonamentos do PIAP #${piap.id}`}>
+          <h3 className="rotulo">Escalonamentos</h3>
           <CadeiaDeEscalonamento passos={piap.escalonamentos} />
-        </div>
-        <div>
-          <h3 className="cartao__subtitulo">Comentários recentes</h3>
+        </section>
+        <section aria-label={`Comentários recentes do PIAP #${piap.id}`}>
+          <h3 className="rotulo">Comentários recentes</h3>
           <Comentarios comentarios={piap.comentarios} vazio="Sem comentários." />
-        </div>
+        </section>
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment } from 'react';
 import type {
   IndicadorDaReuniao,
   Participante,
@@ -6,17 +6,21 @@ import type {
   PlanoDeAcao,
   ResumoReuniao,
 } from '../api/contrato';
-import { CadeiaDeEscalonamento } from '../components/Escalada';
+import { CabecaDaTela } from '../components/CabecaDaTela';
+import { CadeiaDeEscalonamento } from '../components/Escada';
+import { FaixaDePilares } from '../components/FaixaDePilares';
+import { Secao } from '../components/Secao';
 import { Carregando, Falha, FalhaAoAtualizar, Vazio } from '../components/Estados';
-import { Medicao } from '../components/Medicao';
-import { Comentarios, MarcadoresPiap } from '../components/Ocorrencias';
-import { Marcador, Nivel, Selo } from '../components/Selo';
+import { IndicadorDeNivel } from '../components/Marca';
+import { Comentarios, MarcadoresPiap, QuadroPiap } from '../components/Ocorrencias';
+import { Sinal, Verificacao } from '../components/Sinal';
 import { useResumoDaReuniao } from '../lib/consultas';
 import {
+  formatarCronometro,
   formatarData,
   formatarDataHora,
-  formatarDuracao,
   formatarHora,
+  formatarNumero,
   formatarValor,
   referenciaA,
   textoOuVazio,
@@ -32,18 +36,20 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
   return (
     <>
       <Elo para={VOLTAR} className="voltar">
-        ← Reuniões
+        <span aria-hidden="true">←</span> Livro de reuniões
       </Elo>
       {consulta.isPending ? (
-        <Carregando rotulo="Carregando resumo da reunião" linhas={5} />
+        <Carregando rotulo="Carregando a ata da reunião" forma="ata" />
       ) : consulta.data === undefined ? (
         <>
-          <header className="tela__cabeca">
-            <h1>Reunião #{reuniaoId}</h1>
-          </header>
+          <CabecaDaTela
+            sobretitulo="Ata da reunião"
+            titulo={`Reunião #${reuniaoId}`}
+            medicao={undefined}
+          />
           <Falha
             erro={consulta.error}
-            titulo="Não foi possível abrir o resumo"
+            titulo="Não foi possível abrir a ata"
             aoTentarNovamente={() => void consulta.refetch()}
           />
         </>
@@ -53,158 +59,146 @@ export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
             erro={consulta.error}
             aoTentarNovamente={() => void consulta.refetch()}
           />
-          <Resumo resumo={consulta.data} />
+          <Ata resumo={consulta.data} />
         </>
       )}
     </>
   );
 }
 
-function Resumo({ resumo }: { resumo: ResumoReuniao }) {
+function Ata({ resumo }: { resumo: ResumoReuniao }) {
   const { reuniao } = resumo;
   const planta = reuniao.planta;
+  const total = resumo.presentes + resumo.ausentes;
 
   return (
-    <article className="resumo">
-      <header className="tela__cabeca">
-        <div className="tela__titulo">
-          <Nivel nivel={reuniao.nivel} />
-          <h1>Reunião #{reuniao.id}</h1>
-          <Selo rotulo={rotuloStatus(reuniao.status)} contexto="Status" />
-        </div>
-        <p className="tela__sub">
-          {planta === null
-            ? referenciaA('Planta', reuniao.planta_id, 'Planta não informada')
-            : `${textoOuVazio(planta.nome)} (${textoOuVazio(planta.codigo)})`}{' '}
-          · {formatarData(reuniao.data_reuniao)}, {reuniao.dia_semana} ·{' '}
-          {formatarHora(reuniao.inicio)}–{formatarHora(reuniao.fim)}
-        </p>
-        <Medicao medicao={resumo} />
-      </header>
+    <article className="ata">
+      <CabecaDaTela sobretitulo="Ata da reunião" titulo={`Reunião #${reuniao.id}`} medicao={resumo}>
+        <dl className="ficha">
+          <div className="ficha__campo ficha__campo--largo">
+            <dt className="rotulo">Planta</dt>
+            <dd>
+              {planta === null ? (
+                referenciaA('Planta', reuniao.planta_id, 'Planta não informada')
+              ) : (
+                <>
+                  {textoOuVazio(planta.nome)}{' '}
+                  <span className="dado ficha__codigo">{textoOuVazio(planta.codigo)}</span>
+                </>
+              )}
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Nível</dt>
+            <dd>
+              <IndicadorDeNivel nivel={reuniao.nivel} />
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Data</dt>
+            <dd>
+              <span className="dado">{formatarData(reuniao.data_reuniao)}</span>
+              <span className="ficha__nota">{reuniao.dia_semana}</span>
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Horário</dt>
+            <dd className="dado">
+              {formatarHora(reuniao.inicio)}–{formatarHora(reuniao.fim)}
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Status</dt>
+            <dd>
+              <Sinal rotulo={rotuloStatus(reuniao.status)} />
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Cronômetro</dt>
+            <dd className="ficha__grande dado">
+              {formatarCronometro(reuniao.campo_timer_segundos)}
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Soma pilares</dt>
+            <dd className="ficha__grande dado">
+              {formatarCronometro(resumo.tempo_total_pilares_segundos)}
+            </dd>
+          </div>
+          <div className="ficha__campo">
+            <dt className="rotulo">Presença</dt>
+            <dd className="ficha__grande dado">
+              {formatarNumero(resumo.presentes)}
+              <span className="ficha__de">/{formatarNumero(total)}</span>
+            </dd>
+          </div>
+        </dl>
+      </CabecaDaTela>
 
-      <dl className="metricas metricas--destaque">
-        <div className="metrica">
-          <dt>Cronômetro da reunião</dt>
-          <dd className="tnum">{formatarDuracao(reuniao.campo_timer_segundos)}</dd>
-        </div>
-        <div className="metrica">
-          <dt>Soma dos pilares</dt>
-          <dd className="tnum">{formatarDuracao(resumo.tempo_total_pilares_segundos)}</dd>
-        </div>
-        <div className="metrica">
-          <dt>Presença</dt>
-          <dd className="tnum">
-            {resumo.presentes} presentes · {resumo.ausentes} ausentes
-          </dd>
-        </div>
-        <div className="metrica">
-          <dt>Pilar mais demorado</dt>
-          <dd>{resumo.pilar_mais_demorado === '' ? '—' : resumo.pilar_mais_demorado}</dd>
-        </div>
-      </dl>
+      {reuniao.resumo_texto !== '' && (
+        <section className="ata__sintese" aria-label="Síntese">
+          <h2 className="rotulo">Síntese</h2>
+          <p>{reuniao.resumo_texto}</p>
+        </section>
+      )}
 
-      {reuniao.resumo_texto !== '' && <p className="resumo__texto">{reuniao.resumo_texto}</p>}
+      <Secao
+        numero={1}
+        titulo="Tempo por pilar"
+        contagem={resumo.pilares.length}
+        nota={
+          resumo.pilar_mais_demorado === ''
+            ? undefined
+            : `Mais demorado: ${resumo.pilar_mais_demorado}`
+        }
+      >
+        <FaixaDePilares pilares={resumo.pilares} maisDemorado={resumo.pilar_mais_demorado} />
+      </Secao>
 
-      <div className="resumo__grade">
-        <Secao titulo="Pilares" contagem={resumo.pilares.length}>
-          <Pilares resumo={resumo} />
-        </Secao>
-        <Secao titulo="Participantes" contagem={resumo.participantes.length}>
-          <Participantes participantes={resumo.participantes} />
-        </Secao>
-      </div>
+      <Secao
+        numero={2}
+        titulo="Lista de chamada"
+        contagem={resumo.participantes.length}
+        nota={`${formatarNumero(resumo.presentes)} presentes · ${formatarNumero(resumo.ausentes)} ausentes`}
+      >
+        <ListaDeChamada participantes={resumo.participantes} />
+      </Secao>
 
-      <Secao titulo="Indicadores" contagem={resumo.indicadores.length}>
+      <Secao numero={3} titulo="Indicadores" contagem={resumo.indicadores.length}>
         <Indicadores indicadores={resumo.indicadores} />
       </Secao>
 
-      <Secao titulo="Planos de ação" contagem={resumo.planos_acao.length}>
+      <Secao numero={4} titulo="Planos de ação" contagem={resumo.planos_acao.length}>
         <Planos planos={resumo.planos_acao} />
       </Secao>
 
-      <Secao titulo="PIAPS" contagem={resumo.piaps.length}>
+      <Secao numero={5} titulo="PIAPS" contagem={resumo.piaps.length}>
         <Piaps piaps={resumo.piaps} />
       </Secao>
 
-      <Secao titulo="Comentários" contagem={resumo.comentarios.length}>
+      <Secao numero={6} titulo="Comentários" contagem={resumo.comentarios.length}>
         <Comentarios comentarios={resumo.comentarios} vazio="Nenhum comentário na reunião." />
       </Secao>
     </article>
   );
 }
 
-function Secao({
-  titulo,
-  contagem,
-  children,
-}: {
-  titulo: string;
-  contagem: number;
-  children: ReactNode;
-}) {
-  return (
-    <section className="secao" aria-label={titulo}>
-      <h2 className="secao__titulo">
-        {titulo} <span className="secao__contagem tnum">{contagem}</span>
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function Pilares({ resumo }: { resumo: ResumoReuniao }) {
-  if (resumo.pilares.length === 0) return <Vazio titulo="Nenhum pilar cronometrado." />;
-
-  const maisDemorado = resumo.pilar_mais_demorado;
-  const maior = Math.max(...resumo.pilares.map((pilar) => pilar.timer_segundos), 1);
-
-  return (
-    <ol className="pilares" aria-label="Pilares cronometrados">
-      {resumo.pilares.map((pilar) => {
-        const destaque = pilar.descricao === maisDemorado;
-
-        return (
-          <li key={pilar.pilar_id} className="pilar" data-destaque={destaque}>
-            <div className="pilar__linha">
-              <span className="pilar__ordem tnum">{pilar.ordem}</span>
-              <span className="pilar__nome">{pilar.descricao}</span>
-              {destaque && <Marcador>mais demorado</Marcador>}
-              <span className="pilar__tempo tnum">{formatarDuracao(pilar.timer_segundos)}</span>
-            </div>
-            <div className="pilar__barra" aria-hidden="true">
-              <span style={{ width: `${(pilar.timer_segundos / maior) * 100}%` }} />
-            </div>
-            {pilar.observacao !== '' && <p className="pilar__obs">{pilar.observacao}</p>}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-function Participantes({ participantes }: { participantes: Participante[] }) {
+function ListaDeChamada({ participantes }: { participantes: Participante[] }) {
   if (participantes.length === 0) return <Vazio titulo="Lista de presença vazia." />;
 
   return (
-    <ul className="participantes">
+    <ol className="chamada">
       {participantes.map((pessoa) => (
-        <li key={pessoa.pessoa_id} className="participante">
-          <div>
-            <p className="participante__nome">{pessoa.nome}</p>
-            <p className="dica">
-              {pessoa.papel} · {textoOuVazio(pessoa.cargo)}
-            </p>
-          </div>
-          <Selo
-            rotulo={
-              pessoa.presente
-                ? { texto: 'Presente', tom: 'ok' }
-                : { texto: 'Ausente', tom: 'neutro' }
-            }
-          />
+        <li key={pessoa.pessoa_id} className="chamada__linha" data-presente={pessoa.presente}>
+          <Verificacao marcado={pessoa.presente}>
+            {pessoa.presente ? 'Presente' : 'Ausente'}
+          </Verificacao>
+          <span className="chamada__nome">{pessoa.nome}</span>
+          <span className="chamada__papel">{pessoa.papel}</span>
+          <span className="chamada__cargo">{textoOuVazio(pessoa.cargo)}</span>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }
 
@@ -222,13 +216,13 @@ function Indicadores({ indicadores }: { indicadores: IndicadorDaReuniao[] }) {
               Real
             </th>
             <th scope="col" className="num">
-              Acumulado
-            </th>
-            <th scope="col" className="num">
               Override
             </th>
             <th scope="col" className="num">
               Efetivo
+            </th>
+            <th scope="col" className="num">
+              Acumulado
             </th>
             <th scope="col" className="num">
               Meta
@@ -241,27 +235,25 @@ function Indicadores({ indicadores }: { indicadores: IndicadorDaReuniao[] }) {
             <tr key={indicador.id}>
               <th scope="row">
                 {indicador.nome}
-                <span className="dica"> · {indicador.origem}</span>
+                <span className="tabela__nota">{indicador.origem}</span>
               </th>
-              <td className="tnum">
-                {formatarData(indicador.periodo)}
-                <span className="dica"> · meta {textoDoPeriodo(indicador.tipo_periodo)}</span>
+              <td className="dado">{formatarData(indicador.periodo)}</td>
+              <td className="num dado">{formatarValor(indicador.real, indicador.unidade)}</td>
+              <td className="num dado">
+                {indicador.override_valor === null
+                  ? '—'
+                  : formatarValor(indicador.override_valor, indicador.unidade)}
               </td>
-              <td className="num tnum">{formatarValor(indicador.real, indicador.unidade)}</td>
-              <td className="num tnum">{formatarValor(indicador.acumulado, indicador.unidade)}</td>
-              <td className="num tnum">
-                {indicador.override_valor === null ? (
-                  '—'
-                ) : (
-                  <Marcador>{formatarValor(indicador.override_valor, indicador.unidade)}</Marcador>
-                )}
-              </td>
-              <td className="num tnum">
+              <td className="num dado tabela__forte">
                 {formatarValor(indicador.valor_efetivo, indicador.unidade)}
               </td>
-              <td className="num tnum">{formatarValor(indicador.meta, indicador.unidade)}</td>
+              <td className="num dado">{formatarValor(indicador.acumulado, indicador.unidade)}</td>
+              <td className="num dado">
+                {formatarValor(indicador.meta, indicador.unidade)}
+                <span className="tabela__nota">{textoDoPeriodo(indicador.tipo_periodo)}</span>
+              </td>
               <td>
-                <Selo rotulo={rotuloSemaforo(indicador.semaforo)} contexto="Semáforo" />
+                <Sinal rotulo={rotuloSemaforo(indicador.semaforo)} contexto="Semáforo" />
               </td>
             </tr>
           ))}
@@ -275,41 +267,77 @@ function Planos({ planos }: { planos: PlanoDeAcao[] }) {
   if (planos.length === 0) return <Vazio titulo="Nenhum plano de ação formalizado." />;
 
   return (
-    <ul className="cartoes">
-      {planos.map((plano) => (
-        <li key={plano.id} className="cartao">
-          <div className="cartao__topo">
-            <h3 className="cartao__titulo">Plano #{plano.id}</h3>
-            <Selo rotulo={rotuloStatus(plano.status)} contexto="Status" />
-            {plano.semaforo !== '' && (
-              <Selo rotulo={rotuloSemaforo(plano.semaforo)} contexto="Prazo" />
-            )}
-          </div>
-          <p>{plano.descricao}</p>
-          <p className="cartao__meta">
-            <span>
-              Dono:{' '}
-              {plano.dono === null
-                ? 'não informado'
-                : `${textoOuVazio(plano.dono.nome)} (${textoOuVazio(plano.dono.cargo)})`}
-            </span>
-            <span className="tnum">Prazo {formatarData(plano.prazo)}</span>
-          </p>
-          {plano.comentarios.length > 0 && (
-            <ul className="comentarios comentarios--compacto">
-              {plano.comentarios.map((comentario, indice) => (
-                <li key={indice} className="comentario">
-                  <p className="comentario__cabeca tnum">
-                    {formatarDataHora(comentario.criado_em)}
-                  </p>
-                  <p>{textoOuVazio(comentario.texto)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div
+      className="tabela-rolavel"
+      tabIndex={0}
+      role="region"
+      aria-label="Tabela de planos de ação"
+    >
+      <table className="tabela tabela--planos">
+        <thead>
+          <tr>
+            <th scope="col">Plano</th>
+            <th scope="col">Contramedida</th>
+            <th scope="col">Dono</th>
+            <th scope="col">Prazo</th>
+            <th scope="col">Status</th>
+            <th scope="col">Semáforo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {planos.map((plano) => (
+            <Fragment key={plano.id}>
+              <tr>
+                <th scope="row" className="dado">
+                  #{plano.id}
+                </th>
+                <td className="tabela__texto">{plano.descricao}</td>
+                <td>
+                  {plano.dono === null ? (
+                    'Não informado'
+                  ) : (
+                    <>
+                      {textoOuVazio(plano.dono.nome)}
+                      <span className="tabela__nota">{textoOuVazio(plano.dono.cargo)}</span>
+                    </>
+                  )}
+                </td>
+                <td className="dado">{formatarData(plano.prazo)}</td>
+                <td>
+                  <Sinal rotulo={rotuloStatus(plano.status)} contexto="Status" />
+                </td>
+                <td>
+                  {plano.semaforo === '' ? (
+                    '—'
+                  ) : (
+                    <Sinal rotulo={rotuloSemaforo(plano.semaforo)} contexto="Prazo" />
+                  )}
+                </td>
+              </tr>
+              {plano.comentarios.length > 0 && (
+                <tr className="tabela__anexo">
+                  <td />
+                  <td colSpan={5}>
+                    <ul className="comentarios comentarios--compacto">
+                      {plano.comentarios.map((comentario, indice) => (
+                        <li key={indice} className="comentario">
+                          <p className="comentario__cabeca">
+                            <span className="comentario__quando dado">
+                              {formatarDataHora(comentario.criado_em)}
+                            </span>
+                          </p>
+                          <p className="comentario__texto">{textoOuVazio(comentario.texto)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -317,22 +345,23 @@ function Piaps({ piaps }: { piaps: PiapDaReuniao[] }) {
   if (piaps.length === 0) return <Vazio titulo="Nenhuma anomalia apontada." />;
 
   return (
-    <ul className="cartoes">
+    <ul className="registros">
       {piaps.map((piap) => (
-        <li key={piap.id} className="cartao">
-          <div className="cartao__topo">
-            <h3 className="cartao__titulo">PIAP #{piap.id}</h3>
-            {piap.status !== null && <Selo rotulo={rotuloStatus(piap.status)} contexto="Status" />}
+        <li key={piap.id} className="registro">
+          <div className="registro__cabeca">
+            <h3 className="registro__titulo">
+              <span className="dado">PIAP #{piap.id}</span>
+            </h3>
+            {piap.status !== null && <Sinal rotulo={rotuloStatus(piap.status)} contexto="Status" />}
             <MarcadoresPiap piap={piap} />
           </div>
-          <p>{textoOuVazio(piap.problema)}</p>
-          <dl className="definicoes">
-            <dt>Impacto</dt>
-            <dd>{textoOuVazio(piap.impacto)}</dd>
-            <dt>Ação imediata</dt>
-            <dd>{textoOuVazio(piap.acao_imediata)}</dd>
-          </dl>
-          <CadeiaDeEscalonamento passos={piap.escalonamentos} />
+          <QuadroPiap piap={piap} />
+          <div className="registro__pe">
+            <section aria-label={`Escalonamentos do PIAP #${piap.id}`}>
+              <h4 className="rotulo">Escalonamentos</h4>
+              <CadeiaDeEscalonamento passos={piap.escalonamentos} />
+            </section>
+          </div>
         </li>
       ))}
     </ul>

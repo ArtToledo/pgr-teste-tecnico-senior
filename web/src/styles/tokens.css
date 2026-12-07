@@ -1,41 +1,68 @@
 :root {
   color-scheme: light dark;
 
-  --fundo: light-dark(#f2f4f6, #0d1318);
-  --superficie: light-dark(#ffffff, #141c23);
-  --superficie-2: light-dark(#eaeef2, #1a242d);
-  --tinta: light-dark(#141d26, #e4ebf1);
-  --tinta-suave: light-dark(#3a4754, #b9c5d0);
-  --apagado: light-dark(#56636f, #93a2af);
-  --linha: light-dark(#d9dfe5, #25313b);
-  --linha-forte: light-dark(#b9c3cc, #384754);
+  --papel: light-dark(#f2efe7, #141719);
+  --papel-2: light-dark(#e7e3d8, #1c2023);
+  --campo: light-dark(#fbfaf6, #0f1113);
+  --tinta: light-dark(#1b1e21, #e8e5dd);
+  --tinta-2: light-dark(#45494e, #bdbab2);
+  --apagado: light-dark(#5f6368, #9c9992);
+  --fio: light-dark(#cbc5b7, #33383d);
+  --fio-forte: var(--tinta);
+  --borda-campo: light-dark(#6b6f74, #8a8780);
+  --vazio-grafico: light-dark(#d8d3c6, #2a2f33);
 
-  --acento: light-dark(#0b5c8a, #6cbbe8);
-  --acento-tinta: light-dark(#ffffff, #071621);
-  --acento-suave: light-dark(#e1eef6, #13303f);
+  --trilho: light-dark(#1b1e21, #0d0f11);
+  --trilho-tinta: light-dark(#f2efe7, #e8e5dd);
+  --trilho-apagado: light-dark(#a7a49c, #9c9992);
+  --trilho-fio: light-dark(#3a3e42, #24282c);
+  --trilho-acao: light-dark(#9db8f5, #93b1f7);
 
-  --ok: light-dark(#17693c, #6fd59b);
-  --ok-fundo: light-dark(#e3f3e8, #12301f);
-  --atencao: light-dark(#7d5200, #f0c15a);
-  --atencao-fundo: light-dark(#fcf0d4, #352a0c);
-  --critico: light-dark(#a8201a, #ff958c);
-  --critico-fundo: light-dark(#fce9e7, #3b1614);
-  --neutro: light-dark(#46525e, #b5c1cc);
-  --neutro-fundo: light-dark(#e9edf1, #222c36);
+  --acao: light-dark(#1a4fa3, #93b1f7);
+  --acao-tinta: light-dark(#ffffff, #0f1113);
+  --acao-fundo: light-dark(#dfe6f3, #1d2a42);
 
-  --anel: 0 0 0 3px light-dark(rgba(11, 92, 138, 0.35), rgba(108, 187, 232, 0.45));
-  --sombra: 0 1px 2px light-dark(rgba(20, 29, 38, 0.06), rgba(0, 0, 0, 0.4));
+  --ok: light-dark(#1c6e40, #5cc489);
+  --ok-tinta: light-dark(#ffffff, #0f1113);
+  --atencao: light-dark(#e8ae00, #f0c13a);
+  --atencao-texto: light-dark(#6e4e00, #f0c13a);
+  --atencao-tinta: light-dark(#1b1e21, #0f1113);
+  --critico: light-dark(#b42318, #ff7a6b);
+  --critico-faixa: light-dark(#b42318, #c4352a);
+  --critico-faixa-tinta: #ffffff;
+  --neutro-faixa: light-dark(#1b1e21, #e8e5dd);
+  --neutro-faixa-tinta: light-dark(#f2efe7, #0f1113);
 
-  --raio-p: 4px;
-  --raio-m: 8px;
-  --raio-g: 12px;
+  --fonte-sinal: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --fonte-texto: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --fonte-dado: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  --fonte:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --fonte-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  --t-rotulo: 600 11px/16px var(--fonte-texto);
+  --t-pequeno: 400 12px/16px var(--fonte-texto);
+  --t-corpo: 400 14px/20px var(--fonte-texto);
+  --t-dado: 400 13px/20px var(--fonte-dado);
+  --t-h3: 600 17px/20px var(--fonte-sinal);
+  --t-h2: 600 22px/24px var(--fonte-sinal);
+  --t-h1: 700 44px/44px var(--fonte-sinal);
+  --t-grande: 600 32px/32px var(--fonte-sinal);
+  --t-mostrador: 600 76px/68px var(--fonte-sinal);
 
-  --rapido: 120ms;
-  --largura-max: 1180px;
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --e8: 64px;
+
+  --raio: 2px;
+  --fio-fino: 1px solid var(--fio);
+  --fio-regua: 2px solid var(--fio-forte);
+
+  --largura-trilho: 232px;
+  --largura-max: 1320px;
+  --rapido: 100ms;
 }
 
 :root[data-tema='claro'] {

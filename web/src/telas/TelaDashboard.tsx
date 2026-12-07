@@ -1,12 +1,19 @@
 import type { Dashboard, KpiMedido, Snapshot } from '../api/contrato';
+import { CabecaDaTela } from '../components/CabecaDaTela';
 import { BarraDeFiltros, CampoPlanta, Selecao } from '../components/Campos';
 import { Carregando, Falha, FalhaAoAtualizar, Vazio } from '../components/Estados';
 import { GraficoSerie } from '../components/GraficoSerie';
-import { Medicao } from '../components/Medicao';
-import { Marcador, Selo } from '../components/Selo';
+import { Secao } from '../components/Secao';
+import { Glifo, Marcador, Sinal } from '../components/Sinal';
 import { useDashboard } from '../lib/consultas';
 import { lerJanela } from '../lib/filtros';
-import { formatarData, formatarValor, pluralizar } from '../lib/formatar';
+import {
+  formatarData,
+  formatarDataCurta,
+  formatarNumero,
+  formatarValor,
+  pluralizar,
+} from '../lib/formatar';
 import { navegar } from '../lib/navegacao';
 import { OPCOES_DE_JANELA } from '../lib/opcoes-de-filtro';
 import {
@@ -23,41 +30,50 @@ export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: numb
   const consulta = useDashboard(plantaId, dias);
   const ir = (mudanca: { plantaId?: number; dias?: number | undefined }) =>
     navegar({ tela: 'dashboard', plantaId, dias, ...mudanca }, { substituir: true });
+  const atual = consulta.isPlaceholderData ? undefined : consulta.data;
 
   return (
     <>
-      <header className="tela__cabeca">
-        <h1>Dashboard da planta</h1>
-        <p className="tela__sub">
-          {consulta.data === undefined || consulta.isPlaceholderData
-            ? `Planta #${plantaId}`
-            : `${consulta.data.planta.nome} (${consulta.data.planta.codigo})`}
-        </p>
-        <Medicao medicao={consulta.isPlaceholderData ? undefined : consulta.data} />
-      </header>
-
-      <BarraDeFiltros>
-        <CampoPlanta
-          valor={plantaId}
-          obrigatorio
-          aoMudar={(novo) => {
-            if (novo !== undefined) ir({ plantaId: novo });
-          }}
-        />
-        <Selecao
-          rotulo="Janela"
-          valor={dias === undefined ? '' : String(dias)}
-          opcoes={OPCOES_DE_JANELA}
-          aoMudar={(valor) => ir({ dias: lerJanela(valor) })}
-        />
-      </BarraDeFiltros>
+      <CabecaDaTela
+        sobretitulo="Painel da planta"
+        titulo={
+          atual === undefined ? (
+            `Planta #${plantaId}`
+          ) : (
+            <>
+              {atual.planta.nome} <span className="cabeca__codigo dado">{atual.planta.codigo}</span>
+            </>
+          )
+        }
+        pergunta="A planta está estável na janela, ou o desvio já pede escalonar?"
+        medicao={atual}
+      >
+        <BarraDeFiltros>
+          <CampoPlanta
+            valor={plantaId}
+            obrigatorio
+            nomeResolvido={
+              atual === undefined ? undefined : `${atual.planta.codigo} · ${atual.planta.nome}`
+            }
+            aoMudar={(novo) => {
+              if (novo !== undefined) ir({ plantaId: novo });
+            }}
+          />
+          <Selecao
+            rotulo="Janela"
+            valor={dias === undefined ? '' : String(dias)}
+            opcoes={OPCOES_DE_JANELA}
+            aoMudar={(valor) => ir({ dias: lerJanela(valor) })}
+          />
+        </BarraDeFiltros>
+      </CabecaDaTela>
 
       {consulta.isPending ? (
-        <Carregando rotulo="Carregando dashboard" linhas={4} />
+        <Carregando rotulo="Carregando o painel da planta" forma="painel" />
       ) : consulta.data === undefined ? (
         <Falha
           erro={consulta.error}
-          titulo="Não foi possível carregar o dashboard"
+          titulo="Não foi possível carregar o painel"
           aoTentarNovamente={() => void consulta.refetch()}
         />
       ) : (
@@ -83,25 +99,46 @@ function Painel({ dashboard, atualizando }: { dashboard: Dashboard; atualizando:
 
   return (
     <div className="painel" aria-busy={atualizando} data-atualizando={atualizando}>
-      <dl className="metricas metricas--destaque">
-        <div className="metrica">
-          <dt>Saúde operacional da janela</dt>
-          <dd>
-            <Selo rotulo={rotuloSaude(dashboard.saude_operacional)} />
-          </dd>
-        </div>
-        <div className="metrica">
-          <dt>Janela</dt>
-          <dd className="tnum">
-            {pluralizar(dashboard.snapshots.length, 'snapshot', 'snapshots')}
-          </dd>
-        </div>
-      </dl>
-
+      <Andon dashboard={dashboard} />
       <SnapshotMaisRecente snapshot={recente} snapshots={dashboard.snapshots} />
       <MedicoesPorDia dias={medicoesPorDia(dashboard.snapshots)} />
       <SnapshotsDaJanela snapshots={dashboard.snapshots} />
     </div>
+  );
+}
+
+function Andon({ dashboard }: { dashboard: Dashboard }) {
+  const saude = rotuloSaude(dashboard.saude_operacional);
+  const { snapshots } = dashboard;
+  const maisAntigo = snapshots.at(-1);
+  const maisRecente = snapshots[0];
+
+  return (
+    <section className="andon" data-tom={saude.tom} aria-labelledby="andon-titulo">
+      <div className="andon__sinal">
+        <Glifo glifo={saude.glifo} />
+      </div>
+      <div className="andon__estado">
+        <h2 className="andon__rotulo" id="andon-titulo">
+          Saúde operacional da janela
+        </h2>
+        <p className="andon__texto">{saude.texto}</p>
+      </div>
+      <dl className="andon__janela">
+        <div>
+          <dt>Janela</dt>
+          <dd className="dado">{pluralizar(snapshots.length, 'snapshot', 'snapshots')}</dd>
+        </div>
+        {maisAntigo !== undefined && maisRecente !== undefined && (
+          <div>
+            <dt>Período</dt>
+            <dd className="dado">
+              {formatarDataCurta(maisAntigo.periodo)} → {formatarDataCurta(maisRecente.periodo)}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
   );
 }
 
@@ -113,40 +150,41 @@ function SnapshotMaisRecente({
   snapshots: readonly Snapshot[];
 }) {
   return (
-    <section className="secao" aria-labelledby="snapshot-recente-titulo">
-      <div className="secao__cabeca">
-        <h2 className="secao__titulo" id="snapshot-recente-titulo">
-          Snapshot mais recente
-        </h2>
-        <p className="secao__origem tnum">
-          Snapshot #{snapshot.id} · {formatarData(snapshot.periodo)}
-        </p>
-        <Selo rotulo={rotuloTendencia(snapshot.tendencia)} contexto="Tendência" />
+    <Secao
+      titulo="Snapshot mais recente"
+      nota={`Snapshot #${snapshot.id} · ${formatarData(snapshot.periodo)}`}
+    >
+      <div className="painel__contexto">
+        <Sinal rotulo={rotuloTendencia(snapshot.tendencia)} contexto="Tendência" />
         {snapshot.recalculado && <Marcador>Recalculado</Marcador>}
+        <p className="dica">
+          Valor consolidado no snapshot; a linha é o mesmo campo em cada snapshot da janela, do mais
+          antigo ao mais recente. Meta e semáforo são das medições, logo abaixo.
+        </p>
       </div>
-      <p className="dica">
-        Valores consolidados no snapshot. O gráfico mostra o mesmo campo em cada snapshot da janela,
-        do mais antigo ao mais recente. Semáforo e meta são das medições, logo abaixo.
-      </p>
-      <ul className="kpis">
+      <ul className="mostradores">
         {lerKpis(snapshots).map((leitura) => (
-          <CartaoKpi key={leitura.definicao.chave} leitura={leitura} />
+          <Mostrador key={leitura.definicao.chave} leitura={leitura} />
         ))}
       </ul>
-    </section>
+    </Secao>
   );
 }
 
-function CartaoKpi({ leitura }: { leitura: LeituraKpi }) {
+function Mostrador({ leitura }: { leitura: LeituraKpi }) {
   const { definicao } = leitura;
   const idTitulo = `kpi-${definicao.chave}`;
+  const valor = formatarValor(leitura.valorAtual, '');
 
   return (
-    <li className="kpi" aria-labelledby={idTitulo}>
-      <h3 className="kpi__nome" id={idTitulo}>
+    <li className="mostrador" aria-labelledby={idTitulo}>
+      <h3 className="mostrador__nome" id={idTitulo}>
         {definicao.nome}
       </h3>
-      <p className="kpi__valor tnum">{formatarValor(leitura.valorAtual, UNIDADE_DO_SNAPSHOT)}</p>
+      <p className="mostrador__valor">
+        {valor}
+        <span className="mostrador__unidade">{UNIDADE_DO_SNAPSHOT}</span>
+      </p>
       <GraficoSerie titulo={definicao.nome} serie={leitura.serie} unidade={UNIDADE_DO_SNAPSHOT} />
     </li>
   );
@@ -154,31 +192,48 @@ function CartaoKpi({ leitura }: { leitura: LeituraKpi }) {
 
 function MedicoesPorDia({ dias }: { dias: MedicoesDoDia[] }) {
   return (
-    <section className="secao" aria-labelledby="medicoes-titulo">
-      <h2 className="secao__titulo" id="medicoes-titulo">
-        Medições por dia <span className="secao__contagem tnum">{dias.length}</span>
-      </h2>
-      <p className="dica">
-        Medições de indicador registradas no dia de cada snapshot, com efetivo, meta e semáforo
-        calculados pela API. Como no legado, vêm até 8 por dia, então nem todo indicador aparece
-        todo dia.
-      </p>
+    <Secao
+      titulo="Medições por dia"
+      contagem={dias.length}
+      nota="Efetivo, meta e semáforo calculados pela API. Como no legado, vêm até 8 por dia."
+    >
       <ul className="dias">
         {dias.map((dia, indice) => (
           <li key={dia.periodo}>
             <details className="dia" open={indice === 0}>
               <summary className="dia__resumo">
-                <span className="tnum">{formatarData(dia.periodo)}</span>
-                <span className="dica">
+                <span className="dado dia__data">{formatarData(dia.periodo)}</span>
+                <span className="dia__contagem">
                   {pluralizar(dia.medicoes.length, 'medição', 'medições')}
                 </span>
+                <ContagemDeSemaforos medicoes={dia.medicoes} />
               </summary>
               <TabelaDeMedicoes periodo={dia.periodo} medicoes={dia.medicoes} />
             </details>
           </li>
         ))}
       </ul>
-    </section>
+    </Secao>
+  );
+}
+
+function ContagemDeSemaforos({ medicoes }: { medicoes: KpiMedido[] }) {
+  const contagem = (codigo: string) =>
+    medicoes.filter((medicao) => medicao.semaforo === codigo).length;
+
+  return (
+    <span className="dia__semaforos">
+      {(['VERDE', 'AMARELO', 'VERMELHO'] as const).map((codigo) => {
+        const rotulo = rotuloSemaforo(codigo);
+        return (
+          <span key={codigo} className="dia__semaforo" data-tom={rotulo.tom}>
+            <Glifo glifo={rotulo.glifo} />
+            <span className="dado">{formatarNumero(contagem(codigo))}</span>
+            <span className="visually-hidden"> {rotulo.texto}</span>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -219,21 +274,23 @@ function TabelaDeMedicoes({ periodo, medicoes }: { periodo: string; medicoes: Kp
           {medicoes.map((medicao) => (
             <tr key={medicao.medicao_id}>
               <th scope="row">{medicao.nome}</th>
-              <td className="num tnum">{formatarValor(medicao.real, medicao.unidade)}</td>
-              <td className="num tnum">
+              <td className="num dado">{formatarValor(medicao.real, medicao.unidade)}</td>
+              <td className="num dado">
                 {medicao.override_valor === null
                   ? '—'
                   : formatarValor(medicao.override_valor, medicao.unidade)}
               </td>
-              <td className="num tnum">{formatarValor(medicao.valor_efetivo, medicao.unidade)}</td>
-              <td className="num tnum">{formatarValor(medicao.acumulado, medicao.unidade)}</td>
-              <td className="num tnum">
-                {formatarValor(medicao.meta, medicao.unidade)}
-                <span className="dica"> {textoDoPeriodo(medicao.tipo_periodo)}</span>
+              <td className="num dado tabela__forte">
+                {formatarValor(medicao.valor_efetivo, medicao.unidade)}
               </td>
-              <td>{medicao.origem}</td>
+              <td className="num dado">{formatarValor(medicao.acumulado, medicao.unidade)}</td>
+              <td className="num dado">
+                {formatarValor(medicao.meta, medicao.unidade)}
+                <span className="tabela__nota">{textoDoPeriodo(medicao.tipo_periodo)}</span>
+              </td>
+              <td className="tabela__codigo">{medicao.origem}</td>
               <td>
-                <Selo rotulo={rotuloSemaforo(medicao.semaforo)} contexto="Semáforo" />
+                <Sinal rotulo={rotuloSemaforo(medicao.semaforo)} contexto="Semáforo" />
               </td>
             </tr>
           ))}
@@ -245,10 +302,7 @@ function TabelaDeMedicoes({ periodo, medicoes }: { periodo: string; medicoes: Kp
 
 function SnapshotsDaJanela({ snapshots }: { snapshots: readonly Snapshot[] }) {
   return (
-    <section className="secao" aria-labelledby="snapshots-titulo">
-      <h2 className="secao__titulo" id="snapshots-titulo">
-        Snapshots da janela <span className="secao__contagem tnum">{snapshots.length}</span>
-      </h2>
+    <Secao titulo="Snapshots da janela" contagem={snapshots.length}>
       <div
         className="tabela-rolavel"
         tabIndex={0}
@@ -271,7 +325,7 @@ function SnapshotsDaJanela({ snapshots }: { snapshots: readonly Snapshot[] }) {
           <tbody>
             {snapshots.map((snapshot) => (
               <tr key={snapshot.id}>
-                <th scope="row" className="tnum">
+                <th scope="row" className="dado">
                   #{snapshot.id}
                   {snapshot.recalculado && (
                     <>
@@ -280,20 +334,20 @@ function SnapshotsDaJanela({ snapshots }: { snapshots: readonly Snapshot[] }) {
                     </>
                   )}
                 </th>
-                <td className="tnum">{formatarData(snapshot.periodo)}</td>
+                <td className="dado">{formatarData(snapshot.periodo)}</td>
                 {CAMPOS_DO_SNAPSHOT.map((campo) => (
-                  <td key={campo.chave} className="num tnum">
+                  <td key={campo.chave} className="num dado">
                     {formatarValor(snapshot[campo.chave], UNIDADE_DO_SNAPSHOT)}
                   </td>
                 ))}
                 <td>
-                  <Selo rotulo={rotuloTendencia(snapshot.tendencia)} contexto="Tendência" />
+                  <Sinal rotulo={rotuloTendencia(snapshot.tendencia)} contexto="Tendência" />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </section>
+    </Secao>
   );
 }

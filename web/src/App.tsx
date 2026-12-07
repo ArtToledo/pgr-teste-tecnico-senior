@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Cabecalho } from './components/Cabecalho';
+import { Trilho } from './components/Trilho';
+import { CabecaDaTela } from './components/CabecaDaTela';
 import { Vazio } from './components/Estados';
 import { Elo, useRota } from './lib/navegacao';
 import { telaAtiva, type Rota } from './lib/rotas';
@@ -11,8 +12,8 @@ import { TelaReunioes } from './telas/TelaReunioes';
 
 const TITULOS: Record<Rota['tela'], string> = {
   reunioes: 'Reuniões',
-  resumo: 'Resumo da reunião',
-  dashboard: 'Dashboard da planta',
+  resumo: 'Ata da reunião',
+  dashboard: 'Painel da planta',
   piaps: 'PIAPS',
   escalonamentos: 'Escalonamentos',
   inexistente: 'Página não encontrada',
@@ -29,7 +30,7 @@ export function App() {
   const paginaAnterior = useRef(pagina);
 
   useEffect(() => {
-    document.title = `${TITULOS[rota.tela]} · CR Digital`;
+    document.title = `${TITULOS[rota.tela]} · Cadência CR Digital`;
   }, [rota.tela]);
 
   useEffect(() => {
@@ -43,7 +44,7 @@ export function App() {
       <a className="pular" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <Cabecalho ativa={telaAtiva(rota)} />
+      <Trilho ativa={telaAtiva(rota)} />
       <main id="conteudo" className="conteudo" ref={conteudo} tabIndex={-1}>
         <Tela rota={rota} />
       </main>
@@ -65,10 +66,17 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaEscalonamentos filtro={rota.filtro} />;
     case 'inexistente':
       return (
-        <Vazio titulo="Página não encontrada">
-          Nada em <code>{rota.caminho}</code>.{' '}
-          <Elo para={{ tela: 'reunioes', filtro: {} }}>Voltar às reuniões</Elo>
-        </Vazio>
+        <>
+          <CabecaDaTela
+            sobretitulo="Endereço desconhecido"
+            titulo="Página não encontrada"
+            medicao={undefined}
+          />
+          <Vazio titulo="Nada neste endereço">
+            Nada em <code>{rota.caminho}</code>.{' '}
+            <Elo para={{ tela: 'reunioes', filtro: {} }}>Voltar ao livro de reuniões</Elo>
+          </Vazio>
+        </>
       );
   }
 }

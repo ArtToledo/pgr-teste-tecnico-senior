@@ -1,0 +1,241 @@
+.lista-paginada {
+  container: lista / inline-size;
+}
+
+.livro__cabecalho,
+.livro__linha {
+  display: grid;
+  grid-template-columns:
+    56px minmax(200px, 1.8fr) 132px minmax(176px, 1.3fr) 88px 72px 104px 148px;
+  grid-template-areas: 'nivel reuniao status crono presenca piaps planos alerta';
+  column-gap: var(--e4);
+}
+
+.livro__cabecalho {
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--tinta);
+}
+
+.livro__coluna {
+  color: var(--tinta-2);
+}
+
+.livro__coluna--nivel {
+  grid-area: nivel;
+}
+.livro__coluna--reuniao {
+  grid-area: reuniao;
+}
+.livro__coluna--status {
+  grid-area: status;
+}
+.livro__coluna--crono {
+  grid-area: crono;
+}
+.livro__coluna--presenca {
+  grid-area: presenca;
+}
+.livro__coluna--piaps {
+  grid-area: piaps;
+}
+.livro__coluna--planos {
+  grid-area: planos;
+}
+.livro__coluna--alerta {
+  grid-area: alerta;
+}
+
+.livro__linha {
+  position: relative;
+  align-items: start;
+  row-gap: var(--e3);
+  padding: var(--e3) 0 14px;
+  border-bottom: var(--fio-fino);
+}
+
+.livro__linha:hover {
+  background: var(--papel-2);
+}
+
+.livro__linha:focus,
+.livro__linha:has(.livro__elo:focus-visible) {
+  outline: 2px solid var(--acao);
+  outline-offset: -2px;
+}
+
+.livro__elo {
+  font-weight: 500;
+}
+
+.livro__elo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.livro__elo:focus-visible {
+  outline: none;
+}
+
+.livro__celula {
+  min-width: 0;
+}
+
+.livro__celula--nivel {
+  grid-area: nivel;
+  padding-top: 2px;
+}
+.livro__celula--reuniao {
+  grid-area: reuniao;
+}
+.livro__celula--status {
+  grid-area: status;
+  padding-top: 2px;
+}
+.livro__celula--crono {
+  grid-area: crono;
+}
+.livro__celula--presenca {
+  grid-area: presenca;
+}
+.livro__celula--piaps {
+  grid-area: piaps;
+}
+.livro__celula--planos {
+  grid-area: planos;
+}
+.livro__celula--alerta {
+  grid-area: alerta;
+  padding-top: 2px;
+}
+
+.livro__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.livro__planta {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.livro__quando {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tinta-2);
+}
+
+.livro__dia {
+  font-family: var(--fonte-texto);
+}
+
+.livro__numero {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.livro__de {
+  color: var(--apagado);
+  font-weight: 400;
+}
+
+.livro__extra {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+
+.livro__extra--vermelho {
+  color: var(--critico);
+  font-weight: 600;
+}
+
+.livro__extra--vermelho .glifo {
+  width: 10px;
+  height: 10px;
+  color: var(--critico);
+}
+
+@container lista (max-width: 1099px) {
+  .livro__cabecalho {
+    display: none;
+  }
+
+  .livro__linha {
+    grid-template-columns: 48px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-areas:
+      'nivel reuniao reuniao status alerta'
+      'nivel crono presenca piaps planos';
+    border-top: 0;
+  }
+
+  .livro__linha:first-of-type {
+    border-top: 1.5px solid var(--tinta);
+  }
+
+  .livro__rotulo {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10px;
+    line-height: 14px;
+  }
+
+  .livro__celula--status,
+  .livro__celula--alerta {
+    padding-top: 0;
+  }
+}
+
+@container lista (max-width: 639px) {
+  .livro__linha {
+    grid-template-columns: 40px repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'nivel reuniao reuniao reuniao'
+      '. status status alerta'
+      '. crono crono crono'
+      '. presenca piaps planos';
+    column-gap: var(--e3);
+    padding: var(--e4) 0;
+  }
+
+  .livro__planta {
+    white-space: normal;
+  }
+
+  .livro__celula .sinal {
+    white-space: normal;
+  }
+
+  .livro__celula--status .livro__rotulo,
+  .livro__celula--alerta .livro__rotulo {
+    display: none;
+  }
+
+  .nivel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+.livro__celula--alerta .sinal[data-tom='neutro'] {
+  color: var(--apagado);
+}
