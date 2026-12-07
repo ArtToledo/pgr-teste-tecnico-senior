@@ -8,7 +8,7 @@ está em [`docs/enunciado.md`](docs/enunciado.md).
 O que muda para quem consome: as cinco rotas devolvem os mesmos campos, na
 mesma ordem, com campos novos só depois deles. O que muda por dentro: cada rota
 emite um número fixo de comandos SQL (de 2 a 8, contra médias de 21,7 a 95,2
-no legado), e o p50 caiu de 42× a 188× em concorrência 1
+no legado), e o p50 caiu de 49× a 194× em concorrência 1
 ([medição](docs/benchmark/resultado.md)).
 
 As decisões estão resumidas em [`DECISOES.md`](DECISOES.md) e detalhadas em
@@ -307,14 +307,16 @@ concorrência 1:
 
 | Rota | SQL por req. legado → novo | p50 legado → novo (ms) | p95 legado → novo (ms) |
 |---|---|---:|---:|
-| `GET /api/reunioes` | 61,0 → 4 | 420,1 → 4,2 | 540,7 → 7,2 |
-| `GET /api/dashboard/:plantaId` | 95,2 → 5 | 718,8 → 3,8 | 858,3 → 6,0 |
-| `GET /api/piaps` | 46,5 → 3 | 360,0 → 4,1 | 448,8 → 5,4 |
-| `GET /api/escalonamentos` | 21,7 → 2,8 | 158,9 → 3,8 | 240,8 → 5,5 |
-| `GET /api/reunioes/:id/resumo` | 27,3 → 8 | 203,9 → 3,9 | 261,6 → 6,4 |
+| `GET /api/reunioes` | 61,0 → 4 | 398,1 → 3,3 | 433,3 → 4,9 |
+| `GET /api/dashboard/:plantaId` | 95,2 → 5 | 627,0 → 3,2 | 703,8 → 5,0 |
+| `GET /api/piaps` | 46,5 → 3 | 330,4 → 3,5 | 372,3 → 5,7 |
+| `GET /api/escalonamentos` | 21,7 → 2,8 | 140,1 → 2,8 | 202,0 → 4,3 |
+| `GET /api/reunioes/:id/resumo` | 27,3 → 7,4 (7 sem PIAP, 8 com) | 179,6 → 3,6 | 201,9 → 5,1 |
 
-Em concorrência 20 o p50 da API fica entre 23,4 e 48,4 ms e o do legado entre
-880,1 e 4 913,5 ms. O resumo é a rota que menos ganha; o motivo medido está no próprio
+Em concorrência 20 o p50 da API fica entre 21,0 e 45,3 ms e o do legado entre
+1 094,9 e 4 997,7 ms. As limitações do método (ordem fixa legado → API,
+aquecimento curto, p99 com 200 amostras, uma execução) estão no fim do
+arquivo de resultado. O resumo é a rota que menos ganha; o motivo medido está no próprio
 arquivo de resultado e no [`DECISOES.md`](DECISOES.md#pendências-conhecidas).
 
 `consultas_sql` e `tempo_ms` continuam em toda resposta e são medidos, não

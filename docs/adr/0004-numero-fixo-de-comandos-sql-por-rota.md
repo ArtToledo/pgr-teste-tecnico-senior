@@ -54,8 +54,8 @@ um interceptor global no início da requisição; o caso de uso lê `tempo_ms` e
 ## Consequências
 
 - O benchmark mostra a mudança: 61 → 4, 95,2 → 5, 46,5 → 3, 21,7 → 2,8 e
-  27,3 → 8 comandos por requisição, com p50 de 42× a 188× menor em
-  concorrência 1.
+  27,3 → 7,4 comandos por requisição (o resumo faz 7 ou 8), com p50 de 49× a
+  194× menor em concorrência 1.
 - O número de comandos não depende mais do tamanho da página nem do conteúdo
   dos itens. `limite=100` custa os mesmos 4 comandos que `limite=12` na
   listagem de reuniões, e os mesmos 3 na de PIAPs.

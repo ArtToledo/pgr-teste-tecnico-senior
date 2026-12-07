@@ -28,10 +28,10 @@ medidos sem cache:
 
 | Concorrência | p50 da API por rota | p95 da API por rota |
 |---:|---|---|
-| 1 | 3,8 a 4,2 ms | 5,4 a 7,2 ms |
-| 20 | 23,4 a 48,4 ms | 41,7 a 66,8 ms |
+| 1 | 2,8 a 3,6 ms | 4,3 a 5,7 ms |
+| 20 | 21,0 a 45,3 ms | 33,0 a 69,3 ms |
 
-Em concorrência 1 a API responde em 4 ms; um cache trocaria uma ida ao Postgres
+Em concorrência 1 a API responde em menos de 4 ms; um cache trocaria uma ida ao Postgres
 por uma ida ao Redis, sem ganho que valha a nova peça.
 
 ## Consequências
@@ -41,13 +41,14 @@ por uma ida ao Redis, sem ganho que valha a nova peça.
   poderia expirar por tempo, e cada TTL seria uma janela em que dashboard e
   resumo mostram um semáforo que já mudou.
 - O lugar onde um cache faria diferença está identificado. Sob concorrência 20,
-  o resumo é a rota mais lenta (p50 de 48,4 ms) e o gargalo medido é CPU do
-  Postgres (cerca de 170%, contra cerca de 75% da API, numa VM de 4 CPUs), não
-  o pool: a mesma carga contra instâncias extras com `DATABASE_POOL_MAX` 10 e 30
-  deu p50 de 32 a 44 ms nas duas, sem vantagem para o pool maior. Se uma meta de
-  carga exigir mais que isso, o primeiro passo é tirar o comando evitável do
-  resumo e medir de novo; o segundo é um cache do resumo por reunião, com TTL
-  curto e decidido junto com quem grava os dados.
+  o resumo é a rota que menos ganha sobre o legado (27,6× em req/s; p50 de
+  42,2 ms) e o gargalo medido é CPU do Postgres (cerca de 170%, contra cerca de
+  75% da API, numa VM de 4 CPUs), não o pool: a mesma carga contra instâncias
+  extras com `DATABASE_POOL_MAX` 10 e 30 deu p50 de 32 a 44 ms nas duas, sem
+  vantagem para o pool maior (medição manual, anterior à retirada do comando
+  evitável do resumo). O comando evitável já saiu; se uma meta de carga exigir
+  mais, o próximo passo é um cache do resumo por reunião, com TTL curto e
+  decidido junto com quem grava os dados.
 - Sem estado em processo, a API escala horizontalmente sem coordenação: duas
   instâncias atrás de um balanceador respondem igual.
 
@@ -55,7 +56,7 @@ por uma ida ao Redis, sem ganho que valha a nova peça.
 
 **Redis com cache das respostas por URL e TTL.** Uma dependência a mais no
 Compose, no CI e na operação, e uma janela de dado velho, para ganhar alguns
-milissegundos numa rota que já responde em 4 ms. O enunciado não define meta de
+milissegundos numa rota que já responde em menos de 4 ms. O enunciado não define meta de
 carga que a API atual não atenda.
 
 **Cache em memória do processo (LRU).** Sem a dependência externa, mas cada

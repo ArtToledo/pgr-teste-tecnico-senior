@@ -22,7 +22,7 @@ que determinaram o desenho do serviço novo.
 | Problema | Onde | Efeito medido ou observável |
 |---|---|---|
 | **N+1 em todas as rotas.** Uma consulta para a página e outras dentro do laço, por item e às vezes por item de item. | laços em `GerenciadorCrDigital.cs:183-330` (reuniões) e `:530-880` (resumo), `MotorIndicadoresLegado.cs:181-381` (dashboard), `ProcessadorOcorrenciasRotina.cs:226-340` (PIAPs) e `:443-560` (escalonamentos) | `consultas_sql` médio por requisição: reuniões 61,0; dashboard 95,2; PIAPs 46,5; escalonamentos 21,7; resumo 27,3 |
-| **Conexão nova por consulta.** A connection string desliga o pool. | `Program.cs:74-81` (`Pooling=false`, com o comentário sobre um incidente do turno C) | cada uma das consultas acima abre conexão TCP e autentica; p50 de 158,9 a 718,8 ms com um cliente só |
+| **Conexão nova por consulta.** A connection string desliga o pool. | `Program.cs:74-81` (`Pooling=false`, com o comentário sobre um incidente do turno C) | cada uma das consultas acima abre conexão TCP e autentica; p50 de 140,1 a 627,0 ms com um cliente só |
 | **Nenhum índice além das chaves.** | `sql/schema.sql` | as medições do dashboard leem 6 294 blocos por consulta sem índice; os comentários dos PIAPs, 7 099 |
 | **SQL concatenado.** Valores entram na string; a proteção é a validação por regex que precede cada concatenação. | por exemplo `MotorIndicadoresLegado.cs:245-248`, `ProcessadorOcorrenciasRotina.cs:206`, `GerenciadorCrDigital.cs:149` | um filtro novo sem a regex correspondente vira injeção |
 | **Três cópias do executor SQL e dos conversores.** | executores em `GerenciadorCrDigital.cs:34`, `MotorIndicadoresLegado.cs:45`, `ProcessadorOcorrenciasRotina.cs:33`; conversores em `GerenciadorCrDigital.cs:1137-1259`, `MotorIndicadoresLegado.cs:773-860`, `ProcessadorOcorrenciasRotina.cs:692-762` | — |
@@ -43,19 +43,20 @@ que determinaram o desenho do serviço novo.
 | NestJS 12 + Fastify, três camadas por módulo, fronteira verificada pelo ESLint | as regras que o legado descartava precisam ser testáveis sem banco, e uma fronteira que não falha o lint não se sustenta | 466 testes unitários em cerca de 4 s | [1](docs/adr/0001-nestjs-fastify-e-camadas-verificadas-pelo-lint.md) |
 | Prisma como acesso a dados, com `$queryRaw` parametrizado onde o ORM não expressa a consulta | o ORM baixa a barreira de entrada do time (schema tipado e legível, migrations versionadas); o SQL fica onde a forma da consulta decide o desempenho | 11 consultas cruas e 9 do ORM nos adaptadores | [2](docs/adr/0002-prisma-como-acesso-a-dados.md) |
 | Contrato do legado preservado; campos novos só aditivos; paginação por keyset | o consumidor do legado troca de serviço sem mudar nada, e ganha as regras e a próxima página | 224 requisições comparadas campo a campo, mais 24 paginações emendadas pelo cursor | [3](docs/adr/0003-contrato-do-legado-campos-aditivos-e-paginacao.md) |
-| Número fixo de comandos SQL por rota, com teto em teste de integração; `consultas_sql` contado no driver | o tempo do legado cresce com o número de consultas; fixar o número fixa o custo | 61 → 4, 95,2 → 5, 46,5 → 3, 21,7 → 2,8, 27,3 → 8 | [4](docs/adr/0004-numero-fixo-de-comandos-sql-por-rota.md) |
+| Número fixo de comandos SQL por rota, com teto em teste de integração; `consultas_sql` contado no driver | o tempo do legado cresce com o número de consultas; fixar o número fixa o custo | 61 → 4, 95,2 → 5, 46,5 → 3, 21,7 → 2,8, 27,3 → 7,4 | [4](docs/adr/0004-numero-fixo-de-comandos-sql-por-rota.md) |
 | Índices escolhidos por `EXPLAIN (ANALYZE, BUFFERS)`; dois índices previstos retirados | índice que nenhum plano usa só custa escrita | medições do dashboard 6 294 → 59 blocos; comentários 7 099 → 61 | [5](docs/adr/0005-indices-guiados-pelos-planos-de-execucao.md) |
 | Uma regra de semáforo no domínio, com o erro do resumo corrigido | duas cópias da regra já divergiram uma vez | 10 casos da paridade atingidos | [6](docs/adr/0006-regra-unica-de-semaforo.md) |
 | Migrations com baseline: `0_init` marcada como aplicada quando o banco veio dos scripts do enunciado | o fluxo do avaliador e o `docker compose up` do zero precisam dar no mesmo banco | coberto por teste de integração nos dois caminhos, no banco carregado pela metade e com dois migradores em paralelo | [7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md) |
 | `/metrics` com histograma de duração e de comandos SQL por rota; Prometheus e Grafana provisionados | `consultas_sql` numa resposta é um ponto; o histograma mostra a regressão | seis painéis, rótulo de rota de baixa cardinalidade | [8](docs/adr/0008-observabilidade-com-prometheus-e-grafana.md) |
-| Sem cache de resposta nem Redis | a lentidão era N+1, pool e índice; com isso resolvido, a API responde em 4 ms e não tem caminho de escrita para invalidar cache | p50 de 3,8 a 4,2 ms em concorrência 1 | [9](docs/adr/0009-sem-cache-de-resposta.md) |
+| Sem cache de resposta nem Redis | a lentidão era N+1, pool e índice; com isso resolvido, a API responde em menos de 4 ms e não tem caminho de escrita para invalidar cache | p50 de 2,8 a 3,6 ms em concorrência 1 | [9](docs/adr/0009-sem-cache-de-resposta.md) |
 | Pirâmide de testes com dublês em memória, Postgres real no Testcontainers e paridade com o legado | o risco principal é divergir do legado sem perceber, e o teto de SQL só é visível com banco real | 597 testes na API, 44 no front, 253 na paridade | [10](docs/adr/0010-piramide-de-testes-e-paridade-com-o-legado.md) |
 | Front em React + Vite + TanStack Query, roteamento por hook, CSS com tokens, nginx como proxy | cinco telas de leitura não pedem framework com servidor, e o proxy dispensa CORS | 5 arquivos, 44 testes | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md) |
 
-Resultado, em concorrência 1 (p50 em ms, legado → API): reuniões 420,1 → 4,2;
-dashboard 718,8 → 3,8; PIAPs 360,0 → 4,1; escalonamentos 158,9 → 3,8; resumo
-203,9 → 3,9. Em concorrência 20, o legado vai de 880,1 a 4 913,5 ms de p50 e a
-API de 23,4 a 48,4 ms. Nenhum erro nos dois serviços.
+Resultado, em concorrência 1 (p50 em ms, legado → API): reuniões 398,1 → 3,3;
+dashboard 627,0 → 3,2; PIAPs 330,4 → 3,5; escalonamentos 140,1 → 2,8; resumo
+179,6 → 3,6. Em concorrência 20, o legado vai de 1 094,9 a 4 997,7 ms de p50 e
+a API de 21,0 a 45,3 ms. Nenhum erro nos dois serviços. As limitações do método
+estão no fim do [`resultado.md`](docs/benchmark/resultado.md#limitações-de-método).
 
 ---
 
@@ -69,8 +70,8 @@ confere é o teste de integração, não o compilador. É o custo de ter as duas
 coisas; a alternativa (`pg` puro) trocaria isso por mais código manual em todas
 as consultas ([ADR 2](docs/adr/0002-prisma-como-acesso-a-dados.md)).
 
-**Comandos em paralelo em vez de uma consulta única.** O resumo faz 8 comandos,
-6 deles em paralelo. Uma consulta única com `json_agg` faria 1, ao custo de
+**Comandos em paralelo em vez de uma consulta única.** O resumo faz 8 comandos
+(7 sem PIAP), em 6 blocos que rodam em paralelo. Uma consulta única com `json_agg` faria 1, ao custo de
 mover formato e regras para SQL. Não foi medida; o gargalo medido do resumo sob
 carga é CPU do Postgres, não o número de idas. Os 6 comandos em paralelo usam
 até 6 das 10 conexões do pool por requisição de resumo; com 20 resumos
@@ -192,26 +193,30 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 
 ## 7. O que eu faria com mais tempo
 
-4. **Benchmark em máquina separada** do cliente, com Postgres fora da VM
+1. **Benchmark em máquina separada** do cliente, com Postgres fora da VM
    compartilhada, para ter números de capacidade, não só de comparação.
-5. **Alertas no Prometheus** para p95 por rota e para média de comandos SQL
+2. **Alertas no Prometheus** para p95 por rota e para média de comandos SQL
    acima do teto do teste de integração.
-6. **Coluna de direção em `indicador`** quando o legado sair do banco.
-7. **Autenticação** na API e no front.
+3. **Coluna de direção em `indicador`** quando o legado sair do banco.
+4. **Autenticação** na API e no front.
 
 ---
 
 ## Pendências conhecidas
 
-- **O resumo é a rota que menos ganha no benchmark.** Em concorrência 20, 26×
-  em req/s, contra 96× a 147× das listas, e o maior p50 da API (48,4 ms). É a
-  rota com mais comandos na API (8) e menos no legado (27,3), então a razão é a
-  menor; e sob carga só de resumos o gargalo foi CPU do Postgres (cerca de
+- **O resumo é a rota que menos ganha no benchmark.** Em concorrência 20,
+  27,6× em req/s, contra 53,4× a 148,2× das listas. É a rota com mais comandos
+  na API (7,4 em média, 8 com PIAP) e uma das que tinham menos no legado
+  (27,3), então a razão é a menor; e sob carga só de resumos o gargalo foi CPU do Postgres (cerca de
   170%) e não o pool, que com 10 e 30 conexões deu p50 de 32 a 44 ms. O
   detalhe está em [`resultado.md`](docs/benchmark/resultado.md#leitura).
 - **Os números de concorrência 20 são de uma VM de 4 CPUs** onde rodam
   Postgres, legado e API ao mesmo tempo, com o cliente no host. Servem para
   comparar os dois serviços, não como capacidade absoluta.
+- **Imagens do front com tag flutuante.** `web/Dockerfile` ainda usa
+  `node:22-alpine` e `nginx:1.27-alpine`; o front estava sendo corrigido em
+  paralelo por outra pessoa e não foi tocado nesta rodada. As demais imagens
+  têm versão fixa.
 - **Nenhum job do CI rodou em remoto.** O repositório não tem remoto
   configurado. Os quatro jobs (commitlint no intervalo do push ou do PR; lint,
   build e testes da API; lint, testes e build do front; build das imagens,
