@@ -68,13 +68,17 @@ O `api/Dockerfile` tem dois alvos: `runtime` (a API, 398 MB, sem o CLI do
 Prisma) e `migrator` (o CLI e o `schema-engine`, baixado no build). Depois do
 build, subir não baixa nada
 ([ADR 7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md)).
+As imagens de base têm versão fixa (`postgres:16.16-alpine3.24`,
+`node:24.21.0-alpine3.24`, `prom/prometheus:v3.1.0`, `grafana/grafana:11.3.1`,
+.NET `8.0.428`/`8.0.34` no legado), e os serviços que ficam de pé reiniciam
+sozinhos (`restart: unless-stopped`).
 
 | Serviço | Endereço |
 |---|---|
 | API | http://localhost:3000 |
 | Front | http://localhost:8080 |
 | Prometheus | http://localhost:9090 |
-| Grafana (dashboard provisionado, acesso anônimo de leitura; admin/admin) | http://localhost:3001 |
+| Grafana (dashboard provisionado, acesso anônimo de leitura; admin com a senha de `PGR_GRAFANA_ADMIN_PASSWORD`, padrão `admin`) | http://localhost:3001 |
 | Métricas da API | http://localhost:3000/metrics |
 | Legado (perfil `legado`) | http://localhost:3300 |
 
@@ -117,10 +121,11 @@ carregar; com a mesma semente, os arquivos saem idênticos aos versionados.
 ### Portas e variáveis
 
 As portas do host vêm de variáveis com padrão. O Compose lê um arquivo `.env`
-na raiz (ignorado pelo git), então basta declarar ali o que precisar mudar:
+na raiz (ignorado pelo git); `.env.example` lista todas com o valor padrão,
+então basta copiá-lo e mudar o que precisar:
 
 ```bash
-echo PGR_DB_PORT=54432 > .env
+cp .env.example .env      # e trocar, por exemplo, PGR_DB_PORT=54432
 ```
 
 | Variável | Padrão | Uso |
@@ -131,6 +136,11 @@ echo PGR_DB_PORT=54432 > .env
 | `PGR_PROMETHEUS_PORT` | `9090` | Prometheus |
 | `PGR_GRAFANA_PORT` | `3001` | Grafana |
 | `PGR_LEGADO_PORT` | `3300` | legado, no perfil `legado` |
+| `PGR_GRAFANA_ADMIN_PASSWORD` | `admin` | senha do admin do Grafana |
+
+`/metrics` sem autenticação e o Grafana com `admin` e leitura anônima são
+escopo de ambiente local; o motivo está no
+[ADR 8](docs/adr/0008-observabilidade-com-prometheus-e-grafana.md).
 
 **Windows:** o Hyper-V pode reservar faixas de porta dinâmicas que incluem a
 55432 (nesta máquina, `55384–55483`). O sintoma é o Postgres não conseguir
@@ -146,8 +156,8 @@ paridade): se ele mudar entre um `up` e outro, o Compose recria o container do
 Postgres com o novo mapeamento (o volume é preservado).
 
 Variáveis da API, quando ela roda fora do Compose (os nomes e padrões são os
-mesmos que o legado lê; `.env.example` lista todas). A API não lê arquivo
-`.env`: as variáveis precisam estar no ambiente.
+mesmos que o legado lê). A API não lê arquivo `.env`: as variáveis precisam
+estar no ambiente.
 
 | Variável | Padrão |
 |---|---|
@@ -235,8 +245,15 @@ O benchmark aceita `CONCORRENCIAS` (padrão `1,20`), `AQUECIMENTO` (20),
 `REQUISICOES` (200), `LEGADO_URL`, `API_URL` e `SAIDA` (arquivo de saída). O
 script de planos roda cada consulta da API com `EXPLAIN (ANALYZE, BUFFERS)`
 numa transação sem os índices (desfeita no fim) e outra vez com eles; recebe
-como argumento opcional o diretório de saída. Ele chama `docker exec
-pgr-postgres`, então precisa de `sh` (no Windows, Git Bash).
+como argumento opcional o diretório de saída. Ele chama `docker exec` no
+container `pgr-postgres` (ou no de `PGR_CONTAINER`), então precisa de `sh` (no
+Windows, Git Bash).
+
+**Atenção:** o `DROP INDEX` dentro da transação segura `ACCESS EXCLUSIVE` nas
+tabelas até o `ROLLBACK`. Enquanto o passo sem índices roda, qualquer consulta
+da API ou do legado nessas tabelas espera, e a stack parece travada. Rode sem
+carga, ou contra uma cópia do banco num container à parte, com
+`PGR_CONTAINER`.
 
 ---
 

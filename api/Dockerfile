@@ -1,4 +1,4 @@
-FROM node:24-alpine AS deps
+FROM node:24.21.0-alpine3.24 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
@@ -21,7 +21,7 @@ FROM deps AS migrator-deps
 WORKDIR /app
 RUN npm prune --omit=dev --ignore-scripts && npm cache clean --force
 
-FROM node:24-alpine AS migrator
+FROM node:24.21.0-alpine3.24 AS migrator
 WORKDIR /app
 ENV NODE_ENV=production \
     CHECKPOINT_DISABLE=1 \
@@ -33,7 +33,7 @@ COPY --chown=node:node --from=build /app/dist ./dist
 USER node
 CMD ["node", "dist/scripts/migrar.js"]
 
-FROM node:24-alpine AS runtime
+FROM node:24.21.0-alpine3.24 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --chown=node:node --from=prod-deps /app/node_modules ./node_modules

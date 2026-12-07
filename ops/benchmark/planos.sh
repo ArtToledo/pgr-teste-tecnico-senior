@@ -3,7 +3,11 @@ set -eu
 
 DIRETORIO=$(cd "$(dirname "$0")" && pwd)
 SAIDA=${1:-"$DIRETORIO/../../docs/benchmark"}
-PSQL="docker exec -i pgr-postgres psql -X -q -U pgr_dev -d pgr_teste -v ON_ERROR_STOP=1"
+CONTAINER=${PGR_CONTAINER:-pgr-postgres}
+PSQL="docker exec -i $CONTAINER psql -X -q -U pgr_dev -d pgr_teste -v ON_ERROR_STOP=1"
+
+echo "Aviso: o passo sem indices faz DROP INDEX numa transacao e segura ACCESS EXCLUSIVE nas tabelas ate o ROLLBACK." >&2
+echo "API e legado ligados a $CONTAINER ficam bloqueados enquanto isso; rode sem carga ou com PGR_CONTAINER apontando para uma copia do banco." >&2
 
 $PSQL -c "ANALYZE"
 

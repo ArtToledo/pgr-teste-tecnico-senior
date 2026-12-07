@@ -10,7 +10,7 @@ export default async function globalSetup(): Promise<void> {
     return;
   }
 
-  const postgres = await new PostgreSqlContainer('postgres:16-alpine')
+  const postgres = await new PostgreSqlContainer('postgres:16.16-alpine3.24')
     .withDatabase('pgr_teste')
     .withUsername('pgr_dev')
     .withPassword('pgr_dev_password')
