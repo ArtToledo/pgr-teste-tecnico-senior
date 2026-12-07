@@ -1,17 +1,18 @@
 import type { KpiMedido, Snapshot } from '../api/contrato';
 
-export interface DefinicaoKpi {
+export interface CampoDoSnapshot {
   chave: 'delay' | 'speed_loss' | 'waste' | 'oee';
   nome: string;
-  maiorEhMelhor: boolean;
 }
 
-export const KPIS: readonly DefinicaoKpi[] = [
-  { chave: 'delay', nome: 'Delay', maiorEhMelhor: false },
-  { chave: 'speed_loss', nome: 'Speed Loss', maiorEhMelhor: false },
-  { chave: 'waste', nome: 'Waste', maiorEhMelhor: false },
-  { chave: 'oee', nome: 'OEE', maiorEhMelhor: true },
+export const CAMPOS_DO_SNAPSHOT: readonly CampoDoSnapshot[] = [
+  { chave: 'delay', nome: 'Delay' },
+  { chave: 'speed_loss', nome: 'Speed Loss' },
+  { chave: 'waste', nome: 'Waste' },
+  { chave: 'oee', nome: 'OEE' },
 ];
+
+export const UNIDADE_DO_SNAPSHOT = '%';
 
 export interface PontoSerie {
   periodo: string;
@@ -19,43 +20,20 @@ export interface PontoSerie {
 }
 
 export interface LeituraKpi {
-  definicao: DefinicaoKpi;
+  definicao: CampoDoSnapshot;
   valorAtual: number;
-  periodoAtual: string;
-  ultimaMedicao: KpiMedido | undefined;
   serie: PontoSerie[];
 }
 
-function emOrdemCronologica(snapshots: readonly Snapshot[]): Snapshot[] {
-  return [...snapshots].sort((a, b) =>
-    a.periodo === b.periodo ? a.id - b.id : a.periodo.localeCompare(b.periodo),
-  );
-}
-
-function ultimaMedicaoDe(cronologia: readonly Snapshot[], nome: string): KpiMedido | undefined {
-  for (const snapshot of [...cronologia].reverse()) {
-    const medicoes = snapshot.kpis.filter((kpi) => kpi.nome === nome);
-    if (medicoes.length > 0) {
-      return medicoes.reduce((maisRecente, kpi) =>
-        kpi.medicao_id > maisRecente.medicao_id ? kpi : maisRecente,
-      );
-    }
-  }
-
-  return undefined;
-}
-
-export function lerKpis(snapshots: readonly Snapshot[]): LeituraKpi[] {
-  const cronologia = emOrdemCronologica(snapshots);
-  const atual = cronologia.at(-1);
+export function lerKpis(snapshotsDaApi: readonly Snapshot[]): LeituraKpi[] {
+  const [atual] = snapshotsDaApi;
   if (atual === undefined) return [];
+  const doMaisAntigo = [...snapshotsDaApi].reverse();
 
-  return KPIS.map((definicao) => ({
+  return CAMPOS_DO_SNAPSHOT.map((definicao) => ({
     definicao,
     valorAtual: atual[definicao.chave],
-    periodoAtual: atual.periodo,
-    ultimaMedicao: ultimaMedicaoDe(cronologia, definicao.nome),
-    serie: cronologia.map((snapshot) => ({
+    serie: doMaisAntigo.map((snapshot) => ({
       periodo: snapshot.periodo,
       valor: snapshot[definicao.chave],
     })),
@@ -67,10 +45,11 @@ export interface MedicoesDoDia {
   medicoes: KpiMedido[];
 }
 
-export function medicoesPorDia(snapshots: readonly Snapshot[]): MedicoesDoDia[] {
-  throw new Error(`medicoesPorDia ainda nao implementado (${snapshots.length})`);
-}
+export function medicoesPorDia(snapshotsDaApi: readonly Snapshot[]): MedicoesDoDia[] {
+  const dias = new Map<string, KpiMedido[]>();
+  for (const snapshot of snapshotsDaApi) {
+    if (!dias.has(snapshot.periodo)) dias.set(snapshot.periodo, snapshot.kpis);
+  }
 
-export function snapshotMaisRecente(snapshots: readonly Snapshot[]): Snapshot | undefined {
-  return emOrdemCronologica(snapshots).at(-1);
+  return [...dias].map(([periodo, medicoes]) => ({ periodo, medicoes }));
 }

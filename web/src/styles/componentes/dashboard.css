@@ -22,13 +22,6 @@
   min-width: 0;
 }
 
-.kpi__topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-
 .kpi__nome {
   font-size: 15px;
 }
@@ -38,37 +31,6 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
-}
-
-.kpi__medicao {
-  display: grid;
-  gap: 8px;
-  padding: 10px;
-  border-radius: var(--raio-m);
-  background: var(--superficie-2);
-  justify-items: start;
-}
-
-.kpi__numeros {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  width: 100%;
-}
-
-.kpi__numeros dt {
-  font-size: 11.5px;
-  color: var(--apagado);
-}
-
-.kpi__numeros dd {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.kpi__override {
-  font-size: 13px;
-  color: var(--tinta-suave);
 }
 
 .grafico {
@@ -94,16 +56,6 @@
   font-size: 11px;
   font-family: var(--fonte);
   font-variant-numeric: tabular-nums;
-}
-
-.grafico__meta line {
-  stroke: var(--tinta-suave);
-  stroke-width: 1;
-  stroke-dasharray: 4 3;
-}
-
-.grafico__meta text {
-  fill: var(--tinta-suave);
 }
 
 .grafico__linha {
@@ -135,66 +87,44 @@
   fill: transparent;
 }
 
-.snapshots {
+.secao__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.secao__origem {
+  color: var(--tinta-suave);
+  font-size: 14px;
+}
+
+.dias {
   display: grid;
   gap: 6px;
 }
 
-.snapshot {
+.dia {
   background: var(--superficie);
   border: 1px solid var(--linha);
   border-radius: var(--raio-m);
 }
 
-.snapshot[open] {
+.dia[open] {
   border-color: var(--linha-forte);
 }
 
-.snapshot > .tabela-rolavel {
+.dia > .tabela-rolavel,
+.dia > .dica {
   margin: 0 10px 10px;
 }
 
-.snapshot__resumo {
-  display: grid;
-  grid-template-columns: 100px repeat(4, minmax(80px, 1fr)) minmax(190px, auto);
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.snapshot__periodo {
-  font-weight: 600;
-}
-
-.snapshot__sinais {
+.dia__resumo {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.snapshot__valor {
-  display: grid;
-}
-
-.snapshot__rotulo {
-  font-size: 11px;
-  color: var(--apagado);
-}
-
-@media (max-width: 760px) {
-  .snapshot__resumo {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .snapshot__periodo {
-    grid-column: 1 / -1;
-  }
-
-  .snapshot__sinais {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-  }
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
 }
