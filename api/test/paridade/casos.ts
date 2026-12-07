@@ -78,6 +78,7 @@ const piaps: Caso[] = [
   ),
   { caminho: `/api/piaps?${consulta({ status: 'EM-ANALISE' })}` },
   { caminho: `/api/piaps?${consulta({ status: "ABERTO' OR 1=1" })}` },
+  { caminho: `/api/piaps?${consulta({ status: 'a\u00df' })}` },
 ];
 
 const escalonamentos: Caso[] = [

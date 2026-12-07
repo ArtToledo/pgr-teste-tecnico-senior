@@ -72,7 +72,15 @@ as consultas ([ADR 2](docs/adr/0002-prisma-como-acesso-a-dados.md)).
 **Comandos em paralelo em vez de uma consulta única.** O resumo faz 8 comandos,
 6 deles em paralelo. Uma consulta única com `json_agg` faria 1, ao custo de
 mover formato e regras para SQL. Não foi medida; o gargalo medido do resumo sob
-carga é CPU do Postgres, não o número de idas.
+carga é CPU do Postgres, não o número de idas. Os 6 comandos em paralelo usam
+até 6 das 10 conexões do pool por requisição de resumo; com 20 resumos
+simultâneos o pool esgota e as requisições esperam conexão. Foi medido: a
+mesma carga com `DATABASE_POOL_MAX` 10 e 30 deu p50 de 32 a 44 ms nas duas,
+sem vantagem para o pool maior, porque quem satura é a CPU do banco. Fazer em
+série trocaria a espera por pool pela soma das latências de 6 idas, sempre,
+mesmo sem carga. O experimento de pool foi manual (duas instâncias extras da
+API, não scriptado), e está como limitação no
+[`resultado.md`](docs/benchmark/resultado.md).
 
 **Correção em vez de paridade total.** Quatro comportamentos do legado foram
 mudados de propósito (seção 4). Cada um é uma divergência declarada, com
@@ -84,7 +92,9 @@ inserções não deslocam itens; em troca, não há salto para uma página
 arbitrária, só "próxima".
 
 **Índices de expressão fora do schema do Prisma.** `piap(UPPER(status), id)` mora
-só na migration. Quem ler apenas o `schema.prisma` não o vê.
+só na migration. Quem ler apenas o `schema.prisma` não o vê; o teste do
+migrador confere a lista exata de índices e falha se ele sumir
+([ADR 5](docs/adr/0005-indices-guiados-pelos-planos-de-execucao.md)).
 
 **Direção do indicador derivada do nome.** A tabela não tem coluna de direção e
 não pode ganhar uma enquanto o legado usar o banco. A regra está num conjunto,
@@ -108,6 +118,7 @@ consegue provocar nos dois serviços ficam numa lista à parte
 | Caminho malformado | separa o caminho por `/` e aceita segmento vazio ou extra (`/api/reunioes//resumo`, `/api/dashboard/1/extra`) | 404 de rota | 4 |
 | URL com escape percentual inválido (`/api/%zz`) | o `HttpListener` reescreve o caminho: 404 de rota (`/api/%zz`) ou 400 do parâmetro (`/api/reunioes/%zz/resumo`) | 400 `{"erro": "URL inválida", "caminho": ...}` para qualquer rota, pelo `frameworkErrors` do Fastify; antes saía o envelope do Fastify (`FST_ERR_BAD_URL`), fora do contrato | 2 |
 | Decimal em texto (`override_valor`, `meta_indicador.valor`) | `double.TryParse` com `NumberStyles.Any` e cultura invariante (`MotorIndicadoresLegado.cs:844-858`, `GerenciadorCrDigital.cs:1216-1234`): `"1,5"` vira 15 (vírgula é milhar), `"1e2"` vira 100, `"(5)"` e `"5-"` viram -5, `"Infinity"` é aceito | vírgula ou ponto como separador decimal; o resto é ausente (cai no `real` ou na meta do indicador). O `Replace(",", ".")` do legado mostra que a intenção era ler vírgula como decimal, e 15 para `"1,5"` seria um valor absurdo num indicador em % | 0 (a massa só tem ponto: 5 027 overrides e 64 000 metas, nenhum com outro caractere) |
+| `status` com letra que muda de tamanho na caixa alta (`?status=aß`) | `ToUpperInvariant` mantém o `ß`, e a regex `[A-Z0-9_]` recusa: 400 | `toUpperCase` do JavaScript gera `ASS`, que passa na regex: 200 com lista vazia. Mantido: nenhum status real tem essas letras, e a resposta continua vazia | 1 |
 | 500 | mensagem por rota e `detalhe` com o texto da exceção | `{"erro": "Erro interno"}`, sem detalhe; a exceção vai para o log da API | sem caso comparável: não há requisição que faça os dois falharem |
 
 Mudanças que não alteram nenhuma resposta com os dados do enunciado, mas

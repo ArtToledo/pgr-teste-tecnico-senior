@@ -69,9 +69,18 @@ plano e filtrava depois: 606 blocos, com o índice. Em duas partes ligadas por
   tabela inteira. Isso está na tabela completa de `planos.md`, linha a linha.
 - Os tempos são de uma execução com cache quente; abaixo de 0,3 ms a diferença
   é ruído. A medida que decide é a de blocos lidos, que não depende do cache.
+- `piap_status_normalizado_id_idx` (o de `UPPER(status)`) não aparece no
+  `schema.prisma`: quem lê só o schema não sabe que ele existe, e uma
+  migration gerada às cegas poderia removê-lo sem que nenhum tipo reclamasse.
+  O guarda é o teste de integração do migrador
+  (`test/integration/db/migracao.spec.ts`), que compara a lista exata de
+  índices criados, com esse incluído; e o `migrate diff` vazio contra o banco
+  migrado mostra que o Prisma não tenta derrubá-lo.
 - `planos.sh` é reprodutível com a stack de pé e serve de regressão: uma
   consulta nova entra em `ops/benchmark/consultas.sql` e o índice dela é
-  justificado do mesmo jeito.
+  justificado do mesmo jeito. O passo sem índices faz `DROP INDEX` numa
+  transação e trava as tabelas até o `ROLLBACK`; o script avisa e aceita outro
+  container em `PGR_CONTAINER`.
 - O legado roda no mesmo banco e ganha os índices de graça nas consultas que
   coincidem; o benchmark mede os dois serviços com os índices aplicados.
 

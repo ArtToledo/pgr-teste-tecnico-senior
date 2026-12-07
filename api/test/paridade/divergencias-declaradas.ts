@@ -61,6 +61,12 @@ export const DIVERGENCIAS_DECLARADAS: readonly DivergenciaDeclarada[] = [
     requisicao: /%(?![0-9A-Fa-f]{2})/,
     campo: /.*/,
   },
+  {
+    motivo:
+      'status com letra que muda de tamanho na caixa alta ("a" seguido do U+00DF): o ToUpperInvariant do legado mantem o U+00DF e a regex [A-Z0-9_] recusa com 400; o toUpperCase do JavaScript gera "ASS", que passa e devolve lista vazia',
+    requisicao: /^\/api\/piaps\?.*status=[^&]*%C3%9F/i,
+    campo: /.*/,
+  },
 ];
 
 export const DIVERGENCIAS_SEM_CASO_COMPARAVEL: readonly string[] = [
