@@ -1,6 +1,9 @@
-import { type ConsultaDoDashboard, type DadosDoDashboard } from '@/modules/indicadores/application';
+import {
+  type ConsultaDoDashboardPort,
+  type DadosDoDashboard,
+} from '@/modules/indicadores/application';
 
-export class ConsultaDoDashboardEmMemoria implements ConsultaDoDashboard {
+export class ConsultaDoDashboardEmMemoria implements ConsultaDoDashboardPort {
   private readonly dashboards = new Map<number, DadosDoDashboard>();
   readonly quantidadesPedidas: number[] = [];
 

@@ -1,4 +1,4 @@
-import { type DadosDoIndicador, type MetaCadastrada } from '../domain';
+import { type DadosDoIndicador, type MetaCadastrada } from '@/modules/indicadores/domain';
 
 export interface PlantaDoDashboard {
   readonly id: number;
@@ -35,7 +35,7 @@ export interface DadosDoDashboard {
   readonly indicadores: readonly DadosDoIndicador[];
 }
 
-export interface ConsultaDoDashboard {
+export interface ConsultaDoDashboardPort {
   carregar(plantaId: number, quantidadeDeSnapshots: number): Promise<DadosDoDashboard | null>;
 }
 

@@ -1,5 +1,5 @@
 import { type Medicao } from '@/shared/application';
-import { type CorDoSemaforo, type SaudeOperacional } from '../domain';
+import { type CorDoSemaforo, type SaudeOperacional } from '@/modules/indicadores/domain';
 import { type PlantaDoDashboard } from './consulta-do-dashboard.port';
 
 export interface KpiDoDashboard {

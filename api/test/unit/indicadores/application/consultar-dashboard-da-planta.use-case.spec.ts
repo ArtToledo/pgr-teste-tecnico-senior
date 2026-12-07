@@ -1,16 +1,15 @@
 import {
-  apresentarDashboard,
-  ConsultarDashboardDaPlanta,
+  ConsultarDashboardDaPlantaUseCase,
   type DadosDoDashboard,
-  ErroDePlantaInexistente,
   type MedicaoRegistrada,
-  type PedidoDeDashboard,
+  type ParametrosDoDashboard,
   type RespostaDoDashboard,
   type SnapshotRegistrado,
 } from '@/modules/indicadores/application';
+import { ErroDePlantaInexistente } from '@/modules/indicadores/domain';
 import { ErroDeParametroInvalido } from '@/shared/application';
 import { MedidorFixo } from '@test/fakes';
-import { ConsultaDoDashboardEmMemoria } from '@test/fakes/indicadores/consulta-do-dashboard-em-memoria';
+import { ConsultaDoDashboardEmMemoria } from '@test/fakes/indicadores';
 
 const PLANTA = { id: 1, nome: 'Planta Campinas', codigo: 'CPS' };
 
@@ -55,15 +54,15 @@ function dashboard(dados: Partial<DadosDoDashboard> = {}): DadosDoDashboard {
   return { planta: PLANTA, snapshots: [], indicadores: [DELAY, OEE], ...dados };
 }
 
-describe('ConsultarDashboardDaPlanta', () => {
+describe('ConsultarDashboardDaPlantaUseCase', () => {
   let consulta: ConsultaDoDashboardEmMemoria;
 
-  const consultar = async (pedido: PedidoDeDashboard): Promise<RespostaDoDashboard> => {
-    const casoDeUso = new ConsultarDashboardDaPlanta(
+  const consultar = async (pedido: ParametrosDoDashboard): Promise<RespostaDoDashboard> => {
+    const casoDeUso = new ConsultarDashboardDaPlantaUseCase(
       consulta,
       new MedidorFixo({ tempoMs: 12, consultasSql: 5 }),
     );
-    return apresentarDashboard(await casoDeUso.execute(pedido));
+    return casoDeUso.execute(pedido);
   };
 
   beforeEach(() => {

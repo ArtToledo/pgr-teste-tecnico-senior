@@ -1,5 +1,5 @@
 import { formatarData } from '@/shared/domain';
-import { type CorDoSemaforo, type SaudeOperacional } from '../domain';
+import { type CorDoSemaforo, type SaudeOperacional } from '@/modules/indicadores/domain';
 import {
   type DashboardDaPlanta,
   type KpiDoDashboard,

@@ -1,19 +1,18 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
-  apresentarDashboard,
-  ConsultarDashboardDaPlanta,
+  ConsultarDashboardDaPlantaUseCase,
   type RespostaDoDashboard,
-} from '../application';
+} from '@/modules/indicadores/application';
 
 @Controller('api/dashboard')
 export class DashboardController {
-  constructor(private readonly consultarDashboard: ConsultarDashboardDaPlanta) {}
+  constructor(private readonly consultarDashboard: ConsultarDashboardDaPlantaUseCase) {}
 
   @Get(':plantaId')
-  async obter(
+  obter(
     @Param('plantaId') plantaId: string,
     @Query('dias') dias: unknown,
   ): Promise<RespostaDoDashboard> {
-    return apresentarDashboard(await this.consultarDashboard.execute({ plantaId, dias }));
+    return this.consultarDashboard.execute({ plantaId, dias });
   }
 }

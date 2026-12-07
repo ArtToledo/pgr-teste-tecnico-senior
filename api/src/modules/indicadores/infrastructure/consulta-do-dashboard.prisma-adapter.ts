@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { formatarData } from '@/shared/domain';
 import { PrismaService } from '@/shared/prisma';
 import {
-  type ConsultaDoDashboard,
+  type ConsultaDoDashboardPort,
   type DadosDoDashboard,
   type MedicaoRegistrada,
   type SnapshotRegistrado,
-} from '../application';
-import { type MetaCadastrada } from '../domain';
+} from '@/modules/indicadores/application';
+import { type MetaCadastrada } from '@/modules/indicadores/domain';
 
 const MEDICOES_POR_DIA = 8;
 
@@ -31,7 +31,7 @@ interface LinhaDeMeta {
 type MedicoesPorDia = ReadonlyMap<string, readonly MedicaoRegistrada[]>;
 
 @Injectable()
-export class ConsultaDoDashboardPrisma implements ConsultaDoDashboard {
+export class ConsultaDoDashboardPrisma implements ConsultaDoDashboardPort {
   constructor(private readonly prisma: PrismaService) {}
 
   async carregar(

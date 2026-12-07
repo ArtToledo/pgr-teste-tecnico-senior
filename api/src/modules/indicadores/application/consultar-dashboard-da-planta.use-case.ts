@@ -7,24 +7,21 @@ import {
   type MedidorDaRequisicao,
 } from '@/shared/application';
 import {
+  ErroDePlantaInexistente,
   Indicador,
   MedicaoDeIndicador,
   resolverMetaDoPeriodo,
   saudeOperacionalDaJanela,
   tendenciaDoSnapshot,
-} from '../domain';
+} from '@/modules/indicadores/domain';
 import {
   CONSULTA_DO_DASHBOARD,
-  type ConsultaDoDashboard,
+  type ConsultaDoDashboardPort,
   type MedicaoRegistrada,
   type SnapshotRegistrado,
 } from './consulta-do-dashboard.port';
-import {
-  type DashboardDaPlanta,
-  type KpiDoDashboard,
-  type SnapshotDoDashboard,
-} from './dashboard-da-planta';
-import { ErroDePlantaInexistente } from './planta-inexistente.error';
+import { type KpiDoDashboard, type SnapshotDoDashboard } from './dashboard-da-planta';
+import { apresentarDashboard, type RespostaDoDashboard } from './dashboard.presenter';
 
 const DIAS_PADRAO = 10;
 const DIAS_MINIMO = 1;
@@ -34,7 +31,7 @@ const MAIOR_ID_DE_PLANTA = 2_147_483_647;
 const INDICADOR_DESCONHECIDO = { nome: 'Desconhecido', unidade: '%', semaforo: 'VERDE' } as const;
 const ORIGEM_PADRAO = 'SISTEMA';
 
-export interface PedidoDeDashboard {
+export interface ParametrosDoDashboard {
   readonly plantaId: unknown;
   readonly dias?: unknown;
 }
@@ -42,16 +39,16 @@ export interface PedidoDeDashboard {
 type IndicadoresPorId = ReadonlyMap<number, Indicador>;
 
 @Injectable()
-export class ConsultarDashboardDaPlanta {
+export class ConsultarDashboardDaPlantaUseCase {
   constructor(
-    @Inject(CONSULTA_DO_DASHBOARD) private readonly consulta: ConsultaDoDashboard,
+    @Inject(CONSULTA_DO_DASHBOARD) private readonly consulta: ConsultaDoDashboardPort,
     @Inject(MEDIDOR_DA_REQUISICAO) private readonly medidor: MedidorDaRequisicao,
   ) {}
 
-  async execute(pedido: PedidoDeDashboard): Promise<DashboardDaPlanta> {
+  async execute(parametros: ParametrosDoDashboard): Promise<RespostaDoDashboard> {
     const dados = await this.consulta.carregar(
-      lerIdDaPlanta(pedido.plantaId),
-      lerDias(pedido.dias),
+      lerIdDaPlanta(parametros.plantaId),
+      lerDias(parametros.dias),
     );
 
     if (!dados) {
@@ -65,12 +62,12 @@ export class ConsultarDashboardDaPlanta {
       avaliarSnapshot(snapshot, dados.snapshots[posicao - 1], indicadores),
     );
 
-    return {
+    return apresentarDashboard({
       planta: dados.planta,
       medicao: this.medidor.medir(),
       snapshots,
       saudeOperacional: saudeOperacionalDaJanela(snapshots),
-    };
+    });
   }
 }
 

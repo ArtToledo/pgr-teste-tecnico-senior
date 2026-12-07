@@ -1,7 +1,6 @@
 import { type Planta, Prisma } from '@/generated/prisma/client';
 import {
-  apresentarDashboard,
-  ConsultarDashboardDaPlanta,
+  ConsultarDashboardDaPlantaUseCase,
   type DadosDoDashboard,
 } from '@/modules/indicadores/application';
 import { ConsultaDoDashboardPrisma } from '@/modules/indicadores/infrastructure';
@@ -252,12 +251,10 @@ describe('ConsultaDoDashboardPrisma', () => {
   describe('com o caso de uso sobre o banco real', () => {
     const consultar = (dias: string) =>
       contarComandosSql(banco.contexto, async () =>
-        apresentarDashboard(
-          await new ConsultarDashboardDaPlanta(adaptador, banco.contexto).execute({
-            plantaId: String(planta.id),
-            dias,
-          }),
-        ),
+        new ConsultarDashboardDaPlantaUseCase(adaptador, banco.contexto).execute({
+          plantaId: String(planta.id),
+          dias,
+        }),
       );
 
     it('kpi_json com tendencia ilegivel cai na variacao do OEE do snapshot anterior da lista', async () => {
