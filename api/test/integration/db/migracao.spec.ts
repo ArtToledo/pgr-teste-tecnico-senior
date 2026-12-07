@@ -59,6 +59,31 @@ const indicesCriados = (url: string) =>
     return rows.map((linha) => linha.indexname);
   });
 
+const TABELAS_DO_ENUNCIADO = [
+  'comentario',
+  'dashboard_snapshot',
+  'escalonamento',
+  'indicador',
+  'indicador_valor',
+  'meta_indicador',
+  'pessoa',
+  'piap',
+  'pilar',
+  'planta',
+  'plano_acao',
+  'reuniao',
+  'reuniao_pilar',
+  'reuniao_usuario',
+];
+
+const tabelasDoSchema = (url: string) =>
+  executar(url, async (cliente) => {
+    const { rows } = await cliente.query<{ tablename: string }>(
+      "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations' ORDER BY tablename",
+    );
+    return rows.map((linha) => linha.tablename);
+  });
+
 describe('migracao do banco', () => {
   it('em banco vazio, cria o schema do enunciado e os indices', async () => {
     const url = await criarBancoVazio('migracao_banco_vazio');
@@ -94,6 +119,39 @@ describe('migracao do banco', () => {
     const url = urlComBanco('migracao_banco_do_enunciado');
 
     await migrarBanco(url, 'pipe');
+
+    expect(await migracoesAplicadas(url)).toEqual(['0_init', '1_indices']);
+  });
+
+  it('em banco carregado pela metade, cria as tabelas que faltam antes de marcar 0_init', async () => {
+    const url = await criarBancoVazio('migracao_banco_pela_metade');
+    await executar(url, async (cliente) => {
+      await cliente.query(SCHEMA_DO_ENUNCIADO.split(';').slice(0, 4).join(';'));
+      await cliente.query("INSERT INTO planta (nome, codigo) VALUES ('Alfa', 'PL-01')");
+    });
+
+    expect(await inspecionarBanco(url)).toEqual({
+      schemaDoEnunciadoPresente: true,
+      schemaDoEnunciadoRegistrado: false,
+    });
+
+    await migrarBanco(url, 'pipe');
+
+    expect(await tabelasDoSchema(url)).toEqual(TABELAS_DO_ENUNCIADO);
+    expect(await migracoesAplicadas(url)).toEqual(['0_init', '1_indices']);
+    expect(await indicesCriados(url)).toEqual(INDICES_DA_MIGRACAO);
+    await expect(
+      executar(url, (cliente) => cliente.query('SELECT codigo FROM planta')),
+    ).resolves.toMatchObject({ rows: [{ codigo: 'PL-01' }] });
+  });
+
+  it('dois migradores ao mesmo tempo no banco do enunciado terminam sem erro', async () => {
+    const url = await criarBancoVazio('migracao_concorrente');
+    await executar(url, (cliente) => cliente.query(SCHEMA_DO_ENUNCIADO));
+
+    await expect(
+      Promise.all([migrarBanco(url, 'pipe'), migrarBanco(url, 'pipe')]),
+    ).resolves.toBeDefined();
 
     expect(await migracoesAplicadas(url)).toEqual(['0_init', '1_indices']);
   });
