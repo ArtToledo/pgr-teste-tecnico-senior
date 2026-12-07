@@ -11,23 +11,44 @@ export interface DadosDoIndicador {
   readonly limiteAmarelo: number | null;
 }
 
-export class Indicador {
-  readonly id = 0;
-  readonly nome = '';
-  readonly unidade = '';
-  readonly meta = 0;
-  readonly limiteVerde = 0;
-  readonly limiteAmarelo = 0;
+const INDICADORES_EM_QUE_MAIOR_E_MELHOR: ReadonlySet<string> = new Set(['OEE']);
+const UNIDADE_PADRAO = '%';
 
-  static restaurar(_dados: DadosDoIndicador): Indicador {
-    throw new Error('Indicador ainda nao implementado');
+export class Indicador {
+  private constructor(
+    readonly id: number,
+    readonly nome: string,
+    readonly unidade: string,
+    readonly meta: number,
+    readonly limiteVerde: number,
+    readonly limiteAmarelo: number,
+  ) {}
+
+  static restaurar(dados: DadosDoIndicador): Indicador {
+    return new Indicador(
+      dados.id,
+      dados.nome,
+      dados.unidade ?? UNIDADE_PADRAO,
+      dados.meta ?? 0,
+      dados.limiteVerde ?? 0,
+      dados.limiteAmarelo ?? 0,
+    );
   }
 
   get direcao(): DirecaoDoIndicador {
-    throw new Error('Indicador ainda nao implementado');
+    return INDICADORES_EM_QUE_MAIOR_E_MELHOR.has(this.nome) ? 'MAIOR_E_MELHOR' : 'MENOR_E_MELHOR';
   }
 
-  classificar(_valor: number): CorDoSemaforo {
-    throw new Error('Indicador ainda nao implementado');
+  classificar(valor: number): CorDoSemaforo {
+    const atinge =
+      this.direcao === 'MAIOR_E_MELHOR'
+        ? (limite: number) => valor >= limite
+        : (limite: number) => valor <= limite;
+
+    if (atinge(this.limiteVerde)) {
+      return 'VERDE';
+    }
+
+    return atinge(this.limiteAmarelo) ? 'AMARELO' : 'VERMELHO';
   }
 }
