@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
 const DRIVERS = {
-  group: ['@prisma/*', 'prisma', 'pg', 'fastify', '@fastify/*', '@/generated', '@/generated/**'],
+  regex: '^(@prisma/.+|prisma(/.+)?|pg|fastify|@fastify/.+|@/generated(/.+)?)$',
   message:
     'Driver e assunto de `infrastructure/`. Aqui a conversa e com a porta; quem conhece o driver e o adaptador que a implementa.',
 };
