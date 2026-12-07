@@ -1,0 +1,246 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  runtime             = "nodejs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Planta {
+  id     Int      @id @default(autoincrement())
+  nome   String   @db.VarChar(120)
+  codigo String   @unique @db.VarChar(20)
+  ativa  Boolean? @default(true)
+
+  pessoas      Pessoa[]
+  reunioes     Reuniao[]
+  medicoes     IndicadorValor[]
+  metas        MetaIndicador[]
+  planosDeAcao PlanoAcao[]
+  piaps        Piap[]
+  snapshots    DashboardSnapshot[]
+
+  @@map("planta")
+}
+
+model Pessoa {
+  id       Int     @id @default(autoincrement())
+  nome     String  @db.VarChar(160)
+  email    String? @db.VarChar(180)
+  cargo    String? @db.VarChar(100)
+  plantaId Int?    @map("planta_id")
+
+  planta       Planta?          @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  presencas    ReuniaoUsuario[]
+  planosDeAcao PlanoAcao[]
+  piaps        Piap[]
+  comentarios  Comentario[]
+
+  @@map("pessoa")
+}
+
+model Pilar {
+  id        Int    @id @default(autoincrement())
+  descricao String @db.VarChar(100)
+  ordem     Int    @db.SmallInt
+
+  reunioes ReuniaoPilar[]
+
+  @@map("pilar")
+}
+
+model Reuniao {
+  id                 BigInt    @id @default(autoincrement())
+  plantaId           Int?      @map("planta_id")
+  nivel              String    @db.VarChar(2)
+  dataReuniao        DateTime  @map("data_reuniao") @db.Date
+  diaSemana          String?   @map("dia_semana") @db.VarChar(15)
+  inicio             DateTime? @db.Timestamp(6)
+  fim                DateTime? @db.Timestamp(6)
+  status             String?   @db.VarChar(30)
+  campoTimerSegundos Int?      @default(0) @map("campo_timer_segundos")
+  resumoTexto        String?   @map("resumo_texto")
+  calculadoAt        DateTime? @map("calculado_at") @db.Timestamp(6)
+
+  planta       Planta?          @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  presencas    ReuniaoUsuario[]
+  pilares      ReuniaoPilar[]
+  medicoes     IndicadorValor[]
+  planosDeAcao PlanoAcao[]
+  piaps        Piap[]
+
+  @@index([plantaId, id], map: "reuniao_planta_id_id_idx")
+  @@index([nivel, id], map: "reuniao_nivel_id_idx")
+  @@map("reuniao")
+}
+
+model ReuniaoUsuario {
+  reuniaoId BigInt   @map("reuniao_id")
+  pessoaId  Int      @map("pessoa_id")
+  presente  Boolean? @default(false)
+  papel     String?  @db.VarChar(60)
+
+  reuniao Reuniao @relation(fields: [reuniaoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pessoa  Pessoa  @relation(fields: [pessoaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([reuniaoId, pessoaId])
+  @@map("reuniao_usuario")
+}
+
+model ReuniaoPilar {
+  reuniaoId     BigInt  @map("reuniao_id")
+  pilarId       Int     @map("pilar_id")
+  timerSegundos Int?    @default(0) @map("timer_segundos")
+  observacao    String?
+
+  reuniao Reuniao @relation(fields: [reuniaoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pilar   Pilar   @relation(fields: [pilarId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([reuniaoId, pilarId])
+  @@map("reuniao_pilar")
+}
+
+model Indicador {
+  id            Int      @id @default(autoincrement())
+  nome          String   @db.VarChar(80)
+  unidade       String?  @db.VarChar(30)
+  meta          Float?
+  limiteVerde   Float?   @map("limite_verde")
+  limiteAmarelo Float?   @map("limite_amarelo")
+  ativo         Boolean? @default(true)
+
+  medicoes IndicadorValor[]
+  metas    MetaIndicador[]
+
+  @@map("indicador")
+}
+
+model IndicadorValor {
+  id            BigInt    @id @default(autoincrement())
+  plantaId      Int?      @map("planta_id")
+  reuniaoId     BigInt?   @map("reuniao_id")
+  indicadorId   Int?      @map("indicador_id")
+  periodo       DateTime? @db.Date
+  real          Float?
+  acumulado     Float?
+  overrideValor String?   @map("override_valor") @db.VarChar(40)
+  origem        String?   @db.VarChar(30)
+  payload       Json?
+
+  planta    Planta?    @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reuniao   Reuniao?   @relation(fields: [reuniaoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  indicador Indicador? @relation(fields: [indicadorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([reuniaoId], map: "indicador_valor_reuniao_id_idx")
+  @@index([plantaId, periodo, id], map: "indicador_valor_planta_id_periodo_id_idx")
+  @@map("indicador_valor")
+}
+
+model MetaIndicador {
+  id          BigInt    @id @default(autoincrement())
+  plantaId    Int?      @map("planta_id")
+  indicadorId Int?      @map("indicador_id")
+  periodo     DateTime? @db.Date
+  valor       String?   @db.VarChar(40)
+  tipoPeriodo String?   @map("tipo_periodo") @db.VarChar(20)
+
+  planta    Planta?    @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  indicador Indicador? @relation(fields: [indicadorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([plantaId, indicadorId, periodo, id], map: "meta_indicador_planta_id_indicador_id_periodo_id_idx")
+  @@map("meta_indicador")
+}
+
+model PlanoAcao {
+  id        BigInt    @id @default(autoincrement())
+  reuniaoId BigInt?   @map("reuniao_id")
+  plantaId  Int?      @map("planta_id")
+  donoId    Int?      @map("dono_id")
+  descricao String?
+  prazo     DateTime? @db.Date
+  status    String?   @db.VarChar(30)
+  semaforo  String?   @db.VarChar(15)
+  concluido Boolean?  @default(false)
+
+  reuniao Reuniao? @relation(fields: [reuniaoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  planta  Planta?  @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  dono    Pessoa?  @relation(fields: [donoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([reuniaoId], map: "plano_acao_reuniao_id_idx")
+  @@map("plano_acao")
+}
+
+model Piap {
+  id                BigInt    @id @default(autoincrement())
+  plantaId          Int?      @map("planta_id")
+  reuniaoId         BigInt?   @map("reuniao_id")
+  criadoPor         Int?      @map("criado_por")
+  problema          String?
+  impacto           String?
+  acaoImediata      String?   @map("acao_imediata")
+  top3              Boolean?  @default(false)
+  goAndSee          Boolean?  @default(false) @map("go_and_see")
+  suporteSolicitado Boolean?  @default(false) @map("suporte_solicitado")
+  status            String?   @db.VarChar(30)
+  criadoEm          DateTime? @map("criado_em") @db.Timestamp(6)
+
+  planta         Planta?         @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reuniao        Reuniao?        @relation(fields: [reuniaoId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  autor          Pessoa?         @relation(fields: [criadoPor], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  escalonamentos Escalonamento[]
+
+  @@index([reuniaoId], map: "piap_reuniao_id_idx")
+  @@map("piap")
+}
+
+model Escalonamento {
+  id                BigInt    @id @default(autoincrement())
+  piapId            BigInt?   @map("piap_id")
+  nivelOrigem       String?   @map("nivel_origem") @db.VarChar(2)
+  nivelDestino      String?   @map("nivel_destino") @db.VarChar(2)
+  campoEscalonadoId BigInt?   @map("campo_escalonado_id")
+  motivo            String?
+  criadoEm          DateTime? @map("criado_em") @db.Timestamp(6)
+
+  piap Piap? @relation(fields: [piapId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([piapId, id], map: "escalonamento_piap_id_id_idx")
+  @@index([nivelOrigem, id], map: "escalonamento_nivel_origem_id_idx")
+  @@index([nivelDestino, id], map: "escalonamento_nivel_destino_id_idx")
+  @@map("escalonamento")
+}
+
+model Comentario {
+  id           BigInt    @id @default(autoincrement())
+  entidadeTipo String?   @map("entidade_tipo") @db.VarChar(40)
+  entidadeId   BigInt?   @map("entidade_id")
+  pessoaId     Int?      @map("pessoa_id")
+  texto        String?
+  criadoEm     DateTime? @map("criado_em") @db.Timestamp(6)
+
+  autor Pessoa? @relation(fields: [pessoaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([entidadeTipo, entidadeId, criadoEm(sort: Desc), id(sort: Desc)], map: "comentario_entidade_tipo_entidade_id_criado_em_id_idx")
+  @@map("comentario")
+}
+
+model DashboardSnapshot {
+  id          BigInt    @id @default(autoincrement())
+  plantaId    Int?      @map("planta_id")
+  periodo     DateTime? @db.Date
+  delay       Float?
+  speedLoss   Float?    @map("speed_loss")
+  waste       Float?
+  oee         Float?
+  kpiJson     Json?     @map("kpi_json")
+  recalculado Boolean?  @default(false)
+
+  planta Planta? @relation(fields: [plantaId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([plantaId, periodo(sort: Desc), id(sort: Desc)], map: "dashboard_snapshot_planta_id_periodo_id_idx")
+  @@map("dashboard_snapshot")
+}
