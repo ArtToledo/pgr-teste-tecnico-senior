@@ -1,0 +1,224 @@
+# Decisões
+
+Este arquivo é o que o enunciado pede no item 5: as escolhas técnicas, as
+estratégias de otimização e os trade-offs. Cada decisão de arquitetura está
+inteira num ADR em [`docs/adr/`](docs/adr); aqui fica o diagnóstico, o resumo de
+cada decisão com o número que a sustenta, o que mudou de comportamento em
+relação ao legado e o que ficou de fora.
+
+Os números vêm de duas medições versionadas, feitas na mesma máquina e no mesmo
+banco: [`docs/benchmark/resultado.md`](docs/benchmark/resultado.md) (legado ×
+API, 200 requisições por rota, concorrência 1 e 20) e
+[`docs/benchmark/planos.md`](docs/benchmark/planos.md) (`EXPLAIN (ANALYZE,
+BUFFERS)` de cada consulta, com e sem índices).
+
+---
+
+## 1. Diagnóstico do legado
+
+O legado tem 3 423 linhas em quatro arquivos `.cs`. Os problemas abaixo são os
+que determinaram o desenho do serviço novo.
+
+| Problema | Onde | Efeito medido ou observável |
+|---|---|---|
+| **N+1 em todas as rotas.** Uma consulta para a página e outras dentro do laço, por item e às vezes por item de item. | laços em `GerenciadorCrDigital.cs:183-330` (reuniões) e `:530-880` (resumo), `MotorIndicadoresLegado.cs:181-381` (dashboard), `ProcessadorOcorrenciasRotina.cs:226-340` (PIAPs) e `:443-560` (escalonamentos) | `consultas_sql` médio por requisição: reuniões 61,0; dashboard 95,2; PIAPs 46,5; escalonamentos 21,7; resumo 27,3 |
+| **Conexão nova por consulta.** A connection string desliga o pool. | `Program.cs:74-81` (`Pooling=false`, com o comentário sobre um incidente do turno C) | cada uma das consultas acima abre conexão TCP e autentica; p50 de 158,9 a 718,8 ms com um cliente só |
+| **Nenhum índice além das chaves.** | `sql/schema.sql` | as medições do dashboard leem 6 294 blocos por consulta sem índice; os comentários dos PIAPs, 7 099 |
+| **SQL concatenado.** Valores entram na string; a proteção é a validação por regex que precede cada concatenação. | por exemplo `MotorIndicadoresLegado.cs:245-248`, `ProcessadorOcorrenciasRotina.cs:206`, `GerenciadorCrDigital.cs:149` | um filtro novo sem a regex correspondente vira injeção |
+| **Três cópias do executor SQL e dos conversores.** | executores em `GerenciadorCrDigital.cs:34`, `MotorIndicadoresLegado.cs:45`, `ProcessadorOcorrenciasRotina.cs:33`; conversores em `GerenciadorCrDigital.cs:1137-1259`, `MotorIndicadoresLegado.cs:773-860`, `ProcessadorOcorrenciasRotina.cs:692-762` | — |
+| **Estado global estático e mutável, com `lock` global.** Caches sem expiração, contadores, históricos em memória. | `Program.cs:21-43`, `GerenciadorCrDigital.cs:12-15`, `MotorIndicadoresLegado.cs:13-16`, `ProcessadorOcorrenciasRotina.cs:12-14` | toda requisição disputa `TravaGlobal`; `CachePessoasRecentes` é escrito e nunca lido |
+| **Erro engolido.** `catch` vazio ou que só guarda a mensagem num campo estático e segue. | `Program.cs:101` e `:124` (vazios), `MotorIndicadoresLegado.cs:402` (vazio); `GerenciadorCrDigital.cs:335`, `:579`, `:742` (guardam em `UltimoErroSilenciado`) | uma falha ao buscar a pessoa de um participante do resumo, ou os pilares de uma reunião da listagem, segue com 200 e o dado incompleto |
+| **500 vaza a mensagem da exceção.** | `Program.cs:383-387`, `GerenciadorCrDigital.cs:438-442`, `MotorIndicadoresLegado.cs:442-446` | `detalhe` com o texto do Npgsql; o `/health` em falha devolve o erro do banco |
+| **Regra de semáforo duplicada e divergente.** | dashboard em `MotorIndicadoresLegado.cs:454-500`; resumo em `GerenciadorCrDigital.cs:690-718` | OEE entre 75 e 85 sai AMARELO no dashboard e VERDE no resumo da mesma reunião ([ADR 6](docs/adr/0006-regra-unica-de-semaforo.md)) |
+| **`LIMIT` sem `ORDER BY`.** | medições do dia `MotorIndicadoresLegado.cs:245-248` (`LIMIT 8`) e meta do dia `:288-291` (`LIMIT 1`) | quais 8 medições e qual meta aparecem depende do plano escolhido pelo Postgres |
+| **Listas do resumo sem `ORDER BY`.** | participantes, pilares, indicadores, planos, comentários de plano, PIAPs e comentários da reunião (`GerenciadorCrDigital.cs:530`, `598`, `646`, `766`, `798`, `829`, `863`) | a ordem muda com o plano: com o índice de comentário, os comentários da reunião 1 saem do mais novo para o mais antigo; sem ele, na ordem física |
+| **Regras calculadas e descartadas.** | status de tempo e líderes (`GerenciadorCrDigital.cs:253-370`), termômetro de ocorrências (`ProcessadorOcorrenciasRotina.cs:58-90`), prioridade do PIAP (`:600-672`), tipo de movimento (`GerenciadorCrDigital.cs:976-1016`), profundidade da cadeia (`ProcessadorOcorrenciasRotina.cs:495-553`), saúde da planta (`MotorIndicadoresLegado.cs:529-687`), presentes, ausentes e pilar mais demorado do resumo (`GerenciadorCrDigital.cs:536-630`) | o custo de calcular é pago e o resultado vai para um dicionário estático ou um log em memória |
+
+---
+
+## 2. O que foi feito e por quê
+
+| Decisão | Por quê, em uma frase | Número que sustenta | ADR |
+|---|---|---|---|
+| NestJS 12 + Fastify, três camadas por módulo, fronteira verificada pelo ESLint | as regras que o legado descartava precisam ser testáveis sem banco, e uma fronteira que não falha o lint não se sustenta | 461 testes unitários em cerca de 4 s | [1](docs/adr/0001-nestjs-fastify-e-camadas-verificadas-pelo-lint.md) |
+| Prisma como acesso a dados, com `$queryRaw` parametrizado onde o ORM não expressa a consulta | o ORM baixa a barreira de entrada do time (schema tipado e legível, migrations versionadas); o SQL fica onde a forma da consulta decide o desempenho | 11 consultas cruas e 9 do ORM nos adaptadores | [2](docs/adr/0002-prisma-como-acesso-a-dados.md) |
+| Contrato do legado preservado; campos novos só aditivos; paginação por keyset | o consumidor do legado troca de serviço sem mudar nada, e ganha as regras e a próxima página | 221 requisições comparadas campo a campo | [3](docs/adr/0003-contrato-do-legado-campos-aditivos-e-paginacao.md) |
+| Número fixo de comandos SQL por rota, com teto em teste de integração; `consultas_sql` contado no driver | o tempo do legado cresce com o número de consultas; fixar o número fixa o custo | 61 → 4, 95,2 → 5, 46,5 → 3, 21,7 → 2,8, 27,3 → 8 | [4](docs/adr/0004-numero-fixo-de-comandos-sql-por-rota.md) |
+| Índices escolhidos por `EXPLAIN (ANALYZE, BUFFERS)`; dois índices previstos retirados | índice que nenhum plano usa só custa escrita | medições do dashboard 6 294 → 59 blocos; comentários 7 099 → 61 | [5](docs/adr/0005-indices-guiados-pelos-planos-de-execucao.md) |
+| Uma regra de semáforo no domínio, com o erro do resumo corrigido | duas cópias da regra já divergiram uma vez | 10 casos da paridade atingidos | [6](docs/adr/0006-regra-unica-de-semaforo.md) |
+| Migrations com baseline: `0_init` marcada como aplicada quando o banco veio dos scripts do enunciado | o fluxo do avaliador e o `docker compose up` do zero precisam dar no mesmo banco | coberto por teste de integração nos dois caminhos | [7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md) |
+| `/metrics` com histograma de duração e de comandos SQL por rota; Prometheus e Grafana provisionados | `consultas_sql` numa resposta é um ponto; o histograma mostra a regressão | seis painéis, rótulo de rota de baixa cardinalidade | [8](docs/adr/0008-observabilidade-com-prometheus-e-grafana.md) |
+| Sem cache de resposta nem Redis | a lentidão era N+1, pool e índice; com isso resolvido, a API responde em 4 ms e não tem caminho de escrita para invalidar cache | p50 de 3,8 a 4,2 ms em concorrência 1 | [9](docs/adr/0009-sem-cache-de-resposta.md) |
+| Pirâmide de testes com dublês em memória, Postgres real no Testcontainers e paridade com o legado | o risco principal é divergir do legado sem perceber, e o teto de SQL só é visível com banco real | 584 testes na API, 44 no front, 226 na paridade | [10](docs/adr/0010-piramide-de-testes-e-paridade-com-o-legado.md) |
+| Front em React + Vite + TanStack Query, roteamento por hook, CSS com tokens, nginx como proxy | cinco telas de leitura não pedem framework com servidor, e o proxy dispensa CORS | 5 arquivos, 44 testes | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md) |
+
+Resultado, em concorrência 1 (p50 em ms, legado → API): reuniões 420,1 → 4,2;
+dashboard 718,8 → 3,8; PIAPs 360,0 → 4,1; escalonamentos 158,9 → 3,8; resumo
+203,9 → 3,9. Em concorrência 20, o legado vai de 880,1 a 4 913,5 ms de p50 e a
+API de 23,4 a 48,4 ms. Nenhum erro nos dois serviços.
+
+---
+
+## 3. Trade-offs
+
+**Prisma com metade das consultas em SQL.** O ORM ficou com o schema, as
+migrations, os tipos e as consultas simples; o SQL ficou com top-N por grupo,
+CTE recursiva, `DISTINCT ON` e os blocos do resumo, onde o `include` emitiria um
+comando por relação. O tipo de uma consulta crua é declarado à mão e quem o
+confere é o teste de integração, não o compilador. É o custo de ter as duas
+coisas; a alternativa (`pg` puro) trocaria isso por mais código manual em todas
+as consultas ([ADR 2](docs/adr/0002-prisma-como-acesso-a-dados.md)).
+
+**Comandos em paralelo em vez de uma consulta única.** O resumo faz 8 comandos,
+6 deles em paralelo. Uma consulta única com `json_agg` faria 1, ao custo de
+mover formato e regras para SQL. Não foi medida; o gargalo medido do resumo sob
+carga é CPU do Postgres, não o número de idas.
+
+**Correção em vez de paridade total.** Quatro comportamentos do legado foram
+mudados de propósito (seção 4). Cada um é uma divergência declarada, com
+motivo, na suíte de paridade: um consumidor que dependa deles sabe exatamente o
+que mudou.
+
+**Keyset em vez de `offset`.** O custo da página não cresce com a posição e
+inserções não deslocam itens; em troca, não há salto para uma página
+arbitrária, só "próxima".
+
+**Índices de expressão fora do schema do Prisma.** `piap(UPPER(status), id)` mora
+só na migration. Quem ler apenas o `schema.prisma` não o vê.
+
+**Direção do indicador derivada do nome.** A tabela não tem coluna de direção e
+não pode ganhar uma enquanto o legado usar o banco. A regra está num conjunto,
+num lugar só, e um indicador novo em que maior é melhor precisa entrar nele.
+
+---
+
+## 4. Correções de comportamento declaradas
+
+Onde a API deliberadamente não segue o legado. As quatro primeiras são
+divergências declaradas em `api/test/paridade/divergencias-declaradas.ts`, e a
+última execução da paridade contou os casos atingidos.
+
+| Comportamento | Legado | API | Casos na paridade |
+|---|---|---|---:|
+| Semáforo do OEE no resumo | OEE entre 75 e 85 sai VERDE | sai AMARELO, a mesma regra do dashboard | 10 |
+| `/health` | devolve `servico: "cr-digital-legado"`, `ultimaRequisicaoEm` e `consultasAcumuladas`, que vêm de estado global; em falha, `detalhe` com o erro do banco | `{status, servico, banco}`, com `servico: "cr-digital"`; em falha, 500 com `banco: "offline"` e sem detalhe, para não vazar a string de conexão | 1 |
+| Ids grandes | planta acima de INT4 no dashboard: 500 com a mensagem da exceção; id com 16 dígitos ou mais: 404 no resumo, lista vazia no filtro de reuniões | 400. Ids acima de 2^53 não cabem num `number` sem perda, e planta acima de INT4 não existe na coluna | 4 |
+| Caminho malformado | separa o caminho por `/` e aceita segmento vazio ou extra (`/api/reunioes//resumo`, `/api/dashboard/1/extra`) | 404 de rota | 4 |
+| 500 | mensagem por rota e `detalhe` com o texto da exceção | `{"erro": "Erro interno"}`, sem detalhe; a exceção vai para o log da API | — (não reproduzível sem falha) |
+
+Mudanças que não alteram nenhuma resposta com os dados do enunciado, mas
+mudam o comportamento definido:
+
+- **Ordenação explícita onde o legado não ordena.** As oito medições por dia e
+  a meta do dia passam a ser as de menor `id`; as listas do resumo saem por
+  `id` (participantes por pessoa, pilares por pilar); os cinco comentários por
+  PIAP desempatam `criado_em` igual por `id`. No legado essa escolha dependia
+  do plano. A paridade compara as listas do resumo pela identidade dos itens.
+- **Decimal com vírgula.** `override_valor` e `meta_indicador.valor` são texto.
+  O legado usa `double.TryParse` com `NumberStyles.Any` e cultura invariante,
+  que lê `"12,5"` como 125 (a vírgula vira separador de milhar). A API lê
+  vírgula ou ponto como separador decimal. Os dados do enunciado só usam ponto.
+- **`profundidade_cadeia` é 1 quando não há anterior.** O legado só calcula a
+  profundidade quando existe anterior (começa em 2) e a guarda em memória; sem
+  anterior não há valor. A API devolve 1, o próprio elo.
+- **`saude_operacional` é `null` com a janela vazia.** O legado não avalia a
+  saúde sem snapshot. A API devolve o campo sempre, nulo nesse caso.
+
+---
+
+## 5. Comportamentos mantidos de propósito
+
+Coisas que parecem erro e ficaram como o legado as faz, porque mudá-las seria
+mudar regra de negócio sem pedido e sem dado que mostre o problema:
+
+- **Arredondamento meio-para-par** nas médias da saúde da planta, como o
+  `Math.Round` do .NET (`MotorIndicadoresLegado.cs:576-579`).
+- **Comparação por substring sem normalizar acento.** Líder presente é papel
+  que contém `LIDER`, `COORD` ou `FACILIT` (`GerenciadorCrDigital.cs:273`);
+  impacto grave contém `PARADA`, `SEGURAN` ou `CRITIC`
+  (`ProcessadorOcorrenciasRotina.cs:652`). "Líder" e "crítica", com acento,
+  não casam. Os dados do enunciado não têm essas grafias.
+- **Destino nulo conta como N2** no nível máximo atingido pela prioridade do
+  PIAP (`ProcessadorOcorrenciasRotina.cs:274`).
+- **A tendência pelo OEE compara com o snapshot anterior da lista.** Quando o
+  `kpi_json` não é JSON válido, a tendência sai da variação do OEE (±0,5)
+  contra o item anterior da lista, que está em ordem de período decrescente:
+  ou seja, contra um período mais recente, não mais antigo.
+- **`total` é o tamanho da página**, não o total de registros.
+- **`dias` fora de 1 a 30 cai no padrão** (10) em vez de dar 400; `top3` com
+  valor desconhecido é ignorado.
+
+---
+
+## 6. Deixado de fora, e por quê
+
+- **Regras do legado que nenhuma rota usa.** `ObterDescricaoNivelOperacional`
+  (`GerenciadorCrDigital.cs:1033`), `EhDiaUtilIndustrial` (`:1045`),
+  `BuscarPessoaSimples` (`:1077`), `MontarResumoTextualRapidoReuniao` (`:1103`),
+  `CalcularAcumuladoPonderadoPeriodo` (`MotorIndicadoresLegado.cs:690`) e
+  `DeterminarSinalTendenciaSerie` (`:746`) não são chamadas em lugar nenhum do
+  legado. Código sem rota não entra.
+- **O alerta de planta crítica do dashboard.** `ContarPiapsAbertosPlantaNoDia`
+  (`ProcessadorOcorrenciasRotina.cs:92`) roda uma consulta a mais para cada um
+  dos três primeiros snapshots e só escreve uma linha num log em memória
+  (`MotorIndicadoresLegado.cs:383-404`). Não chega à resposta.
+- **Logs, caches e contadores em memória** (`HistoricoEventosMemoria`,
+  `LogsConsolidacaoTurno`, `HistoricoAlertasKpi`, `FilaTrilhaEscalonamentosMemoria`
+  e os demais). O que deles é útil virou métrica no `/metrics`.
+- **Cache de resposta e Redis** ([ADR 9](docs/adr/0009-sem-cache-de-resposta.md)).
+- **Autenticação e autorização.** O legado não tem, o enunciado não pede, e as
+  rotas são de leitura de dados fictícios. Num ambiente real seria o primeiro
+  item da lista abaixo.
+- **Escrita.** O enunciado define só rotas de consulta.
+
+---
+
+## 7. O que eu faria com mais tempo
+
+1. **Trazer o `schema-engine` do Prisma para dentro da imagem** no build, para
+   o `migrator` não depender de rede ao subir (ver pendências).
+2. **Tirar o comando evitável do resumo**: buscar escalonamentos só quando há
+   PIAP, e medir de novo o resumo em concorrência 20.
+3. **Rodar a paridade no CI**, com o perfil `legado` do Compose, que o job
+   `compose` já builda.
+4. **Benchmark em máquina separada** do cliente, com Postgres fora da VM
+   compartilhada, para ter números de capacidade, não só de comparação.
+5. **Alertas no Prometheus** para p95 por rota e para média de comandos SQL
+   acima do teto do teste de integração.
+6. **Coluna de direção em `indicador`** quando o legado sair do banco.
+7. **Autenticação** na API e no front.
+
+---
+
+## Pendências conhecidas
+
+- **O `migrator` baixa o schema engine do Prisma na hora de rodar.** A imagem
+  da API instala as dependências com `--ignore-scripts`, e `prisma migrate
+  deploy` busca o binário em `binaries.prisma.sh`. Durante a escrita desta
+  documentação, nesta máquina, o download falhou dentro do container com
+  `ETIMEDOUT` em execuções seguidas, enquanto um `wget` da mesma imagem
+  conectava: o `fetch` do Node estoura o tempo padrão de 250 ms por tentativa
+  de conexão. Com o `migrator` falho, a API não sobe. O contorno verificado
+  (`NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000` no
+  `migrator`) está no [README](README.md#problemas-conhecidos); a correção é
+  baixar o engine no build da imagem.
+- **Um comando evitável no resumo.** Quando a reunião não tem PIAP, o `select`
+  aninhado do Prisma ainda emite a busca de escalonamentos com
+  `piap_id IN (NULL)`. O resumo faz 8 comandos onde 7 bastariam nesse caso.
+- **O resumo é a rota que menos ganha no benchmark.** Em concorrência 20, 26×
+  em req/s, contra 96× a 147× das listas, e o maior p50 da API (48,4 ms). É a
+  rota com mais comandos na API (8) e menos no legado (27,3), então a razão é a
+  menor; e sob carga só de resumos o gargalo foi CPU do Postgres (cerca de
+  170%) e não o pool, que com 10 e 30 conexões deu p50 de 32 a 44 ms. O
+  detalhe está em [`resultado.md`](docs/benchmark/resultado.md#leitura).
+- **Os números de concorrência 20 são de uma VM de 4 CPUs** onde rodam
+  Postgres, legado e API ao mesmo tempo, com o cliente no host. Servem para
+  comparar os dois serviços, não como capacidade absoluta.
+- **Nenhum job do CI rodou em remoto.** O repositório não tem remoto
+  configurado. Os passos dos três jobs (lint, build e testes da API; lint,
+  testes e build do front; build das imagens, `up --wait` e as rotas pela API e
+  pelo nginx) foram executados localmente, mas não no runner do GitHub. Os jobs
+  `web` e `compose` foram os últimos a entrar. O job `compose` sobe a stack do
+  zero e depende do download do schema engine descrito acima.
+- **A paridade não roda no CI.** Ela exige o legado no ar e foi executada
+  localmente antes desta entrega (226 testes verdes).
