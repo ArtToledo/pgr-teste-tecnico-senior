@@ -19,13 +19,16 @@ As decisões estão resumidas em [`DECISOES.md`](DECISOES.md) e detalhadas em
 ## Arquitetura
 
 ```
-navegador ──► web (nginx :8080) ──/api/──► api (NestJS + Fastify :3000) ──pool pg──► pgr-postgres (:5432)
-                                             │                                          ▲
-                                             └── /metrics ◄── Prometheus (:9090) ◄── Grafana (:3001)
-                                                                                         │
-migrator (uma vez: baseline + índices) ──────────────────────────────────────────────────┤
-carga    (uma vez: CSVs de sql/dados, só se o banco estiver vazio) ───────────────────────┤
-legado   (perfil opcional, :3300, para paridade e benchmark) ──────────────────────────────┘
+navegador ─► web (nginx :8080) ─/api/─► api (NestJS + Fastify :3000) ─pool pg─► pgr-postgres
+                                         ▲
+            Prometheus (:9090) ─/metrics─┘      Grafana (:3001) ─► Prometheus
+
+serviços de uma execução, antes da API:
+  migrator   baseline do schema do enunciado + índices             ─► pgr-postgres
+  carga      CSVs de sql/dados, só se as tabelas estiverem vazias  ─► pgr-postgres
+
+perfil opcional:
+  legado     .NET 8 na :3300, no mesmo banco, para paridade e benchmark ─► pgr-postgres
 ```
 
 Dentro da API, cada módulo (`reunioes`, `indicadores`, `ocorrencias`) tem três
@@ -43,8 +46,10 @@ combinada ([ADR 1](docs/adr/0001-nestjs-fastify-e-camadas-verificadas-pelo-lint.
 ## Requisitos
 
 - Docker com Compose v2.
-- Node.js 24.9 ou superior, só para rodar os testes, o benchmark e a API fora
-  do container. A stack inteira sobe sem Node na máquina.
+- Node.js 24.9 ou superior, para os testes, o benchmark e a API fora do
+  container. O `docker compose up` sozinho não precisa de Node na máquina; os
+  scripts de carga do enunciado precisam, porque geram os CSVs com
+  `scripts/gerar-dados.js`.
 
 ---
 
