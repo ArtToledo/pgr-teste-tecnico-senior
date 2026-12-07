@@ -23,8 +23,6 @@ export type TipoMovimento =
   | 'DEVOLUCAO_NIVEL_INFERIOR'
   | 'INDEFINIDO';
 
-export type Tendencia = 'MELHORA' | 'QUEDA' | 'ESTAVEL';
-
 export interface Medicao {
   tempo_ms: number;
   consultas_sql: number;
@@ -34,11 +32,6 @@ export interface PaginaLista<T> extends Medicao {
   total: number;
   itens: T[];
   proximo_cursor: number | null;
-}
-
-export interface CorpoErro {
-  erro: string;
-  [detalhe: string]: unknown;
 }
 
 export interface ReuniaoListada {

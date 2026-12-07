@@ -1,0 +1,68 @@
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.metrica {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--raio-m);
+  background: var(--superficie-2);
+  min-width: 0;
+}
+
+.metrica dt {
+  font-size: 12px;
+  color: var(--apagado);
+}
+
+.metrica dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.metrica__extra {
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--tinta-suave);
+}
+
+.metricas--destaque .metrica {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  padding: 12px 14px;
+}
+
+.metricas--destaque .metrica dd {
+  font-size: 17px;
+}
+
+.definicoes {
+  display: grid;
+  grid-template-columns: minmax(110px, max-content) 1fr;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+
+.definicoes dt {
+  color: var(--apagado);
+}
+
+.definicoes dd {
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .definicoes {
+    grid-template-columns: 1fr;
+  }
+
+  .definicoes dd {
+    margin-bottom: 6px;
+  }
+}

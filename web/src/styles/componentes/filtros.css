@@ -1,0 +1,78 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-g);
+}
+
+.filtros__limpar {
+  align-self: flex-end;
+}
+
+.campo {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.campo input,
+.campo select {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-m);
+  background: var(--superficie);
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--critico);
+}
+
+.campo__erro {
+  color: var(--critico);
+  font-size: 12px;
+  max-width: 220px;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--acento);
+  border-radius: var(--raio-m);
+  background: var(--acento);
+  color: var(--acento-tinta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao:hover {
+  filter: brightness(1.08);
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.botao--discreto {
+  background: transparent;
+  color: var(--acento);
+  border-color: var(--linha-forte);
+}
+
+.botao--discreto[aria-pressed='true'] {
+  background: var(--acento-suave);
+}

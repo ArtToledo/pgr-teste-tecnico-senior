@@ -1,0 +1,17 @@
+@media (max-width: 520px) {
+  .marca__sub {
+    display: none;
+  }
+
+  .aba {
+    padding-inline: 8px;
+  }
+
+  .campo {
+    flex: 1 1 100%;
+  }
+
+  .filtros__limpar {
+    align-self: stretch;
+  }
+}
