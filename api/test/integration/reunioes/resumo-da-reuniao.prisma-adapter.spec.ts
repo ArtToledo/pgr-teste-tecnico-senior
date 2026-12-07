@@ -440,5 +440,13 @@ describe('ResumoDaReuniaoPrisma', () => {
       expect(comandosDaGrande).toBeLessThanOrEqual(TETO_DE_COMANDOS_SQL);
       expect(comandosDaGrande).toBe(comandosDaPequena);
     });
+
+    it('reuniao sem PIAP nao busca escalonamentos: exatamente um comando a menos que com PIAP', async () => {
+      const comPiap = await semearReuniao(1);
+      const planta = await massa.planta();
+      const semPiap = Number((await massa.reuniao({ plantaId: planta.id })).id);
+
+      expect(await medir(semPiap)).toBe((await medir(comPiap)) - 1);
+    });
   });
 });
