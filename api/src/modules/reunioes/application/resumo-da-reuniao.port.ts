@@ -38,8 +38,11 @@ export interface ComentarioDoPlano {
 
 export interface PlanoDaReuniao {
   readonly id: bigint;
-  readonly donoId: number | null;
-  readonly dono: { readonly nome: string; readonly cargo: string | null } | null;
+  readonly dono: {
+    readonly id: number;
+    readonly nome: string;
+    readonly cargo: string | null;
+  } | null;
   readonly descricao: string | null;
   readonly prazo: Date | null;
   readonly status: string | null;

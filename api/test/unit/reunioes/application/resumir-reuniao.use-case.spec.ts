@@ -81,8 +81,7 @@ const resumoCompleto = dadosDoResumo({
   planos: [
     {
       id: 30n,
-      donoId: 3,
-      dono: { nome: 'Ana', cargo: 'Supervisora' },
+      dono: { id: 3, nome: 'Ana', cargo: 'Supervisora' },
       descricao: 'Trocar sensor.',
       prazo: instante('2026-03-20 00:00:00'),
       status: 'EM_ANDAMENTO',
@@ -486,7 +485,6 @@ describe('ResumirReuniaoUseCase', () => {
           planos: [
             {
               id: 1n,
-              donoId: null,
               dono: null,
               descricao: null,
               prazo: null,
