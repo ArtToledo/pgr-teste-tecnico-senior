@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+
+  --fundo: light-dark(#f2f4f6, #0d1318);
+  --superficie: light-dark(#ffffff, #141c23);
+  --superficie-2: light-dark(#eaeef2, #1a242d);
+  --tinta: light-dark(#141d26, #e4ebf1);
+  --tinta-suave: light-dark(#3a4754, #b9c5d0);
+  --apagado: light-dark(#56636f, #93a2af);
+  --linha: light-dark(#d9dfe5, #25313b);
+  --linha-forte: light-dark(#b9c3cc, #384754);
+
+  --acento: light-dark(#0b5c8a, #6cbbe8);
+  --acento-tinta: light-dark(#ffffff, #071621);
+  --acento-suave: light-dark(#e1eef6, #13303f);
+
+  --ok: light-dark(#17693c, #6fd59b);
+  --ok-fundo: light-dark(#e3f3e8, #12301f);
+  --atencao: light-dark(#7d5200, #f0c15a);
+  --atencao-fundo: light-dark(#fcf0d4, #352a0c);
+  --critico: light-dark(#a8201a, #ff958c);
+  --critico-fundo: light-dark(#fce9e7, #3b1614);
+  --neutro: light-dark(#46525e, #b5c1cc);
+  --neutro-fundo: light-dark(#e9edf1, #222c36);
+
+  --anel: 0 0 0 3px light-dark(rgba(11, 92, 138, 0.35), rgba(108, 187, 232, 0.45));
+  --sombra: 0 1px 2px light-dark(rgba(20, 29, 38, 0.06), rgba(0, 0, 0, 0.4));
+
+  --raio-p: 4px;
+  --raio-m: 8px;
+  --raio-g: 12px;
+
+  --fonte:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fonte-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+
+  --rapido: 120ms;
+  --largura-max: 1180px;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
