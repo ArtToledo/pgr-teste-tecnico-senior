@@ -223,11 +223,17 @@ export class PrismaResumoDaReuniao implements ResumoDaReuniaoPort {
     return this.prisma.$queryRaw<LinhaDoComentario[]>`
       SELECT c.id, c.entidade_tipo AS "entidadeTipo", c.entidade_id AS "entidadeId",
              pe.nome AS autor, c.texto, c.criado_em AS "criadoEm"
-        FROM comentario c
+        FROM (
+              SELECT id, entidade_tipo, entidade_id, pessoa_id, texto, criado_em
+                FROM comentario
+               WHERE entidade_tipo = ${COMENTARIO_DE_REUNIAO} AND entidade_id = ${reuniaoId}
+              UNION ALL
+              SELECT c.id, c.entidade_tipo, c.entidade_id, c.pessoa_id, c.texto, c.criado_em
+                FROM plano_acao pa
+                JOIN comentario c ON c.entidade_tipo = ${COMENTARIO_DE_PLANO} AND c.entidade_id = pa.id
+               WHERE pa.reuniao_id = ${reuniaoId}
+             ) c
         LEFT JOIN pessoa pe ON pe.id = c.pessoa_id
-       WHERE (c.entidade_tipo = ${COMENTARIO_DE_REUNIAO} AND c.entidade_id = ${reuniaoId})
-          OR (c.entidade_tipo = ${COMENTARIO_DE_PLANO}
-              AND c.entidade_id IN (SELECT pa.id FROM plano_acao pa WHERE pa.reuniao_id = ${reuniaoId}))
        ORDER BY c.id`;
   }
 
