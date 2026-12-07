@@ -1,4 +1,7 @@
+import { interpretarDecimal } from './decimal-textual';
 import { type Indicador } from './indicador';
+
+export const TIPO_DE_PERIODO_PADRAO = 'DIA';
 
 export interface MetaCadastrada {
   readonly valor: string | null;
@@ -11,8 +14,19 @@ export interface MetaDoPeriodo {
 }
 
 export function resolverMetaDoPeriodo(
-  _metaCadastrada: MetaCadastrada | null,
-  _indicador: Indicador | null,
+  metaCadastrada: MetaCadastrada | null,
+  indicador: Indicador | null,
 ): MetaDoPeriodo {
-  throw new Error('resolverMetaDoPeriodo ainda nao implementado');
+  const metaDoIndicador = indicador?.meta ?? 0;
+
+  if (!metaCadastrada) {
+    return { meta: metaDoIndicador, tipoPeriodo: TIPO_DE_PERIODO_PADRAO };
+  }
+
+  const tipoInformado = metaCadastrada.tipoPeriodo?.trim() ? metaCadastrada.tipoPeriodo : null;
+
+  return {
+    meta: interpretarDecimal(metaCadastrada.valor) ?? metaDoIndicador,
+    tipoPeriodo: tipoInformado ?? TIPO_DE_PERIODO_PADRAO,
+  };
 }
