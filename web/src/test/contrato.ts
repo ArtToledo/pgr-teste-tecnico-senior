@@ -1,4 +1,5 @@
 import type {
+  Dashboard,
   Escalonamento,
   KpiMedido,
   PaginaLista,
@@ -128,6 +129,20 @@ export function umSnapshot(sobrescrita: Partial<Snapshot> = {}): Snapshot {
     tendencia: 'QUEDA',
     recalculado: false,
     kpis: [],
+    ...sobrescrita,
+  };
+}
+
+export function umDashboard(sobrescrita: Partial<Dashboard> = {}): Dashboard {
+  return {
+    planta: { id: 1, nome: 'Unidade Industrial Alfa', codigo: 'PL-01' },
+    tempo_ms: 6,
+    consultas_sql: 5,
+    snapshots: [
+      umSnapshot({ id: 2, kpis: [umKpi()] }),
+      umSnapshot({ id: 1, periodo: '2026-12-30' }),
+    ],
+    saude_operacional: 'CRITICO_ESCALONAR_N4',
     ...sobrescrita,
   };
 }

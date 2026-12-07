@@ -1,8 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { comConsultas, respostas } from '../test/consultas';
-import { umaPaginaDeReunioes, umaReuniao } from '../test/contrato';
+import { umDashboard, umaPaginaDeReunioes, umaReuniao, umResumo } from '../test/contrato';
+import { TelaDashboard } from './TelaDashboard';
 import { TelaResumo } from './TelaResumo';
 import { TelaReunioes } from './TelaReunioes';
 
@@ -69,6 +70,44 @@ describe('TelaReunioes', () => {
     expect(screen.getByText('Acima do previsto')).toBeInTheDocument();
     expect(screen.getByText('Alerta moderado')).toBeInTheDocument();
     expect(screen.getByText('1 top 3')).toBeInTheDocument();
+  });
+});
+
+describe('falha ao atualizar em segundo plano', () => {
+  it('mantem a lista ja exibida e avisa, em vez de trocar a tela pelo erro', async () => {
+    respostas([200, umaPaginaDeReunioes()], [500, { erro: 'Erro interno do servidor' }]);
+    const { cliente } = comConsultas(<TelaReunioes filtro={{}} />);
+    expect(await screen.findByRole('link', { name: 'Reunião #10' })).toBeInTheDocument();
+
+    await act(() => cliente.refetchQueries());
+
+    const aviso = await screen.findByRole('alert');
+    expect(screen.getByRole('link', { name: 'Reunião #10' })).toBeInTheDocument();
+    expect(aviso).toHaveTextContent('Não foi possível atualizar');
+    expect(aviso).toHaveTextContent('Erro interno do servidor');
+    expect(within(aviso).getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
+  });
+
+  it('mantem o resumo ja exibido e avisa', async () => {
+    respostas([200, umResumo()], [500, { erro: 'Erro interno do servidor' }]);
+    const { cliente } = comConsultas(<TelaResumo reuniaoId={10} />);
+    expect(await screen.findByRole('heading', { name: 'Reunião #10' })).toBeInTheDocument();
+
+    await act(() => cliente.refetchQueries());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível atualizar');
+    expect(screen.getByRole('heading', { name: 'Reunião #10' })).toBeInTheDocument();
+  });
+
+  it('mantem o dashboard ja exibido e avisa', async () => {
+    respostas([200, umDashboard()], [500, { erro: 'Erro interno do servidor' }]);
+    const { cliente } = comConsultas(<TelaDashboard plantaId={1} dias={10} />);
+    expect(await screen.findByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
+
+    await act(() => cliente.refetchQueries());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível atualizar');
+    expect(screen.getByText('Unidade Industrial Alfa (PL-01)')).toBeInTheDocument();
   });
 });
 
