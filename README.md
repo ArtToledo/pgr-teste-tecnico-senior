@@ -64,6 +64,11 @@ Sobe, nesta ordem: Postgres, `migrator` (aplica as migrations), `carga` (carrega
 Prometheus e Grafana. `--wait` só volta quando todos os healthchecks estão
 verdes; `migrator` e `carga` terminam com código 0 e saem.
 
+O `api/Dockerfile` tem dois alvos: `runtime` (a API, 398 MB, sem o CLI do
+Prisma) e `migrator` (o CLI e o `schema-engine`, baixado no build). Depois do
+build, subir não baixa nada
+([ADR 7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md)).
+
 | Serviço | Endereço |
 |---|---|
 | API | http://localhost:3000 |
@@ -295,33 +300,6 @@ arquivo de resultado e no [`DECISOES.md`](DECISOES.md#pendências-conhecidas).
 `consultas_sql` e `tempo_ms` continuam em toda resposta e são medidos, não
 estimados: o pool do `pg` conta cada comando enviado
 ([ADR 4](docs/adr/0004-numero-fixo-de-comandos-sql-por-rota.md)).
-
----
-
-## Problemas conhecidos
-
-**O `migrator` precisa de internet na primeira execução.** A imagem instala as
-dependências com `--ignore-scripts`, e o `prisma migrate deploy` baixa o
-schema engine de `binaries.prisma.sh` na hora. Nesta máquina, durante a
-escrita deste README, o download falhou dentro do container com `ETIMEDOUT`
-(o `wget` da mesma imagem conectava; o `fetch` do Node estourava o tempo de
-250 ms por tentativa de conexão), e com o `migrator` falho a API não sobe. O
-contorno verificado é aumentar esse tempo com um arquivo de override:
-
-```yaml
-# migrator-rede.yml
-services:
-  migrator:
-    environment:
-      NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
-```
-
-```bash
-docker compose -f docker-compose.yml -f migrator-rede.yml up -d --wait
-```
-
-A correção definitiva é trazer o engine para a imagem no build; está nas
-[pendências](DECISOES.md#pendências-conhecidas).
 
 ---
 

@@ -19,8 +19,8 @@ services:
   migrator:
     build:
       context: ./api
-    image: pgr-cr-digital-api
-    command: ["node", "dist/scripts/migrar.js"]
+      target: migrator
+    image: pgr-cr-digital-migrator
     environment:
       PGR_DB_HOST: pgr-postgres
       PGR_DB_PORT: 5432
@@ -48,6 +48,7 @@ services:
   api:
     build:
       context: ./api
+      target: runtime
     image: pgr-cr-digital-api
     environment:
       NODE_ENV: production

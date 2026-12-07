@@ -175,9 +175,7 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 
 ## 7. O que eu faria com mais tempo
 
-1. **Trazer o `schema-engine` do Prisma para dentro da imagem** no build, para
-   o `migrator` não depender de rede ao subir (ver pendências).
-2. **Tirar o comando evitável do resumo**: buscar escalonamentos só quando há
+1. **Tirar o comando evitável do resumo**: buscar escalonamentos só quando há
    PIAP, e medir de novo o resumo em concorrência 20.
 3. **Rodar a paridade no CI**, com o perfil `legado` do Compose, que o job
    `compose` já builda.
@@ -192,16 +190,6 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 
 ## Pendências conhecidas
 
-- **O `migrator` baixa o schema engine do Prisma na hora de rodar.** A imagem
-  da API instala as dependências com `--ignore-scripts`, e `prisma migrate
-  deploy` busca o binário em `binaries.prisma.sh`. Durante a escrita desta
-  documentação, nesta máquina, o download falhou dentro do container com
-  `ETIMEDOUT` em execuções seguidas, enquanto um `wget` da mesma imagem
-  conectava: o `fetch` do Node estoura o tempo padrão de 250 ms por tentativa
-  de conexão. Com o `migrator` falho, a API não sobe. O contorno verificado
-  (`NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2000` no
-  `migrator`) está no [README](README.md#problemas-conhecidos); a correção é
-  baixar o engine no build da imagem.
 - **Um comando evitável no resumo.** Quando a reunião não tem PIAP, o `select`
   aninhado do Prisma ainda emite a busca de escalonamentos com
   `piap_id IN (NULL)`. O resumo faz 8 comandos onde 7 bastariam nesse caso.
@@ -218,7 +206,6 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
   configurado. Os passos dos três jobs (lint, build e testes da API; lint,
   testes e build do front; build das imagens, `up --wait` e as rotas pela API e
   pelo nginx) foram executados localmente, mas não no runner do GitHub. Os jobs
-  `web` e `compose` foram os últimos a entrar. O job `compose` sobe a stack do
-  zero e depende do download do schema engine descrito acima.
+  `web` e `compose` foram os últimos a entrar.
 - **A paridade não roda no CI.** Ela exige o legado no ar e foi executada
   localmente antes desta entrega (226 testes verdes).

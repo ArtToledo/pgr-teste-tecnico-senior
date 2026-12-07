@@ -50,8 +50,21 @@ regenera os CSVs.
 - Rodar `scripts/carga.*` depois do Compose também funciona: `schema.sql` usa
   `CREATE TABLE IF NOT EXISTS`, o script trunca e recarrega, e os índices
   continuam lá. Verificado com os dois scripts sobre a stack de pé.
-- O `migrator` depende do `schema-engine` do Prisma, baixado na primeira
-  execução (ver pendências no [`DECISOES.md`](../../DECISOES.md#pendências-conhecidas)).
+- O `migrator` é um alvo próprio do `api/Dockerfile`. O estágio `deps` roda o
+  `postinstall` do `@prisma/engines` depois do `npm ci --ignore-scripts`, então
+  o `schema-engine` entra na camada da imagem no build, e o `migrator` não
+  acessa a rede ao subir. Verificado com o `migrator` numa rede Docker
+  `internal: true` (sem saída para a internet, só o Postgres): `docker compose
+  up -d --build --wait` terminou com a stack inteira saudável. O build fixa
+  `--network-family-autoselection-attempt-timeout=2000` porque, nesta máquina,
+  o `fetch` do Node estourava o tempo padrão de 250 ms por tentativa de
+  conexão e o download falhava com `ETIMEDOUT`.
+- O CLI `prisma` é dependência de desenvolvimento. A imagem `runtime` da API
+  poda dependências de desenvolvimento e opcionais (o CLI entra na árvore como
+  par opcional do `@prisma/client`), e a do `migrator` poda só as de
+  desenvolvimento. Medido com `docker images`: a imagem da API foi de 723 MB
+  (368 MB de `node_modules`) para 398 MB (117 MB); a do `migrator` tem 755 MB
+  (390 MB de `node_modules`) e roda uma vez por subida.
 - `1_indices` foi ajustada no lugar, em vez de ganhar uma terceira migration,
   quando os planos mudaram a ordem de colunas da meta: nada tinha sido
   publicado. Daqui em diante, migration aplicada não se edita.

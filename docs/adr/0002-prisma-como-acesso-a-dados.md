@@ -62,10 +62,11 @@ o Prisma não declara índice de expressão no schema.
   tipo esperado é o teste de integração contra Postgres real, que cobre cada
   adaptador.
 - O cliente do Prisma 7 roda sem binário nativo, sobre o adaptador `pg`; o CLI
-  de migrations precisa do `schema-engine`, baixado sob demanda. A imagem
-  instala as dependências com `--ignore-scripts`, então o `migrator` baixa o
-  engine ao rodar. É uma dependência de rede na subida que está nas
-  pendências do [`DECISOES.md`](../../DECISOES.md#pendências-conhecidas).
+  de migrations precisa do `schema-engine`. Por isso o CLI `prisma` é
+  dependência de desenvolvimento e o `api/Dockerfile` tem dois alvos: `runtime`
+  (a API, sem o CLI nem o engine) e `migrator` (com o CLI e o engine baixado no
+  build da imagem). Nada é baixado ao subir; o detalhe está no
+  [ADR 7](0007-migrations-com-baseline-do-schema-do-enunciado.md).
 - `BIGINT` chega como `bigint` do JavaScript; o presenter converte para
   `number` antes de serializar, e ids acima de 2^53 são recusados na entrada
   com 400.
