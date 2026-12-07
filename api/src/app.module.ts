@@ -7,6 +7,7 @@ import { ReunioesModule } from '@/modules/reunioes/reunioes.module';
 import { AllExceptionsFilter } from '@/shared/exceptions';
 import { HealthModule } from '@/shared/health';
 import { HttpModule } from '@/shared/http';
+import { MetricsModule } from '@/shared/metrics';
 import { PrismaModule } from '@/shared/prisma';
 
 @Module({
@@ -15,6 +16,7 @@ import { PrismaModule } from '@/shared/prisma';
     HttpModule,
     PrismaModule,
     HealthModule,
+    MetricsModule,
     ReunioesModule,
     IndicadoresModule,
     OcorrenciasModule,

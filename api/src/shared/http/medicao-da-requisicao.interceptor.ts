@@ -11,9 +11,11 @@ import { ContextoDaRequisicao } from './contexto-da-requisicao';
 export class MedicaoDaRequisicaoInterceptor implements NestInterceptor {
   constructor(private readonly contexto: ContextoDaRequisicao) {}
 
-  intercept(_execucao: ExecutionContext, proximo: CallHandler): Observable<unknown> {
+  intercept(execucao: ExecutionContext, proximo: CallHandler): Observable<unknown> {
+    const requisicao = execucao.switchToHttp().getRequest<object>();
+
     return new Observable((assinante) =>
-      this.contexto.executar(() => proximo.handle().subscribe(assinante)),
+      this.contexto.executar(() => proximo.handle().subscribe(assinante), requisicao),
     );
   }
 }

@@ -9,9 +9,16 @@ interface EstadoDaRequisicao {
 
 export class ContextoDaRequisicao implements MedidorDaRequisicao {
   private readonly armazenamento = new AsyncLocalStorage<EstadoDaRequisicao>();
+  private readonly estadoPorDono = new WeakMap<object, EstadoDaRequisicao>();
 
-  executar<T>(tarefa: () => T, _dono?: object): T {
-    return this.armazenamento.run({ inicio: performance.now(), comandosSql: 0 }, tarefa);
+  executar<T>(tarefa: () => T, dono?: object): T {
+    const estado: EstadoDaRequisicao = { inicio: performance.now(), comandosSql: 0 };
+
+    if (dono) {
+      this.estadoPorDono.set(dono, estado);
+    }
+
+    return this.armazenamento.run(estado, tarefa);
   }
 
   registrarComandoSql(): void {
@@ -35,7 +42,7 @@ export class ContextoDaRequisicao implements MedidorDaRequisicao {
     };
   }
 
-  comandosSqlDe(_dono: object): number | undefined {
-    throw new Error('nao implementado');
+  comandosSqlDe(dono: object): number | undefined {
+    return this.estadoPorDono.get(dono)?.comandosSql;
   }
 }
