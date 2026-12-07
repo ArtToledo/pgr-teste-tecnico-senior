@@ -32,3 +32,48 @@ jobs:
 
       - run: npm test
         working-directory: api
+
+  web:
+    name: Front — lint, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+        working-directory: web
+
+      - run: npm run lint
+        working-directory: web
+
+      - run: npm test
+        working-directory: web
+
+      - run: npm run build
+        working-directory: web
+
+  compose:
+    name: Imagens e stack pelo compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: docker compose --profile legado build
+
+      - run: docker compose up -d --wait --wait-timeout 300
+
+      - name: Rotas respondem pela API e pelo front
+        run: |
+          for caminho in /health /api/reunioes?plantaId=1 /api/dashboard/1 /api/piaps /api/escalonamentos /api/reunioes/1/resumo; do
+            curl -sf -o /dev/null "localhost:3000$caminho"
+          done
+          curl -sf -o /dev/null localhost:8080/api/piaps
+          curl -sf localhost:3000/metrics | grep -q http_request_sql_commands
+
+      - if: failure()
+        run: docker compose logs --no-color
