@@ -62,6 +62,15 @@ export function lerKpis(snapshots: readonly Snapshot[]): LeituraKpi[] {
   }));
 }
 
+export interface MedicoesDoDia {
+  periodo: string;
+  medicoes: KpiMedido[];
+}
+
+export function medicoesPorDia(snapshots: readonly Snapshot[]): MedicoesDoDia[] {
+  throw new Error(`medicoesPorDia ainda nao implementado (${snapshots.length})`);
+}
+
 export function snapshotMaisRecente(snapshots: readonly Snapshot[]): Snapshot | undefined {
   return emOrdemCronologica(snapshots).at(-1);
 }

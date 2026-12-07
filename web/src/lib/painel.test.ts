@@ -1,38 +1,54 @@
 import { describe, expect, it } from 'vitest';
 import { umKpi, umSnapshot } from '../test/contrato';
 import { calcularEscala } from '../components/GraficoSerie';
-import { lerKpis } from './painel';
+import { lerKpis, medicoesPorDia } from './painel';
 
 describe('lerKpis', () => {
-  const snapshots = [
-    umSnapshot({ id: 30, periodo: '2026-12-31', delay: 3, kpis: [umKpi({ medicao_id: 5 })] }),
+  const snapshotsDaApi = [
+    umSnapshot({ id: 30, periodo: '2026-12-31', delay: 3 }),
     umSnapshot({ id: 20, periodo: '2026-12-30', delay: 2 }),
-    umSnapshot({
-      id: 10,
-      periodo: '2026-12-30',
-      delay: 1,
-      kpis: [umKpi({ medicao_id: 9, nome: 'OEE', valor_efetivo: 90 })],
-    }),
+    umSnapshot({ id: 10, periodo: '2026-12-30', delay: 1 }),
   ];
 
-  it('poe a serie em ordem cronologica, desempatando o mesmo dia pelo id', () => {
-    const delay = lerKpis(snapshots)[0];
+  it('le o valor atual do primeiro snapshot, que a API devolve como o mais recente', () => {
+    const delay = lerKpis(snapshotsDaApi)[0];
 
-    expect(delay?.serie.map((ponto) => ponto.valor)).toEqual([1, 2, 3]);
+    expect(delay?.definicao.nome).toBe('Delay');
     expect(delay?.valorAtual).toBe(3);
-    expect(delay?.periodoAtual).toBe('2026-12-31');
   });
 
-  it('procura a ultima medicao do indicador nos snapshots anteriores quando falta no atual', () => {
-    const [delay, , waste, oee] = lerKpis(snapshots);
+  it('monta a serie do mais antigo ao mais recente invertendo a ordem da API, sem reordenar', () => {
+    const delay = lerKpis(snapshotsDaApi)[0];
 
-    expect(delay?.ultimaMedicao?.medicao_id).toBe(5);
-    expect(oee?.ultimaMedicao?.valor_efetivo).toBe(90);
-    expect(waste?.ultimaMedicao).toBeUndefined();
+    expect(delay?.serie.map((ponto) => ponto.valor)).toEqual([1, 2, 3]);
+  });
+
+  it('so carrega campos do snapshot, sem semaforo nem meta de medicao', () => {
+    const [delay] = lerKpis([umSnapshot({ kpis: [umKpi({ semaforo: 'VERMELHO' })] })]);
+
+    expect(Object.keys(delay ?? {}).sort()).toEqual(['definicao', 'serie', 'valorAtual']);
   });
 
   it('devolve vazio sem snapshots', () => {
     expect(lerKpis([])).toEqual([]);
+  });
+});
+
+describe('medicoesPorDia', () => {
+  it('mostra uma vez as medicoes do dia que a API repete em cada snapshot do mesmo dia', () => {
+    const doDia31 = [umKpi({ medicao_id: 1 }), umKpi({ medicao_id: 2 })];
+    const doDia30 = [umKpi({ medicao_id: 3 })];
+
+    expect(
+      medicoesPorDia([
+        umSnapshot({ id: 3, periodo: '2026-12-31', kpis: doDia31 }),
+        umSnapshot({ id: 2, periodo: '2026-12-31', kpis: doDia31 }),
+        umSnapshot({ id: 1, periodo: '2026-12-30', kpis: doDia30 }),
+      ]),
+    ).toEqual([
+      { periodo: '2026-12-31', medicoes: doDia31 },
+      { periodo: '2026-12-30', medicoes: doDia30 },
+    ]);
   });
 });
 
