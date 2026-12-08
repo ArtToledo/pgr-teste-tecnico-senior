@@ -241,7 +241,7 @@ porque as ferramentas de build da API (`@nestjs/schematics` e
 Front:
 
 ```bash
-cd web && npm ci && npm test        # Vitest: 11 arquivos, 129 testes
+cd web && npm ci && npm test        # Vitest: 12 arquivos, 142 testes
 cd web && npm run lint && npm run build
 ```
 

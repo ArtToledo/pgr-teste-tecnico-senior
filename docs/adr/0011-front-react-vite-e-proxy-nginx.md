@@ -41,12 +41,20 @@ chaveada por filtro, limite e cursor, e a seguinte é pré-buscada quando há
   colado, "Anterior" vira "Início" e volta à página 1, em vez de inventar um
   cursor. A partir daí, cada página percorrida entra na pilha de novo.
 - **Voltar e avançar do navegador** percorrem as páginas, porque cada troca
-  é um `pushState`. Mudar filtro ou itens por página substitui a entrada e
-  volta à página 1, mantendo o tamanho escolhido.
-- **Faixa de itens** ("reuniões 13–24") só quando é conhecida: na página 1, numa
-  página cheia, com limite escolhido ou com o tamanho guardado ao avançar.
-  Numa última página curta aberta por link colado, a tela diz só quantos itens
-  a página tem.
+  é um `pushState`, inclusive "Anterior": o histórico registra cada página
+  visitada, e Voltar desfaz o último movimento. Mudar filtro, janela ou itens
+  por página também empilha uma entrada (Voltar desfaz o filtro) e volta à
+  página 1, mantendo o tamanho escolhido. Só a digitação no campo Planta
+  substitui a entrada, para não empilhar um número por tecla.
+- **Faixa de itens** ("reuniões 13–24") só quando é verificável: na página 1,
+  ou quando a pilha do histórico cobre todas as páginas antes desta e guarda o
+  tamanho de uma página cheia. Num link colado (ou depois dele) a tela mostra o
+  número de página da URL e só a quantidade de itens, porque o cursor não diz
+  quantos itens ficaram para trás.
+- **A ata volta para a lista de onde veio.** Ao abrir uma reunião pelo livro, a
+  rota da lista (filtros, página e pilha) vai no `history.state` da ata, e
+  "← Livro de reuniões" volta para ela. Ata aberta por link colado volta ao
+  livro sem filtro.
 - **Itens por página**: "Padrão da API" (não envia `limite`), 10, 25, 50 e
   100, declarados em `opcoes-de-filtro.ts`.
 - Os controles ficam no rodapé da lista e, com seis itens ou mais, também no
@@ -67,7 +75,14 @@ que responde 400 ao que não aceita. Sem janela escolhida, o front não envia
 `pushState`/`popstate`, com duas funções puras (`lerRota` e `enderecoDe`) cuja
 ida e volta é testada. Tela e filtros ficam na URL. Um valor na barra de
 endereço que não esteja entre as opções da tela é ignorado na leitura (o filtro
-fica vazio), em vez de ir para a API e virar um 400.
+fica vazio), em vez de ir para a API e virar um 400, e a entrada do histórico é
+substituída pelo endereço canônico da rota lida, para a URL não guardar o que a
+tela descartou (`?dias=7` no painel, por exemplo, que a API aceitaria mas a tela
+não oferece).
+
+**O campo Planta espera a digitação.** Confirma 300 ms depois da última tecla,
+no Enter ou ao sair do campo, para "123" ser uma consulta e não três; setas e
+botões −/+ confirmam na hora.
 
 **Painel com duas fontes, separadas na tela.** Os mostradores de KPI e a série
 de cada um vêm do snapshot (`delay`, `speed_loss`, `waste`, `oee` e a tendência),
@@ -137,13 +152,17 @@ script ou estilo inline, `frame-ancestors 'none'`).
 - Vitest com Testing Library cobre formatação, rotas, a leitura dos dados do
   painel, o foco, o cliente HTTP, as telas com estados de erro, vazio, falha
   de atualização e paginação (pilha de cursores, URL, link colado, voltar do
-  navegador, volta à página 1 ao filtrar, última página, foco), e os primitivos
-  do sistema visual: 11 arquivos, 129 testes.
+  navegador, volta à página 1 ao filtrar, última página, foco, filtro que
+  empilha entrada, faixa só com pilha coerente, URL canônica, volta da ata à
+  lista de origem, atraso do campo Planta), e os primitivos do sistema visual:
+  12 arquivos, 142 testes.
 - Sem rota de plantas na API, o filtro de planta é um campo numérico validado
   (inteiro a partir de 1), com botões e setas de passo, e mostra o nome da
   planta que a própria resposta trouxe (o `planta` do painel, o `planta_nome`
-  das reuniões filtradas). O front não lista plantas nem as guarda. Planta
-  inexistente mostra o 404 da própria API.
+  das reuniões filtradas). O front não lista plantas nem as guarda. No painel,
+  planta inexistente mostra o 404 da própria API; no livro, que não dá 404,
+  uma primeira página vazia faz a nota do campo dizer "Planta #N · nenhum
+  registro nesta lista", sem afirmar que a planta não existe.
 
 ## Alternativas descartadas
 
