@@ -5,14 +5,32 @@
 .livro__cabecalho,
 .livro__linha {
   display: grid;
-  grid-template-columns: 56px minmax(200px, 1.8fr) 132px minmax(176px, 1.3fr) 88px 72px 104px 148px;
-  grid-template-areas: 'nivel reuniao status crono presenca piaps planos alerta';
-  column-gap: var(--e4);
+  grid-template-columns: 48px minmax(240px, 1fr) 208px 64px 64px 112px 152px;
+  grid-template-areas:
+    'nivel reuniao crono presenca piaps planos status'
+    'nivel reuniao crono presenca piaps planos alerta';
+  column-gap: var(--e5);
 }
 
 .livro__cabecalho {
+  align-items: end;
   padding-bottom: 6px;
   border-bottom: 1.5px solid var(--tinta);
+}
+
+.livro__coluna--presenca,
+.livro__coluna--piaps,
+.livro__coluna--planos,
+.livro__celula--presenca,
+.livro__celula--piaps,
+.livro__celula--planos {
+  text-align: end;
+}
+
+.livro__celula--presenca .livro__extra,
+.livro__celula--piaps .livro__extra,
+.livro__celula--planos .livro__extra {
+  justify-content: flex-end;
 }
 
 .livro__coluna {
@@ -47,13 +65,31 @@
 .livro__linha {
   position: relative;
   align-items: start;
-  row-gap: var(--e3);
-  padding: var(--e3) 0 14px;
+  row-gap: 0;
+  padding: var(--e3) 0;
   border-bottom: var(--fio-fino);
+  transition: background-color var(--rapido);
 }
 
 .livro__linha:hover {
   background: var(--papel-2);
+}
+
+@container lista (min-width: 1100px) {
+  .livro__celula--alerta {
+    padding-top: 0;
+  }
+
+  .livro__celula--alerta:has(> .sinal--esperado),
+  .livro__linha:has(.livro__celula--alerta > :not(.livro__rotulo, .sinal--esperado))
+    .livro__celula--status:has(> .sinal--esperado) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 .livro__linha:focus,
@@ -178,7 +214,21 @@
     grid-template-areas:
       'nivel reuniao reuniao status alerta'
       'nivel crono presenca piaps planos';
+    row-gap: var(--e3);
+    column-gap: var(--e4);
     border-top: 0;
+  }
+
+  .livro__celula--presenca,
+  .livro__celula--piaps,
+  .livro__celula--planos {
+    text-align: start;
+  }
+
+  .livro__celula--presenca .livro__extra,
+  .livro__celula--piaps .livro__extra,
+  .livro__celula--planos .livro__extra {
+    justify-content: flex-start;
   }
 
   .livro__linha:first-of-type {

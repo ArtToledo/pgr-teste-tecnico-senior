@@ -54,6 +54,10 @@
   white-space: nowrap;
 }
 
+.tabela .num + :not(.num) {
+  padding-left: var(--e6);
+}
+
 .tabela__forte {
   font-weight: 500;
   color: var(--tinta);

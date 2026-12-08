@@ -7,7 +7,7 @@
   --tinta: light-dark(#1b1e21, #e8e5dd);
   --tinta-2: light-dark(#45494e, #bdbab2);
   --apagado: light-dark(#5f6368, #9c9992);
-  --fio: light-dark(#cbc5b7, #33383d);
+  --fio: light-dark(#cbc5b7, #3a4046);
   --fio-forte: var(--tinta);
   --borda-campo: light-dark(#6b6f74, #8a8780);
   --vazio-grafico: light-dark(#d8d3c6, #2a2f33);
@@ -15,7 +15,7 @@
   --trilho: light-dark(#1b1e21, #0d0f11);
   --trilho-tinta: light-dark(#f2efe7, #e8e5dd);
   --trilho-apagado: light-dark(#a7a49c, #9c9992);
-  --trilho-fio: light-dark(#3a3e42, #24282c);
+  --trilho-fio: light-dark(#3a3e42, #2a2f34);
   --trilho-acao: light-dark(#9db8f5, #93b1f7);
 
   --acao: light-dark(#1a4fa3, #93b1f7);

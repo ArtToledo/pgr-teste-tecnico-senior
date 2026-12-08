@@ -31,15 +31,19 @@
 
 .paginacao {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--e4) var(--e5);
-  padding: var(--e5) 0 var(--e2);
+  margin-top: var(--e5);
+  padding: var(--e4) 0 0;
+  border-top: 1.5px solid var(--tinta);
 }
 
 .paginacao--topo {
+  margin: 0;
   padding: 0;
+  border: 0;
 }
 
 .paginacao__passos {
@@ -62,6 +66,20 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--rapido),
+    color var(--rapido);
+}
+
+.paginacao__botao + .paginacao__botao,
+.paginacao__numero + .paginacao__botao {
+  margin-left: -1.5px;
+}
+
+.paginacao__botao:active:not([aria-disabled='true']) {
+  background: var(--tinta-2);
+  border-color: var(--tinta-2);
+  color: var(--papel);
 }
 
 .paginacao__botao:hover:not([aria-disabled='true']) {
@@ -88,8 +106,10 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  min-width: 80px;
+  min-width: 72px;
+  margin-left: -1.5px;
   padding: 0 var(--e3);
+  border: 1.5px solid var(--tinta);
   border-top: 1.5px solid var(--tinta);
   border-bottom: 1.5px solid var(--tinta);
 }
@@ -107,14 +127,20 @@
   line-height: 20px;
 }
 
-.paginacao__passos[data-compacto='true'] {
-  gap: var(--e2);
+.paginacao__botao:not([aria-disabled='true']) {
+  position: relative;
 }
 
 .paginacao__passos[data-compacto='true'] .paginacao__botao {
   min-height: 32px;
   padding: 0 var(--e3);
   font-size: 12px;
+}
+
+.paginacao .campo {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
 }
 
 .paginacao .campo select {
@@ -140,13 +166,19 @@
   }
 
   .paginacao__numero {
-    min-width: 72px;
+    min-width: 64px;
+  }
+
+  .paginacao__botao,
+  .paginacao .campo select,
+  .paginacao__passos[data-compacto='true'] .paginacao__botao {
+    min-height: 44px;
+    height: 44px;
   }
 
   .paginacao .campo {
+    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--e3);
   }
 
   .lista-paginada__topo .paginacao--topo {
