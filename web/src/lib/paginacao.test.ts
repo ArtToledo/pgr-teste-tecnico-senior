@@ -141,9 +141,24 @@ describe('faixaDeItens', () => {
   });
 
   it('pagina cheia com proxima diz o proprio tamanho', () => {
-    const colada = lerPaginacao(busca('?pagina=3&cursor=24'), null);
+    const terceira = lerPaginacao(busca('?pagina=3&cursor=24'), { anteriores: [12], tamanho: 12 });
 
-    expect(faixaDeItens(colada, 12, true)).toEqual({ inicio: 25, fim: 36 });
+    expect(faixaDeItens(terceira, 12, true)).toEqual({ inicio: 25, fim: 36 });
+  });
+
+  it('link colado nao tem faixa, mesmo com limite e pagina cheia', () => {
+    expect(faixaDeItens(lerPaginacao(busca('?limite=10&pagina=2&cursor=12'), null), 10, true)).toBe(
+      undefined,
+    );
+    expect(faixaDeItens(lerPaginacao(busca('?pagina=999&cursor=5'), null), 3, true)).toBe(
+      undefined,
+    );
+  });
+
+  it('pilha que nao cobre as paginas antes desta nao tem faixa', () => {
+    const depoisDeColado = proximaPagina(lerPaginacao(busca('?pagina=5&cursor=48'), null), 60, 12);
+
+    expect(faixaDeItens(depoisDeColado, 12, true)).toBeUndefined();
   });
 
   it('ultima pagina curta usa o tamanho guardado ao avancar ou o limite escolhido', () => {
