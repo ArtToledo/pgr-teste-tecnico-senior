@@ -45,8 +45,9 @@ quando há arquivo de `api/` no stage, e o CI roda o mesmo lint.
 
 **Nest 12 é só ESM.** A API continua compilando para CommonJS e o Node 24 carrega
 o framework por `require(esm)`. No Jest isso exige `--experimental-vm-modules`,
-que vai embutido em todos os scripts de teste. Por isso o requisito é Node 24.9
-ou superior. TypeScript fica no 6.0, o último com a API em JS que o
+que vai embutido em todos os scripts de teste. O requisito é Node 24.15 ou
+superior: o `require(esm)` já vem no Node 24, e 24.15 é o mínimo que o
+`@nestjs/schematics` e o `@angular-devkit/*` declaram no `engines`. TypeScript fica no 6.0, o último com a API em JS que o
 `typescript-eslint` e o Nest CLI usam.
 
 ## Consequências

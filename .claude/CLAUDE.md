@@ -145,8 +145,8 @@ Todo teste de borda tem nome que diz a borda: "no limite e um acima",
 "exatamente 0,5 acima do anterior".
 
 Os testes rodam com `--experimental-vm-modules` (já embutido nos scripts) porque
-o Nest 12 é só ESM e o Jest o carrega por `require(esm)`. Precisa de Node 24.9+
-e Docker.
+o Nest 12 é só ESM e o Jest o carrega por `require(esm)`. Precisa de Node 24.15+
+(o mínimo que o `@nestjs/schematics` declara) e Docker.
 
 ## Commits
 
