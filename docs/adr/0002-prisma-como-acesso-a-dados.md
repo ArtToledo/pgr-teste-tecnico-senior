@@ -52,8 +52,9 @@ o Prisma não declara índice de expressão no schema.
 
 ## Consequências
 
-- O custo é real e precisa ser dito: nos cinco adaptadores há 11 consultas com
-  `$queryRaw` e 9 chamadas do ORM (`findUnique`, `findMany`, `groupBy`). O
+- O custo é real e precisa ser dito: nos cinco adaptadores há 12 consultas com
+  `$queryRaw` e 10 chamadas do ORM (`findUnique`, `findMany`, `groupBy`), sem
+  contar o `SELECT 1` do `/health`, que fica fora dos módulos. O
   resumo é quase todo SQL. O Prisma continua sendo o dono do schema, das
   migrations, dos tipos das tabelas e das consultas simples; o SQL fica onde a
   forma da consulta decide o número de comandos e o plano de execução.

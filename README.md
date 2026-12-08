@@ -7,8 +7,8 @@ está em [`docs/enunciado.md`](docs/enunciado.md).
 
 O que muda para quem consome: as cinco rotas devolvem os mesmos campos, na
 mesma ordem, com campos novos só depois deles. O que muda por dentro: cada rota
-emite um número fixo de comandos SQL (de 2 a 8, contra médias de 21,7 a 95,2
-no legado), e o p50 caiu de 49× a 194× em concorrência 1
+emite um número fixo de comandos SQL, que não cresce com os dados (de 1, numa
+lista vazia, a 8, no resumo com PIAP; contra médias de 21,7 a 95,2 no legado), e o p50 caiu de 49× a 194× em concorrência 1
 ([medição](docs/benchmark/resultado.md)).
 
 As decisões estão resumidas em [`DECISOES.md`](DECISOES.md) e detalhadas em
@@ -63,7 +63,7 @@ combinada ([ADR 1](docs/adr/0001-nestjs-fastify-e-camadas-verificadas-pelo-lint.
 ## Requisitos
 
 - Docker com Compose v2.
-- Node.js 24.9 ou superior (o `engines` da API e do front), para os testes, o
+- Node.js 24.15 ou superior (o `engines` da API e do front), para os testes, o
   benchmark e a API ou o front fora do container. O `docker compose up` sozinho
   não precisa de Node na máquina; os scripts de carga do enunciado precisam,
   porque geram os CSVs com `scripts/gerar-dados.js`.
@@ -81,7 +81,17 @@ Sobe, nesta ordem: Postgres, `migrator` (aplica as migrations), `carga` (carrega
 Prometheus e Grafana. `--wait` só volta quando todos os healthchecks estão
 verdes; `migrator` e `carga` terminam com código 0 e saem. Medido nesta
 máquina, com as imagens já construídas e o volume vazio: 42 segundos até tudo
-ficar saudável, com a carga dos CSVs incluída.
+ficar saudável, com a carga dos CSVs incluída. A primeira subida inclui o build
+das imagens da API e do front e leva alguns minutos a mais, conforme a máquina
+e o cache do Docker.
+
+O Postgres tem `container_name: pgr-postgres` fixo, porque os scripts de carga
+do enunciado e o `ops/benchmark/planos.sh` o chamam por esse nome; por isso só
+uma stack roda por máquina. O container que o `scripts/carga.sh` cria vem deste
+mesmo `docker-compose.yml` e é reaproveitado pelo `docker compose up`; se
+sobrar um `pgr-postgres` de outra cópia do repositório ou de outro `-p`, o
+Compose recusa o nome, e basta removê-lo (`docker rm -f pgr-postgres`) antes de
+subir. As imagens construídas levam o nome do projeto do Compose, sem tag fixa.
 
 O `api/Dockerfile` tem dois alvos: `runtime` (a API, 398 MB, sem o CLI do
 Prisma) e `migrator` (o CLI e o `schema-engine`, baixado no build). Depois do
@@ -213,8 +223,8 @@ cd api && npm ci && npm test
 
 Roda os três projetos do Jest: unitário, integração e e2e. Integração e e2e
 sobem um Postgres próprio com Testcontainers (precisa de Docker) e aplicam as
-migrations com o mesmo migrador da imagem. Medido nesta máquina: 33 suítes, 597
-testes, 39 segundos.
+migrations com o mesmo migrador da imagem. São 33 suítes e 597 testes, que
+levam entre 40 e 50 segundos, conforme a máquina e o cache do Docker.
 
 | Comando (em `api/`) | O que roda | Medido |
 |---|---|---|
@@ -224,7 +234,9 @@ testes, 39 segundos.
 | `npm run lint` | ESLint (com as fronteiras de camada), `tsc` e Prettier | — |
 
 Os scripts levam `--experimental-vm-modules` embutido: o Nest 12 é só ESM e o
-Jest o carrega por `require(esm)`, o que exige Node 24.9 ou superior.
+Jest o carrega por `require(esm)`, que o Node 24 já traz. O mínimo é Node 24.15
+porque as ferramentas de build da API (`@nestjs/schematics` e
+`@angular-devkit/*`) declaram `^24.15.0` no `engines`.
 
 Front:
 

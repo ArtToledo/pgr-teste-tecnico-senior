@@ -24,7 +24,7 @@ consegue ver.
 | front | as telas tratam carregamento, vazio, erro e paginação? | Vitest e Testing Library | 11 arquivos, 129 testes |
 
 Os dois unitários somam 19 suítes e 466 testes. `npm test` roda unitário,
-integração e e2e: 597 testes em cerca de 49 segundos nesta máquina.
+integração e e2e: 597 testes em 40 a 50 segundos, conforme a máquina.
 
 **Dublês em memória, não mocks.** Cada porta tem uma implementação em
 `test/fakes/` que guarda dados e devolve o que a porta promete. O teste de

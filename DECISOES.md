@@ -41,7 +41,7 @@ que determinaram o desenho do serviço novo.
 | Decisão | Por quê, em uma frase | Número que sustenta | ADR |
 |---|---|---|---|
 | NestJS 12 + Fastify, três camadas por módulo, fronteira verificada pelo ESLint | as regras que o legado descartava precisam ser testáveis sem banco, e uma fronteira que não falha o lint não se sustenta | 466 testes unitários em cerca de 4 s | [1](docs/adr/0001-nestjs-fastify-e-camadas-verificadas-pelo-lint.md) |
-| Prisma como acesso a dados, com `$queryRaw` parametrizado onde o ORM não expressa a consulta | o ORM baixa a barreira de entrada do time (schema tipado e legível, migrations versionadas); o SQL fica onde a forma da consulta decide o desempenho | 11 consultas cruas e 9 do ORM nos adaptadores | [2](docs/adr/0002-prisma-como-acesso-a-dados.md) |
+| Prisma como acesso a dados, com `$queryRaw` parametrizado onde o ORM não expressa a consulta | o ORM baixa a barreira de entrada do time (schema tipado e legível, migrations versionadas); o SQL fica onde a forma da consulta decide o desempenho | 12 consultas cruas e 10 do ORM nos adaptadores dos módulos, fora o `SELECT 1` do `/health` | [2](docs/adr/0002-prisma-como-acesso-a-dados.md) |
 | Contrato do legado preservado; campos novos só aditivos; paginação por keyset | o consumidor do legado troca de serviço sem mudar nada, e ganha as regras e a próxima página | 224 requisições comparadas campo a campo, mais 24 paginações emendadas pelo cursor | [3](docs/adr/0003-contrato-do-legado-campos-aditivos-e-paginacao.md) |
 | Número fixo de comandos SQL por rota, com teto em teste de integração; `consultas_sql` contado no driver | o tempo do legado cresce com o número de consultas; fixar o número fixa o custo | 61 → 4, 95,2 → 5, 46,5 → 3, 21,7 → 2,8, 27,3 → 7,4 | [4](docs/adr/0004-numero-fixo-de-comandos-sql-por-rota.md) |
 | Índices escolhidos por `EXPLAIN (ANALYZE, BUFFERS)`; dois índices previstos retirados | índice que nenhum plano usa só custa escrita | medições do dashboard 6 294 → 59 blocos; comentários 7 099 → 61 | [5](docs/adr/0005-indices-guiados-pelos-planos-de-execucao.md) |
@@ -167,6 +167,13 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
 - **`total` é o tamanho da página**, não o total de registros.
 - **`dias` fora de 1 a 30 cai no padrão** (10) em vez de dar 400; `top3` com
   valor desconhecido é ignorado.
+- **Método diferente de GET responde 405**, como o legado (`Program.cs:265-273`),
+  que recusa tudo que não é GET; isso inclui `HEAD`, que a API não expõe
+  (`exposeHeadRoutes: false`).
+- **Id de reunião acima de INT4 no resumo dá 404**, como no legado: a coluna é
+  `BIGSERIAL`, o id é válido e só não existe. O 400 por id grande vale para a
+  planta do dashboard (coluna `SERIAL`) e para ids acima de 2^53, como na tabela
+  de correções acima.
 
 ---
 
