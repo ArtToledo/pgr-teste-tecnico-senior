@@ -32,9 +32,12 @@ describe('api', () => {
       JSON.stringify({ total: 0, tempo_ms: 1, consultas_sql: 1, itens: [] }),
     );
 
-    await api.listarReunioes({ plantaId: 3, nivel: 'N2', turno: undefined }, 40);
+    await api.listarReunioes(
+      { plantaId: 3, nivel: 'N2', turno: undefined },
+      { limite: 25, cursor: 40 },
+    );
 
-    expect(buscar.mock.calls[0]?.[0]).toBe('/api/reunioes?plantaId=3&nivel=N2&cursor=40');
+    expect(buscar.mock.calls[0]?.[0]).toBe('/api/reunioes?plantaId=3&nivel=N2&limite=25&cursor=40');
   });
 
   it('chama o dashboard com a janela em dias', async () => {
@@ -57,7 +60,7 @@ describe('api', () => {
   it('nao quebra quando o proxy devolve HTML em vez de JSON', async () => {
     responder(502, '<html>Bad Gateway</html>');
 
-    await expect(api.listarPiaps({})).rejects.toMatchObject({
+    await expect(api.listarPiaps({}, {})).rejects.toMatchObject({
       status: 502,
       message: 'A API respondeu 502 sem mensagem de erro.',
     });
@@ -66,7 +69,7 @@ describe('api', () => {
   it('traduz falha de rede numa mensagem para o usuario', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
 
-    await expect(api.listarEscalonamentos({})).rejects.toMatchObject({
+    await expect(api.listarEscalonamentos({}, {})).rejects.toMatchObject({
       status: 0,
       message: 'Não foi possível falar com a API. Ela está no ar?',
     });

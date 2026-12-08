@@ -22,11 +22,12 @@ import { rotuloPrioridade, rotuloStatus } from '../lib/rotulos';
 const OPCOES_STATUS = comOpcaoTodos(OPCOES_DE_STATUS_DO_PIAP);
 const OPCOES_TOP3 = comOpcaoTodos(OPCOES_DE_TOP3);
 
-export function TelaPiaps({ filtro }: { filtro: FiltroPiaps; paginacao: Paginacao }) {
-  const consulta = usePiaps(filtro);
+export function TelaPiaps({ filtro, paginacao }: { filtro: FiltroPiaps; paginacao: Paginacao }) {
+  const consulta = usePiaps(filtro, paginacao);
+  const paginar = (destino: Paginacao) => navegar({ tela: 'piaps', filtro, paginacao: destino });
   const filtrar = (mudanca: Partial<FiltroPiaps>) =>
     navegar(
-      { tela: 'piaps', filtro: { ...filtro, ...mudanca }, paginacao: {} },
+      { tela: 'piaps', filtro: { ...filtro, ...mudanca }, paginacao: { limite: paginacao.limite } },
       { substituir: true },
     );
   const filtrado = filtro.status !== undefined || filtro.top3 !== undefined;
@@ -37,7 +38,7 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps; paginacao: Paginaca
         sobretitulo="Problema · Impacto · Ação imediata"
         titulo="PIAPS"
         pergunta="Quais anomalias do turno pedem prioridade, ida ao local ou suporte de outra área?"
-        medicao={consulta.isPlaceholderData ? undefined : consulta.data?.pages.at(-1)}
+        medicao={consulta.isPlaceholderData ? undefined : consulta.data}
       >
         <BarraDeFiltros
           aoLimpar={filtrado ? () => filtrar({ status: undefined, top3: undefined }) : undefined}
@@ -59,9 +60,11 @@ export function TelaPiaps({ filtro }: { filtro: FiltroPiaps; paginacao: Paginaca
 
       <ListaPaginada
         consulta={consulta}
+        paginacao={paginacao}
+        aoPaginar={paginar}
         rotuloCarregando="Carregando PIAPS"
         forma="registros"
-        substantivo={['PIAP exibido', 'PIAPS exibidos']}
+        substantivo={['PIAP', 'PIAPS']}
         vazio={
           <Vazio titulo="Nenhum PIAP com esses filtros">
             Troque o status ou o filtro de top 3.

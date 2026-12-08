@@ -12,6 +12,11 @@ import { montarQuery } from '../lib/query';
 
 const BASE = '/api';
 
+export interface PedidoDePagina {
+  limite?: number | undefined;
+  cursor?: number | undefined;
+}
+
 export class ErroApi extends Error {
   constructor(
     readonly status: number,
@@ -73,8 +78,8 @@ async function obter<T>(caminho: string, sinal?: AbortSignal): Promise<T> {
 }
 
 export const api = {
-  listarReunioes: (filtro: FiltroReunioes, cursor?: number, sinal?: AbortSignal) =>
-    obter<PaginaReunioes>(`/reunioes${montarQuery({ ...filtro, cursor })}`, sinal),
+  listarReunioes: (filtro: FiltroReunioes, pagina: PedidoDePagina, sinal?: AbortSignal) =>
+    obter<PaginaReunioes>(`/reunioes${montarQuery({ ...filtro, ...pagina })}`, sinal),
 
   resumoDaReuniao: (id: number, sinal?: AbortSignal) =>
     obter<ResumoReuniao>(`/reunioes/${id}/resumo`, sinal),
@@ -82,9 +87,13 @@ export const api = {
   dashboard: (plantaId: number, dias: number | undefined, sinal?: AbortSignal) =>
     obter<Dashboard>(`/dashboard/${plantaId}${montarQuery({ dias })}`, sinal),
 
-  listarPiaps: (filtro: FiltroPiaps, cursor?: number, sinal?: AbortSignal) =>
-    obter<PaginaPiaps>(`/piaps${montarQuery({ ...filtro, cursor })}`, sinal),
+  listarPiaps: (filtro: FiltroPiaps, pagina: PedidoDePagina, sinal?: AbortSignal) =>
+    obter<PaginaPiaps>(`/piaps${montarQuery({ ...filtro, ...pagina })}`, sinal),
 
-  listarEscalonamentos: (filtro: FiltroEscalonamentos, cursor?: number, sinal?: AbortSignal) =>
-    obter<PaginaEscalonamentos>(`/escalonamentos${montarQuery({ ...filtro, cursor })}`, sinal),
+  listarEscalonamentos: (
+    filtro: FiltroEscalonamentos,
+    pagina: PedidoDePagina,
+    sinal?: AbortSignal,
+  ) =>
+    obter<PaginaEscalonamentos>(`/escalonamentos${montarQuery({ ...filtro, ...pagina })}`, sinal),
 };

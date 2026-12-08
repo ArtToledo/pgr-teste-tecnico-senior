@@ -5,8 +5,7 @@
 .livro__cabecalho,
 .livro__linha {
   display: grid;
-  grid-template-columns:
-    56px minmax(200px, 1.8fr) 132px minmax(176px, 1.3fr) 88px 72px 104px 148px;
+  grid-template-columns: 56px minmax(200px, 1.8fr) 132px minmax(176px, 1.3fr) 88px 72px 104px 148px;
   grid-template-areas: 'nivel reuniao status crono presenca piaps planos alerta';
   column-gap: var(--e4);
 }

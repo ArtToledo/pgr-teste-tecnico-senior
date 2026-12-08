@@ -3,6 +3,7 @@ import { Trilho } from './components/Trilho';
 import { CabecaDaTela } from './components/CabecaDaTela';
 import { Vazio } from './components/Estados';
 import { Elo, useRota } from './lib/navegacao';
+import { numeroDaPagina } from './lib/paginacao';
 import { telaAtiva, type Rota } from './lib/rotas';
 import { TelaDashboard } from './telas/TelaDashboard';
 import { TelaEscalonamentos } from './telas/TelaEscalonamentos';
@@ -29,9 +30,12 @@ export function App() {
   const pagina = identidadeDaPagina(rota);
   const paginaAnterior = useRef(pagina);
 
+  const numero = 'paginacao' in rota ? numeroDaPagina(rota.paginacao) : 1;
+
   useEffect(() => {
-    document.title = `${TITULOS[rota.tela]} · Cadência CR Digital`;
-  }, [rota.tela]);
+    const pagina = numero > 1 ? ` · página ${String(numero)}` : '';
+    document.title = `${TITULOS[rota.tela]}${pagina} · Cadência CR Digital`;
+  }, [rota.tela, numero]);
 
   useEffect(() => {
     if (paginaAnterior.current === pagina) return;

@@ -23,14 +23,21 @@ const ELOS_DESENHADOS = 8;
 
 export function TelaEscalonamentos({
   filtro,
+  paginacao,
 }: {
   filtro: FiltroEscalonamentos;
   paginacao: Paginacao;
 }) {
-  const consulta = useEscalonamentos(filtro);
+  const consulta = useEscalonamentos(filtro, paginacao);
+  const paginar = (destino: Paginacao) =>
+    navegar({ tela: 'escalonamentos', filtro, paginacao: destino });
   const filtrar = (mudanca: Partial<FiltroEscalonamentos>) =>
     navegar(
-      { tela: 'escalonamentos', filtro: { ...filtro, ...mudanca }, paginacao: {} },
+      {
+        tela: 'escalonamentos',
+        filtro: { ...filtro, ...mudanca },
+        paginacao: { limite: paginacao.limite },
+      },
       { substituir: true },
     );
   const filtrado = filtro.nivelOrigem !== undefined || filtro.nivelDestino !== undefined;
@@ -41,7 +48,7 @@ export function TelaEscalonamentos({
         sobretitulo="Trilha N1 → N5"
         titulo="Escalonamentos"
         pergunta="Para qual nível cada problema subiu, em que compasso e por quê?"
-        medicao={consulta.isPlaceholderData ? undefined : consulta.data?.pages.at(-1)}
+        medicao={consulta.isPlaceholderData ? undefined : consulta.data}
       >
         <BarraDeFiltros
           aoLimpar={
@@ -67,9 +74,11 @@ export function TelaEscalonamentos({
 
       <ListaPaginada
         consulta={consulta}
+        paginacao={paginacao}
+        aoPaginar={paginar}
         rotuloCarregando="Carregando escalonamentos"
         forma="registros"
-        substantivo={['escalonamento exibido', 'escalonamentos exibidos']}
+        substantivo={['escalonamento', 'escalonamentos']}
         vazio={
           <Vazio titulo="Nenhum escalonamento com esses níveis">
             Troque a origem ou o destino.

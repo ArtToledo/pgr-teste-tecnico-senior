@@ -44,21 +44,6 @@
   color: var(--tinta-2);
 }
 
-.lista-paginada__contagem {
-  margin-bottom: var(--e2);
-}
-
-.lista-paginada__mais {
-  display: flex;
-  justify-content: center;
-  padding: var(--e5) 0;
-  border-bottom: var(--fio-fino);
-}
-
-.lista-paginada[aria-busy='true'] > :is(ul, .livro__cabecalho) {
-  opacity: 0.55;
-}
-
 .comentarios {
   display: grid;
 }
@@ -159,6 +144,16 @@
   }
 }
 
-:is(.dias, .registros, .eventos, .comentarios, .cadeia, .faixa, .carregando, .registro, .evento__motivo) {
+:is(
+  .dias,
+  .registros,
+  .eventos,
+  .comentarios,
+  .cadeia,
+  .faixa,
+  .carregando,
+  .registro,
+  .evento__motivo
+) {
   grid-template-columns: minmax(0, 1fr);
 }

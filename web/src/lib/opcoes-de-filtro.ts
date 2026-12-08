@@ -42,6 +42,13 @@ export const OPCOES_DE_JANELA: readonly OpcaoDeFiltro[] = [
   })),
 ];
 
+export const LIMITES_DE_PAGINA: readonly number[] = [10, 25, 50, 100];
+
+export const OPCOES_DE_LIMITE: readonly OpcaoDeFiltro[] = [
+  { valor: '', texto: 'Padrão da API' },
+  ...LIMITES_DE_PAGINA.map((limite) => ({ valor: String(limite), texto: String(limite) })),
+];
+
 export function lerOpcao<V extends string>(
   texto: string | null | undefined,
   opcoes: readonly OpcaoDeFiltro<V>[],

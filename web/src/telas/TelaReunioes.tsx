@@ -34,16 +34,26 @@ const COLUNAS = [
   ['alerta', 'Alerta'],
 ] as const;
 
-export function TelaReunioes({ filtro }: { filtro: FiltroReunioes; paginacao: Paginacao }) {
-  const consulta = useReunioes(filtro);
+export function TelaReunioes({
+  filtro,
+  paginacao,
+}: {
+  filtro: FiltroReunioes;
+  paginacao: Paginacao;
+}) {
+  const consulta = useReunioes(filtro, paginacao);
+  const paginar = (destino: Paginacao) => navegar({ tela: 'reunioes', filtro, paginacao: destino });
   const filtrar = (mudanca: Partial<FiltroReunioes>) =>
     navegar(
-      { tela: 'reunioes', filtro: { ...filtro, ...mudanca }, paginacao: {} },
+      {
+        tela: 'reunioes',
+        filtro: { ...filtro, ...mudanca },
+        paginacao: { limite: paginacao.limite },
+      },
       { substituir: true },
     );
   const filtrado = Object.values(filtro).some((valor) => valor !== undefined);
-  const paginas = consulta.data?.pages;
-  const primeira = paginas?.[0]?.itens[0];
+  const primeira = consulta.data?.itens[0];
   const nomeDaPlanta =
     filtro.plantaId !== undefined && primeira?.planta_id === filtro.plantaId
       ? (primeira.planta_nome ?? undefined)
@@ -55,7 +65,7 @@ export function TelaReunioes({ filtro }: { filtro: FiltroReunioes; paginacao: Pa
         sobretitulo="Livro de turno"
         titulo="Reuniões de rotina"
         pergunta="Quais rituais estouraram o tempo, deixaram plano vermelho ou subiram o alerta?"
-        medicao={consulta.isPlaceholderData ? undefined : paginas?.at(-1)}
+        medicao={consulta.isPlaceholderData ? undefined : consulta.data}
       >
         <BarraDeFiltros
           aoLimpar={
@@ -86,9 +96,11 @@ export function TelaReunioes({ filtro }: { filtro: FiltroReunioes; paginacao: Pa
 
       <ListaPaginada
         consulta={consulta}
+        paginacao={paginacao}
+        aoPaginar={paginar}
         rotuloCarregando="Carregando reuniões"
         forma="livro"
-        substantivo={['reunião no livro', 'reuniões no livro']}
+        substantivo={['reunião', 'reuniões']}
         cabecalho={
           <div className="livro__cabecalho" aria-hidden="true">
             {COLUNAS.map(([area, texto]) => (

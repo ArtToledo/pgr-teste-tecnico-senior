@@ -23,10 +23,13 @@ const paginacao = () => screen.getByRole('navigation', { name: 'Páginas de reun
 const botao = (nome: string) => within(paginacao()).getByRole('button', { name: nome });
 
 beforeEach(() => {
+  document.documentElement.dataset.tema = 'claro';
+  vi.stubGlobal('scrollTo', vi.fn());
   window.history.replaceState(null, '', '/');
 });
 
 afterEach(() => {
+  delete document.documentElement.dataset.tema;
   vi.unstubAllGlobals();
 });
 
@@ -243,7 +246,9 @@ describe('foco e anuncio ao trocar de pagina', () => {
     await screen.findByRole('link', { name: 'Reunião #10' });
 
     await waitFor(() =>
-      expect(screen.getByTestId('anuncio-da-pagina')).toHaveTextContent('Página 1 · reunião 1'),
+      expect(document.querySelector('.lista-paginada__anuncio')).toHaveTextContent(
+        'Página 1 · reunião 1',
+      ),
     );
   });
 

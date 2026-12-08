@@ -1,3 +1,6 @@
+import { lerInteiroPositivo } from './filtros';
+import { LIMITES_DE_PAGINA } from './opcoes-de-filtro';
+
 export interface Pagina {
   numero: number;
   cursor: number;
@@ -15,24 +18,65 @@ export interface FaixaDeItens {
   fim: number;
 }
 
-const naoFeito = (...argumentos: unknown[]): never => {
-  throw new Error(`nao implementado (${String(argumentos.length)} argumentos)`);
-};
+interface EstadoDaPagina {
+  anteriores: number[];
+  tamanho?: number;
+}
+
+function lerPilha(estado: unknown, numero: number): Pick<Pagina, 'anteriores' | 'tamanho'> {
+  if (typeof estado !== 'object' || estado === null) return { anteriores: [], tamanho: undefined };
+
+  const { anteriores, tamanho } = estado as Record<string, unknown>;
+  const pilhaValida =
+    Array.isArray(anteriores) &&
+    anteriores.length <= numero - 2 &&
+    anteriores.every((cursor) => Number.isSafeInteger(cursor) && (cursor as number) > 0);
+  const tamanhoValido = Number.isSafeInteger(tamanho) && (tamanho as number) > 0;
+
+  return {
+    anteriores: pilhaValida ? (anteriores as number[]) : [],
+    tamanho: tamanhoValido ? (tamanho as number) : undefined,
+  };
+}
+
+export function lerLimite(texto: string | null): number | undefined {
+  const limite = lerInteiroPositivo(texto);
+
+  return limite !== undefined && LIMITES_DE_PAGINA.includes(limite) ? limite : undefined;
+}
 
 export function lerPaginacao(busca: URLSearchParams, estado: unknown): Paginacao {
-  return naoFeito(busca, estado);
+  const numero = lerInteiroPositivo(busca.get('pagina'));
+  const cursor = lerInteiroPositivo(busca.get('cursor'));
+
+  return {
+    limite: lerLimite(busca.get('limite')),
+    pagina:
+      numero === undefined || numero < 2 || cursor === undefined
+        ? undefined
+        : { numero, cursor, ...lerPilha(estado, numero) },
+  };
 }
 
 export function parametrosDaPaginacao(paginacao: Paginacao): Record<string, number | undefined> {
-  return naoFeito(paginacao);
+  return {
+    limite: paginacao.limite,
+    pagina: paginacao.pagina?.numero,
+    cursor: paginacao.pagina?.cursor,
+  };
 }
 
-export function estadoDaPaginacao(paginacao: Paginacao): unknown {
-  return naoFeito(paginacao);
+export function estadoDaPaginacao(paginacao: Paginacao): EstadoDaPagina | null {
+  const { pagina } = paginacao;
+  if (pagina === undefined) return null;
+
+  return pagina.tamanho === undefined
+    ? { anteriores: [...pagina.anteriores] }
+    : { anteriores: [...pagina.anteriores], tamanho: pagina.tamanho };
 }
 
 export function numeroDaPagina(paginacao: Paginacao): number {
-  return naoFeito(paginacao);
+  return paginacao.pagina?.numero ?? 1;
 }
 
 export function proximaPagina(
@@ -40,15 +84,39 @@ export function proximaPagina(
   cursor: number,
   itensNaPagina: number,
 ): Paginacao {
-  return naoFeito(paginacao, cursor, itensNaPagina);
-}
+  const { pagina } = paginacao;
 
-export function paginaAnterior(paginacao: Paginacao): Paginacao {
-  return naoFeito(paginacao);
+  return {
+    limite: paginacao.limite,
+    pagina: {
+      numero: numeroDaPagina(paginacao) + 1,
+      cursor,
+      anteriores: pagina === undefined ? [] : [...pagina.anteriores, pagina.cursor],
+      tamanho: itensNaPagina,
+    },
+  };
 }
 
 export function anteriorVoltaAoInicio(paginacao: Paginacao): boolean {
-  return naoFeito(paginacao);
+  const { pagina } = paginacao;
+
+  return pagina !== undefined && pagina.numero > 2 && pagina.anteriores.length === 0;
+}
+
+export function paginaAnterior(paginacao: Paginacao): Paginacao {
+  const { pagina } = paginacao;
+  const cursor = pagina?.anteriores.at(-1);
+  if (pagina === undefined || cursor === undefined) return { limite: paginacao.limite };
+
+  return {
+    limite: paginacao.limite,
+    pagina: {
+      numero: pagina.numero - 1,
+      cursor,
+      anteriores: pagina.anteriores.slice(0, -1),
+      tamanho: pagina.tamanho,
+    },
+  };
 }
 
 export function faixaDeItens(
@@ -56,5 +124,16 @@ export function faixaDeItens(
   itensNaPagina: number,
   temProxima: boolean,
 ): FaixaDeItens | undefined {
-  return naoFeito(paginacao, itensNaPagina, temProxima);
+  if (itensNaPagina === 0) return undefined;
+
+  const numero = numeroDaPagina(paginacao);
+  const tamanho =
+    numero === 1
+      ? itensNaPagina
+      : (paginacao.limite ?? (temProxima ? itensNaPagina : paginacao.pagina?.tamanho));
+  if (tamanho === undefined) return undefined;
+
+  const inicio = (numero - 1) * tamanho + 1;
+
+  return { inicio, fim: inicio + itensNaPagina - 1 };
 }

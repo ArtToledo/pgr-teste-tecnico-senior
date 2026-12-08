@@ -293,7 +293,7 @@
   }
 
   .trilho__texto[data-curto]::after {
-    content: attr(data-curto) / "";
+    content: attr(data-curto) / '';
     font-size: 14px;
   }
 }

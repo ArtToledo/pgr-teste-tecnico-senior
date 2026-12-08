@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react';
-import { enderecoDe, lerRota, type Rota } from './rotas';
+import { enderecoDe, estadoDe, lerRota, type Rota } from './rotas';
 
 const EVENTO = 'cr:navegacao';
 
@@ -13,18 +13,29 @@ function inscrever(aoMudar: () => void): () => void {
   };
 }
 
+const SEPARADOR = '\n';
+
 function enderecoAtual(): string {
   return window.location.pathname + window.location.search;
 }
 
+function juntar(endereco: string, estado: unknown): string {
+  return `${endereco}${SEPARADOR}${JSON.stringify(estado ?? null)}`;
+}
+
+function instantaneo(): string {
+  return juntar(enderecoAtual(), window.history.state);
+}
+
 export function navegar(rota: Rota, { substituir = false } = {}): void {
   const destino = enderecoDe(rota);
-  if (destino === enderecoAtual()) return;
+  const estado = estadoDe(rota);
+  if (juntar(destino, estado) === instantaneo()) return;
 
   if (substituir) {
-    window.history.replaceState(null, '', destino);
+    window.history.replaceState(estado, '', destino);
   } else {
-    window.history.pushState(null, '', destino);
+    window.history.pushState(estado, '', destino);
     window.scrollTo({ top: 0 });
   }
 
@@ -32,13 +43,14 @@ export function navegar(rota: Rota, { substituir = false } = {}): void {
 }
 
 export function useRota(): Rota {
-  const endereco = useSyncExternalStore(inscrever, enderecoAtual);
+  const atual = useSyncExternalStore(inscrever, instantaneo);
 
   return useMemo(() => {
-    const url = new URL(endereco, window.location.origin);
+    const quebra = atual.indexOf(SEPARADOR);
+    const url = new URL(atual.slice(0, quebra), window.location.origin);
 
-    return lerRota(url.pathname, url.search);
-  }, [endereco]);
+    return lerRota(url.pathname, url.search, JSON.parse(atual.slice(quebra + 1)) as unknown);
+  }, [atual]);
 }
 
 type PropsElo = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { para: Rota };
