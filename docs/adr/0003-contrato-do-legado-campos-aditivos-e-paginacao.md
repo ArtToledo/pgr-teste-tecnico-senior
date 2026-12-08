@@ -65,6 +65,12 @@ desconhecido é ignorado.
   `id > cursor` entra no índice. Os planos com cursor no fim da tabela estão em
   [`planos.md`](../benchmark/planos.md). Em troca, não há "ir para a página 40":
   só a próxima.
+- O front pagina com o que o contrato oferece: "Anterior" e "Próxima", com
+  "Página N" sem "de M" e a faixa de itens só quando ela é conhecida. A página
+  atual vai para a URL (limite, número e cursor), e a pilha de cursores das
+  páginas já vistas fica no histórico do navegador, porque o keyset só anda
+  para a frente: voltar exige lembrar por onde se passou
+  ([ADR 11](0011-front-react-vite-e-proxy-nginx.md)).
 - A ordem é sempre `id ASC`, que é a do legado nas três listas. Uma ordenação
   diferente por cliente exigiria cursor composto.
 - As correções de comportamento, onde a API deliberadamente não segue o legado,
@@ -72,6 +78,14 @@ desconhecido é ignorado.
   cada uma com uma divergência declarada na suíte de paridade.
 
 ## Alternativas descartadas
+
+**Total com `COUNT` e salto de página com `OFFSET`, para o front ter páginas
+numeradas.** Daria "Página 3 de 40" e o salto para qualquer página. Custaria um
+`COUNT(*)` a mais por requisição, mudaria o significado de `total` (que no
+legado é o tamanho da página) ou exigiria um campo novo, e traria de volta o
+custo que cresce com o deslocamento e o item que pula ou repete quando uma linha
+entra entre duas páginas. O uso real das listas é ler o turno do começo e
+avançar; quem procura um item específico usa os filtros.
 
 **Contrato novo, versionado (`/v2`).** Permitiria limpar nomes e tipos. Obrigaria
 todo consumidor a migrar junto, que é justamente o que uma substituição de

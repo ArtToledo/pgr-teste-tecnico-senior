@@ -24,7 +24,7 @@ A marca está em [`docs/marca/`](docs/marca).
 
 | | |
 |---|---|
-| ![Livro de turno com as reuniões em linhas, cronômetro em régua e sinais de desvio](docs/telas/reunioes.png) | ![Ata da reunião com ficha, faixa de tempo por pilar e lista de chamada](docs/telas/ata-da-reuniao.png) |
+| ![Livro de turno com as reuniões em linhas, só os desvios sinalizados e a paginação anterior e próxima](docs/telas/reunioes.png) | ![Ata da reunião com ficha, faixa de tempo por pilar e lista de chamada](docs/telas/ata-da-reuniao.png) |
 | **Reuniões**: livro de turno; o que estourou o tempo ou deixou plano vermelho salta da lista. | **Ata**: ficha da reunião, tempo por pilar proporcional, chamada, indicadores, planos e PIAPS. |
 | ![Painel da planta no tema escuro, com a faixa de andon crítica e quatro mostradores](docs/telas/painel-da-planta-escuro.png) | ![PIAPS com Problema, Impacto e Ação imediata em colunas](docs/telas/piaps.png) |
 | **Painel da planta** (tema escuro): andon da saúde operacional e os quatro KPIs com a série da janela. | **PIAPS**: o método na tela, com a folha de verificação de Top 3, Go & See e Suporte. |
@@ -229,7 +229,7 @@ Jest o carrega por `require(esm)`, o que exige Node 24.9 ou superior.
 Front:
 
 ```bash
-cd web && npm ci && npm test        # Vitest: 9 arquivos, 81 testes
+cd web && npm ci && npm test        # Vitest: 11 arquivos, 129 testes
 cd web && npm run lint && npm run build
 ```
 

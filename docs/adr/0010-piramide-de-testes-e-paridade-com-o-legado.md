@@ -21,7 +21,7 @@ consegue ver.
 | unitário de aplicação | a resposta é montada certa, e cada filtro inválido vira o 400 do legado? | dublês em memória das portas e um medidor fixo | — |
 | integração | a consulta traz o que a porta promete, com o número de comandos dentro do teto? | Postgres 16 real (Testcontainers) | 7 suítes, 74 testes |
 | e2e | a API inteira responde com o status, o formato de erro e a paginação certos? | `AppModule` real com Fastify, por `app.inject` | 7 suítes, 57 testes |
-| front | as telas tratam carregamento, vazio, erro e paginação? | Vitest e Testing Library | 9 arquivos, 81 testes |
+| front | as telas tratam carregamento, vazio, erro e paginação? | Vitest e Testing Library | 11 arquivos, 129 testes |
 
 Os dois unitários somam 19 suítes e 466 testes. `npm test` roda unitário,
 integração e e2e: 597 testes em cerca de 49 segundos nesta máquina.

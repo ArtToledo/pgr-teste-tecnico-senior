@@ -49,8 +49,9 @@ que determinaram o desenho do serviço novo.
 | Migrations com baseline: `0_init` marcada como aplicada quando o banco veio dos scripts do enunciado | o fluxo do avaliador e o `docker compose up` do zero precisam dar no mesmo banco | coberto por teste de integração nos dois caminhos, no banco carregado pela metade e com dois migradores em paralelo | [7](docs/adr/0007-migrations-com-baseline-do-schema-do-enunciado.md) |
 | `/metrics` com histograma de duração e de comandos SQL por rota; Prometheus e Grafana provisionados | `consultas_sql` numa resposta é um ponto; o histograma mostra a regressão | seis painéis, rótulo de rota de baixa cardinalidade | [8](docs/adr/0008-observabilidade-com-prometheus-e-grafana.md) |
 | Sem cache de resposta nem Redis | a lentidão era N+1, pool e índice; com isso resolvido, a API responde em menos de 4 ms e não tem caminho de escrita para invalidar cache | p50 de 2,8 a 3,6 ms em concorrência 1 | [9](docs/adr/0009-sem-cache-de-resposta.md) |
-| Pirâmide de testes com dublês em memória, Postgres real no Testcontainers e paridade com o legado | o risco principal é divergir do legado sem perceber, e o teto de SQL só é visível com banco real | 597 testes na API, 81 no front, 253 na paridade | [10](docs/adr/0010-piramide-de-testes-e-paridade-com-o-legado.md) |
-| Front em React + Vite + TanStack Query, roteamento por hook, CSS com tokens, nginx sem root como proxy; nenhuma regra de domínio no navegador | cinco telas de leitura não pedem framework com servidor, o proxy dispensa CORS, e regra calculada em dois lugares diverge, como o semáforo do legado | 9 arquivos, 81 testes | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md) |
+| Pirâmide de testes com dublês em memória, Postgres real no Testcontainers e paridade com o legado | o risco principal é divergir do legado sem perceber, e o teto de SQL só é visível com banco real | 597 testes na API, 129 no front, 253 na paridade | [10](docs/adr/0010-piramide-de-testes-e-paridade-com-o-legado.md) |
+| Front em React + Vite + TanStack Query, roteamento por hook, CSS com tokens, nginx sem root como proxy; nenhuma regra de domínio no navegador | cinco telas de leitura não pedem framework com servidor, o proxy dispensa CORS, e regra calculada em dois lugares diverge, como o semáforo do legado | 11 arquivos, 129 testes | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md) |
+| Listas por páginas anterior/próxima sobre o cursor da API, com a página na URL e a pilha de cursores no histórico | sem total nem salto na API, "Página N" sem "de M" é o que se pode afirmar, e a URL reabre a mesma página ao recarregar ou compartilhar | 16 testes de tela e 19 da lógica de página, inclusive link colado, voltar do navegador e foco | [11](docs/adr/0011-front-react-vite-e-proxy-nginx.md), [3](docs/adr/0003-contrato-do-legado-campos-aditivos-e-paginacao.md) |
 | Identidade Cadência e sistema "cor é sinal": grafite sobre papel, cor só em estado, fontes auto-hospedadas, desenhos em SVG | quem lê a tela a três metros precisa achar o desvio, e com tudo colorido o desvio some no normal | contraste ≥ 4,5:1 em todo texto nos dois temas, sem rolagem horizontal em 390 px, CSP sem exceção | [12](docs/adr/0012-identidade-visual-e-sistema-de-design.md) |
 
 Resultado, em concorrência 1 (p50 em ms, legado → API): reuniões 398,1 → 3,3;
@@ -227,9 +228,12 @@ mudar regra de negócio sem pedido e sem dado que mostre o problema:
   - as medições agrupadas por dia, uma vez cada, em vez das 8 primeiras do dia
     repetidas em cada snapshot do mesmo dia, como o legado devolve (hoje o
     front agrupa por `periodo` e mostra a primeira ocorrência);
-  - o tempo esperado por nível que decide o `status_tempo`, para a régua do
-    cronômetro marcar o previsto (hoje ela é uma escala fixa de 60 minutos e
-    o estado vem só do `status_tempo`);
+  - o tempo esperado por nível que decide o `status_tempo`, para o cronômetro
+    poder mostrar o previsto ao lado do tempo (hoje ele mostra só o tempo e o
+    estado; a régua fixa de 60 minutos saiu porque sugeria uma meta que o front
+    não conhece);
+  - um total de registros por filtro, se um dia for pedido, para a paginação
+    dizer "de M" (hoje ela diz só "Página N" e a faixa de itens quando a sabe);
   - uma rota de plantas, para o seletor oferecer nomes em vez do número com
     passo (hoje o nome aparece só depois que a resposta o traz).
 - **Nenhum job do CI rodou em remoto.** O repositório não tem remoto

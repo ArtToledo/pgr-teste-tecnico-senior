@@ -17,13 +17,43 @@ apontado para ela.
 **React 18 + Vite + TypeScript estrito**, sem framework de aplicação por cima.
 O build é estático e o nginx o serve.
 
-**TanStack Query para o estado do servidor.** As três listas usam
-`useInfiniteQuery` com `proximo_cursor` como próximo parâmetro, então "carregar
-mais" é a paginação por keyset da API
-([ADR 3](0003-contrato-do-legado-campos-aditivos-e-paginacao.md)). Respostas
-ficam frescas por 30 segundos, sem refetch ao voltar o foco para a janela, e
-erro 4xx não é tentado de novo (só falha de rede ou 5xx, uma vez). Trocar de
-filtro mantém a página anterior na tela até a nova chegar.
+**TanStack Query para o estado do servidor.** Respostas ficam frescas por 30
+segundos, sem refetch ao voltar o foco para a janela, e erro 4xx não é tentado
+de novo (só falha de rede ou 5xx, uma vez). Trocar de filtro ou de página mantém
+a página anterior na tela (`keepPreviousData`) até a nova chegar, sem piscar o
+esqueleto.
+
+**Listas por páginas, anterior e próxima.** A API pagina por keyset
+([ADR 3](0003-contrato-do-legado-campos-aditivos-e-paginacao.md)): aceita
+`limite` e `cursor`, devolve `proximo_cursor` e não tem total nem salto. As três
+listas mostram uma página por vez, com "Anterior", "Página N" (sem "de M",
+porque o total não existe) e "Próxima". Cada página é uma consulta própria,
+chaveada por filtro, limite e cursor, e a seguinte é pré-buscada quando há
+`proximo_cursor`, então "Próxima" costuma abrir sem espera.
+
+- **Na URL** ficam `limite`, `pagina` e `cursor` da página atual, depois dos
+  filtros: é o mínimo para recarregar e compartilhar o link reabrindo a mesma
+  página. Número sem cursor, cursor sem número ou limite fora das opções é
+  ignorado e a tela abre na página 1, como qualquer filtro inválido.
+- **No estado do histórico** (`history.state`) fica a pilha dos cursores das
+  páginas visitadas antes desta e o tamanho de uma página cheia. "Anterior"
+  desempilha. A pilha sobrevive ao recarregar, mas não viaja no link: num link
+  colado, "Anterior" vira "Início" e volta à página 1, em vez de inventar um
+  cursor. A partir daí, cada página percorrida entra na pilha de novo.
+- **Voltar e avançar do navegador** percorrem as páginas, porque cada troca
+  é um `pushState`. Mudar filtro ou itens por página substitui a entrada e
+  volta à página 1, mantendo o tamanho escolhido.
+- **Faixa de itens** ("reuniões 13–24") só quando é conhecida: na página 1, numa
+  página cheia, com limite escolhido ou com o tamanho guardado ao avançar.
+  Numa última página curta aberta por link colado, a tela diz só quantos itens
+  a página tem.
+- **Itens por página**: "Padrão da API" (não envia `limite`), 10, 25, 50 e
+  100, declarados em `opcoes-de-filtro.ts`.
+- Os controles ficam no rodapé da lista e, com seis itens ou mais, também no
+  topo; os botões usam `aria-disabled` no início e no fim (e enquanto a página
+  nova carrega), para não tirar o foco de quem acabou de apertá-los.
+- Sem atalho de teclado: as setas e `Alt+←` já são do navegador e do leitor de
+  tela, e nenhuma tecla livre seria natural.
 
 **O front não reaplica regra de domínio.** Semáforo, meta, efetivo, tendência,
 saúde, presença e prioridade chegam calculados pela API e são só exibidos. As
@@ -53,7 +83,7 @@ escuro, com escolha guardada pelo usuário. O tema guardado é aplicado antes da
 primeira pintura por `/tema.js`, um script externo e não inline, porque a CSP
 só permite script da própria origem. A identidade visual, a paleta em que a
 cor é reservada para estado, a tipografia auto-hospedada e os desenhos em SVG
-(régua do cronômetro, faixa de pilares, escada de níveis) estão no
+(faixa de pilares, escada de níveis, símbolo de nível) estão no
 [ADR 12](0012-identidade-visual-e-sistema-de-design.md). O gráfico do painel
 continua SVG feito à mão em pequenos múltiplos, um por KPI, porque OEE (perto
 de 80%) e as perdas (perto de 5%) não cabem num eixo só.
@@ -71,8 +101,10 @@ falha com dados já na tela, aparece um aviso com "Tentar novamente" e os dados
 da última consulta que deu certo continuam visíveis. Id 0 no contrato (o legado
 usa 0 para referência ausente) aparece como "não informado", sem link.
 
-**Foco gerenciado.** "Carregar mais" leva o foco para o primeiro item novo da
-lista; "Limpar filtros" devolve o foco ao primeiro campo do formulário.
+**Foco gerenciado.** Trocar de página pelos controles leva o foco ao título da
+lista ("Página 2 · reuniões 13–24"), que diz onde se está; voltar do navegador
+não mexe no foco e anuncia a página por uma região status. "Limpar filtros"
+devolve o foco ao primeiro campo do formulário.
 
 **nginx como proxy, em vez de CORS.** A imagem final é
 `nginxinc/nginx-unprivileged` com versão fixa (`1.27.5-alpine`), sem root,
@@ -104,8 +136,9 @@ script ou estilo inline, `frame-ancestors 'none'`).
   faltam estão nas pendências do [`DECISOES.md`](../../DECISOES.md#pendências-conhecidas).
 - Vitest com Testing Library cobre formatação, rotas, a leitura dos dados do
   painel, o foco, o cliente HTTP, as telas com estados de erro, vazio, falha
-  de atualização e paginação, e os primitivos do sistema visual: 9 arquivos,
-  81 testes.
+  de atualização e paginação (pilha de cursores, URL, link colado, voltar do
+  navegador, volta à página 1 ao filtrar, última página, foco), e os primitivos
+  do sistema visual: 11 arquivos, 129 testes.
 - Sem rota de plantas na API, o filtro de planta é um campo numérico validado
   (inteiro a partir de 1), com botões e setas de passo, e mostra o nome da
   planta que a própria resposta trouxe (o `planta` do painel, o `planta_nome`
@@ -113,6 +146,19 @@ script ou estilo inline, `frame-ancestors 'none'`).
   inexistente mostra o 404 da própria API.
 
 ## Alternativas descartadas
+
+**"Carregar mais" com `useInfiniteQuery`.** Foi a primeira versão. A lista
+crescia sem fim, a URL não dizia onde se estava (recarregar voltava ao começo)
+e, depois de algumas cargas, o mostrador de consulta e o foco ficavam presos à
+última página buscada. Página por página dá um endereço para cada trecho.
+
+**Páginas numeradas com salto.** Exigiriam o total e o deslocamento, que a API
+não tem e não vai ter (ADR 3). Calcular no front buscando todas as páginas
+seria pior do que a lista que cresce.
+
+**Pilha de cursores na URL.** Faria "Anterior" funcionar até num link colado,
+mas o endereço cresceria um id por página e levaria um histórico de navegação
+que não é de quem recebe o link.
 
 **Next.js ou outro framework com servidor.** Renderização no servidor e
 roteamento por arquivo não resolvem nada aqui: são cinco telas de leitura sem
