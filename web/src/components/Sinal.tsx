@@ -43,6 +43,10 @@ export function Sinal({ rotulo, contexto }: Props) {
   );
 }
 
+export function SinalDeDesvio({ rotulo, contexto }: Props): never {
+  throw new Error(`nao implementado: ${rotulo.texto} ${String(contexto)}`);
+}
+
 export function Marcador({ children }: { children: string }) {
   return <span className="marcador">{children}</span>;
 }

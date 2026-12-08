@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { rotuloNivelAlerta, rotuloSemaforo, rotuloStatusTempo } from '../lib/rotulos';
 import { CampoPlanta } from './Campos';
-import { ESCALA_DA_REGUA_SEGUNDOS, ReguaDeTempo, fracaoDaRegua } from './Cronometro';
+import { Cronometro } from './Cronometro';
 import { EscadaDeNiveis, papelNaEscada } from './Escada';
-import { segmentosDaFaixa } from './FaixaDePilares';
+import { FaixaDePilares, rotuloQueCabe, segmentosDaFaixa, sigla } from './FaixaDePilares';
 import { IndicadorDeNivel, posicaoDoNivel } from './Marca';
-import { Sinal, Verificacao } from './Sinal';
+import { Sinal, SinalDeDesvio, Verificacao } from './Sinal';
 import { Trilho } from './Trilho';
 
 afterEach(() => {
@@ -61,24 +61,50 @@ describe('IndicadorDeNivel', () => {
   });
 });
 
-describe('ReguaDeTempo', () => {
-  it('cobre uma hora: no limite enche, e um segundo acima marca que passou da regua', () => {
-    expect(fracaoDaRegua(ESCALA_DA_REGUA_SEGUNDOS / 2)).toBe(0.5);
-    expect(fracaoDaRegua(-10)).toBe(0);
-
-    const { container, rerender } = render(
-      <ReguaDeTempo segundos={ESCALA_DA_REGUA_SEGUNDOS} tom="neutro" />,
+describe('SinalDeDesvio', () => {
+  it('o estado esperado vira um traco discreto e o texto fica para o leitor de tela', () => {
+    const { container } = render(
+      <SinalDeDesvio rotulo={rotuloNivelAlerta('NORMAL')} contexto="Alerta" />,
     );
-    const regua = container.querySelector('.regua');
-    expect(regua).toHaveAttribute('data-passou', 'false');
-    expect(container.querySelector('.regua__tempo')).toHaveAttribute('width', '100.00%');
 
-    rerender(<ReguaDeTempo segundos={ESCALA_DA_REGUA_SEGUNDOS + 1} tom="critico" />);
-    expect(regua).toHaveAttribute('data-passou', 'true');
-    expect(container.querySelector('.regua__tempo')).toHaveAttribute('width', '100.00%');
+    expect(screen.getByText('Alerta: Alerta normal')).toHaveClass('visually-hidden');
+    expect(container.querySelector('.sinal')).toHaveAttribute('data-esperado', 'true');
+    expect(container.querySelector('.glifo')).toBeNull();
+  });
+
+  it('o desvio aparece com glifo e texto', () => {
+    const { container } = render(
+      <SinalDeDesvio rotulo={rotuloNivelAlerta('ALTO')} contexto="Alerta" />,
+    );
+
+    expect(screen.getByText('Alerta alto')).not.toHaveClass('visually-hidden');
+    expect(container.querySelector('.glifo')).not.toBeNull();
+  });
+
+  it('codigo desconhecido nao e tratado como esperado', () => {
+    render(<SinalDeDesvio rotulo={rotuloNivelAlerta('CRITICO_NOVO')} />);
+
+    expect(screen.getByText('Critico novo')).not.toHaveClass('visually-hidden');
   });
 });
 
+describe('Cronometro', () => {
+  it('mostra so o tempo e o estado, sem regua que sugira uma meta', () => {
+    const { container } = render(
+      <Cronometro segundos={3601} estado={rotuloStatusTempo('ESTOURO_CRITICO')} />,
+    );
+
+    expect(container.querySelector('svg.regua')).toBeNull();
+    expect(screen.getByText('1:00:01')).toBeInTheDocument();
+    expect(screen.getByText('Estouro crítico')).not.toHaveClass('visually-hidden');
+  });
+
+  it('no prazo fica so o tempo na tela, e o estado vai para o leitor de tela', () => {
+    render(<Cronometro segundos={600} estado={rotuloStatusTempo('NO_PRAZO')} />);
+
+    expect(screen.getByText('Tempo: No prazo')).toHaveClass('visually-hidden');
+  });
+});
 describe('segmentosDaFaixa', () => {
   const pilares = [
     { pilar_id: 2, descricao: 'Qualidade', ordem: 2, timer_segundos: 300, observacao: '' },
@@ -102,6 +128,41 @@ describe('segmentosDaFaixa', () => {
   it('nao divide por zero quando nenhum pilar foi cronometrado', () => {
     const zerados = pilares.map((pilar) => ({ ...pilar, timer_segundos: 0 }));
     expect(segmentosDaFaixa(zerados, '').every((s) => s.largura === 0)).toBe(true);
+  });
+});
+
+describe('rotulos da faixa de pilares', () => {
+  it('escreve o nome quando cabe, a sigla quando so ela cabe, e o numero no limite', () => {
+    expect(rotuloQueCabe('Segurança', 1, 200)).toEqual({ tipo: 'nome', texto: 'Segurança' });
+    expect(rotuloQueCabe('Segurança', 1, 56)).toEqual({ tipo: 'sigla', texto: 'SEG' });
+    expect(rotuloQueCabe('Segurança', 1, 24)).toEqual({ tipo: 'numero', texto: '1' });
+    expect(rotuloQueCabe('Segurança', 1, 10)).toEqual({ tipo: 'nenhum', texto: '' });
+  });
+
+  it('sem a largura medida, mostra so o numero', () => {
+    expect(rotuloQueCabe('Segurança', 3, undefined)).toEqual({ tipo: 'numero', texto: '3' });
+  });
+
+  it('sigla de nome composto usa as iniciais das palavras', () => {
+    expect(sigla('Meio Ambiente')).toBe('MA');
+    expect(sigla('Gente')).toBe('GEN');
+    expect(sigla('Saúde e Segurança')).toBe('SS');
+  });
+
+  it('todo segmento tem titulo com numero, nome e tempo, e legenda ligada pelo numero', () => {
+    const { container } = render(
+      <FaixaDePilares
+        pilares={[
+          { pilar_id: 1, descricao: 'Segurança', ordem: 1, timer_segundos: 96, observacao: '' },
+          { pilar_id: 2, descricao: 'Gente', ordem: 2, timer_segundos: 324, observacao: '' },
+        ]}
+        maisDemorado="Gente"
+      />,
+    );
+
+    expect(
+      [...container.querySelectorAll('.faixa__segmento title')].map((t) => t.textContent),
+    ).toEqual(['1 · Segurança · 01:36', '2 · Gente · 05:24 · mais demorado']);
   });
 });
 
@@ -197,6 +258,23 @@ describe('Trilho', () => {
     await userEvent.click(tema);
     expect(tema).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.dataset.tema).toBe('escuro');
+  });
+
+  it('a legenda dos sinais abre e fecha por um botao, e Esc devolve o foco a ele', async () => {
+    render(<Trilho ativa={undefined} />);
+    const botao = screen.getByRole('button', { name: 'Legenda dos sinais' });
+    const legenda = screen.getByRole('region', { name: 'Legenda dos sinais' });
+    expect(botao).toHaveAttribute('aria-expanded', 'false');
+    expect(botao).toHaveAttribute('aria-controls', legenda.id);
+    expect(legenda).toHaveAttribute('data-aberta', 'false');
+
+    await userEvent.click(botao);
+    expect(botao).toHaveAttribute('aria-expanded', 'true');
+    expect(legenda).toHaveAttribute('data-aberta', 'true');
+
+    await userEvent.keyboard('{Escape}');
+    expect(botao).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(botao);
   });
 
   it('assina a marca com o nome do modulo', () => {

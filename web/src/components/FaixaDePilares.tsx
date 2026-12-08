@@ -28,6 +28,23 @@ export function segmentosDaFaixa(
   });
 }
 
+export interface RotuloDoSegmento {
+  tipo: 'nome' | 'sigla' | 'numero' | 'nenhum';
+  texto: string;
+}
+
+export function sigla(descricao: string): string {
+  throw new Error(`nao implementado: ${descricao}`);
+}
+
+export function rotuloQueCabe(
+  descricao: string,
+  ordem: number,
+  larguraPx: number | undefined,
+): RotuloDoSegmento {
+  throw new Error(`nao implementado: ${descricao} ${String(ordem)} ${String(larguraPx)}`);
+}
+
 const LARGURA_MINIMA_DO_NOME = 11;
 
 export function FaixaDePilares({

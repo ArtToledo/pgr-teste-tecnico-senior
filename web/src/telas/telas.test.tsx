@@ -178,6 +178,93 @@ describe('livro de turno', () => {
   });
 });
 
+describe('o normal fica em silencio no livro', () => {
+  it('alerta normal, no prazo e concluida nao repetem texto na linha, mas o leitor de tela ouve', async () => {
+    respostas([
+      200,
+      umaPaginaDeReunioes({
+        itens: [
+          umaReuniao({ status: 'CONCLUIDA', status_tempo: 'NO_PRAZO', nivel_alerta: 'NORMAL' }),
+        ],
+      }),
+    ]);
+
+    comConsultas(<TelaReunioes filtro={{}} paginacao={{}} />);
+
+    const linha = (await screen.findByRole('link', { name: 'Reunião #10' })).closest(
+      'li',
+    ) as HTMLElement;
+    for (const texto of ['Alerta: Alerta normal', 'Tempo: No prazo', 'Status: Concluída']) {
+      expect(within(linha).getByText(texto)).toHaveClass('visually-hidden');
+    }
+    expect(linha.querySelector('.regua')).toBeNull();
+  });
+
+  it('o desvio aparece com glifo e texto', async () => {
+    respostas([
+      200,
+      umaPaginaDeReunioes({
+        itens: [
+          umaReuniao({
+            status: 'CANCELADA',
+            status_tempo: 'ESTOURO_CRITICO',
+            nivel_alerta: 'ALTO',
+          }),
+        ],
+      }),
+    ]);
+
+    comConsultas(<TelaReunioes filtro={{}} paginacao={{}} />);
+
+    const linha = (await screen.findByRole('link', { name: 'Reunião #10' })).closest(
+      'li',
+    ) as HTMLElement;
+    for (const texto of ['Alerta alto', 'Estouro crítico', 'Cancelada']) {
+      expect(within(linha).getByText(texto)).not.toHaveClass('visually-hidden');
+    }
+  });
+});
+
+describe('tabelas empilham no celular', () => {
+  it('cada celula leva o rotulo da coluna para aparecer como rotulo: valor', async () => {
+    respostas([
+      200,
+      umResumo({
+        indicadores: [
+          {
+            id: 1,
+            indicador_id: 1,
+            nome: 'Delay',
+            unidade: '%',
+            periodo: '2026-03-03',
+            real: 9,
+            acumulado: 8,
+            override_valor: null,
+            valor_efetivo: 9,
+            origem: 'TELEMETRIA',
+            semaforo: 'VERMELHO',
+            meta: 8,
+            tipo_periodo: 'DIA',
+          },
+        ],
+      }),
+    ]);
+
+    comConsultas(<TelaResumo reuniaoId={10} />);
+
+    const tabela = await screen.findByRole('table');
+    const cabecalhos = within(tabela)
+      .getAllByRole('columnheader')
+      .map((celula) => celula.textContent);
+    const linha = within(tabela).getAllByRole('row')[1] as HTMLElement;
+    const rotulos = [...linha.querySelectorAll('th, td')].map((celula) =>
+      celula.getAttribute('data-rotulo'),
+    );
+    expect(rotulos).toEqual(cabecalhos);
+    expect(tabela).toHaveClass('tabela--empilhavel');
+  });
+});
+
 describe('andon do painel', () => {
   it('a faixa de saude mostra o estado que a API calculou, com texto e tom', async () => {
     respostas([200, umDashboard()]);
