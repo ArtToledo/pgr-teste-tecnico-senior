@@ -83,7 +83,11 @@ escondido só da vista, então o leitor de tela ouve "Alerta: Alerta normal". S�
 o desvio (atenção, crítico, cancelada, em andamento, agendada) aparece com glifo
 e texto. Código desconhecido nunca é tratado como esperado. Na linha empilhada
 do celular, onde não há cabeçalho de coluna, a célula só com o esperado some da
-vista: um traço solto ali não diria de quê.
+vista: um traço solto ali não diria de quê. No desktop, status e alerta dividem uma
+coluna só, na ponta da linha, com o cabeçalho "Status / Alerta" empilhado: uma
+reunião sem desvio mostra um único traço, e o que estiver em desvio aparece no
+lugar dele. Duas colunas quase sempre de traços eram espaço morto que empurrava
+os números para longe do cronômetro.
 
 **Instrumentos, não enfeites.** O cronômetro é o tempo em mono tabular e, ao
 lado, o estado do `status_tempo`. A primeira versão tinha uma régua fixa de 60
