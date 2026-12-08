@@ -1,3 +1,4 @@
+import type { Paginacao } from '../lib/paginacao';
 import type { FiltroPiaps, Piap } from '../api/contrato';
 import { CabecaDaTela } from '../components/CabecaDaTela';
 import { BarraDeFiltros, Selecao } from '../components/Campos';
@@ -21,10 +22,13 @@ import { rotuloPrioridade, rotuloStatus } from '../lib/rotulos';
 const OPCOES_STATUS = comOpcaoTodos(OPCOES_DE_STATUS_DO_PIAP);
 const OPCOES_TOP3 = comOpcaoTodos(OPCOES_DE_TOP3);
 
-export function TelaPiaps({ filtro }: { filtro: FiltroPiaps }) {
+export function TelaPiaps({ filtro }: { filtro: FiltroPiaps; paginacao: Paginacao }) {
   const consulta = usePiaps(filtro);
   const filtrar = (mudanca: Partial<FiltroPiaps>) =>
-    navegar({ tela: 'piaps', filtro: { ...filtro, ...mudanca } }, { substituir: true });
+    navegar(
+      { tela: 'piaps', filtro: { ...filtro, ...mudanca }, paginacao: {} },
+      { substituir: true },
+    );
   const filtrado = filtro.status !== undefined || filtro.top3 !== undefined;
 
   return (

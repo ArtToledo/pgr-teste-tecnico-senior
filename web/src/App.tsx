@@ -55,15 +55,15 @@ export function App() {
 function Tela({ rota }: { rota: Rota }) {
   switch (rota.tela) {
     case 'reunioes':
-      return <TelaReunioes filtro={rota.filtro} />;
+      return <TelaReunioes filtro={rota.filtro} paginacao={rota.paginacao} />;
     case 'resumo':
       return <TelaResumo reuniaoId={rota.reuniaoId} />;
     case 'dashboard':
       return <TelaDashboard plantaId={rota.plantaId} dias={rota.dias} />;
     case 'piaps':
-      return <TelaPiaps filtro={rota.filtro} />;
+      return <TelaPiaps filtro={rota.filtro} paginacao={rota.paginacao} />;
     case 'escalonamentos':
-      return <TelaEscalonamentos filtro={rota.filtro} />;
+      return <TelaEscalonamentos filtro={rota.filtro} paginacao={rota.paginacao} />;
     case 'inexistente':
       return (
         <>
@@ -74,7 +74,9 @@ function Tela({ rota }: { rota: Rota }) {
           />
           <Vazio titulo="Nada neste endereço">
             Nada em <code>{rota.caminho}</code>.{' '}
-            <Elo para={{ tela: 'reunioes', filtro: {} }}>Voltar ao livro de reuniões</Elo>
+            <Elo para={{ tela: 'reunioes', filtro: {}, paginacao: {} }}>
+              Voltar ao livro de reuniões
+            </Elo>
           </Vazio>
         </>
       );

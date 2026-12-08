@@ -7,7 +7,7 @@ import {
   lerOpcao,
 } from './opcoes-de-filtro';
 import { montarQuery } from './query';
-import { enderecoDe, lerRota, type Rota } from './rotas';
+import { enderecoDe, estadoDe, lerRota, type Rota } from './rotas';
 
 describe('filtros', () => {
   it('aceita so inteiro positivo como id', () => {
@@ -60,6 +60,7 @@ describe('rotas', () => {
     expect(lerRota('/', '')).toEqual({
       tela: 'reunioes',
       filtro: { plantaId: undefined, nivel: undefined, turno: undefined },
+      paginacao: {},
     });
   });
 
@@ -67,6 +68,7 @@ describe('rotas', () => {
     expect(lerRota('/reunioes', '?plantaId=abc&nivel=n2&turno=a')).toEqual({
       tela: 'reunioes',
       filtro: { plantaId: undefined, nivel: 'N2', turno: 'A' },
+      paginacao: {},
     });
   });
 
@@ -88,18 +90,50 @@ describe('rotas', () => {
   });
 
   it.each<Rota>([
-    { tela: 'reunioes', filtro: { plantaId: 3, nivel: 'N1', turno: 'C' } },
+    { tela: 'reunioes', filtro: { plantaId: 3, nivel: 'N1', turno: 'C' }, paginacao: {} },
+    {
+      tela: 'reunioes',
+      filtro: { nivel: 'N2' },
+      paginacao: { limite: 25, pagina: { numero: 3, cursor: 50, anteriores: [25], tamanho: 25 } },
+    },
     { tela: 'resumo', reuniaoId: 10 },
     { tela: 'dashboard', plantaId: 2, dias: 30 },
-    { tela: 'piaps', filtro: { status: 'ABERTO', top3: true } },
-    { tela: 'escalonamentos', filtro: { nivelOrigem: 'N2', nivelDestino: 'N4' } },
-  ])('ida e volta entre rota e endereco preserva $tela', (rota) => {
+    {
+      tela: 'piaps',
+      filtro: { status: 'ABERTO', top3: true },
+      paginacao: { pagina: { numero: 2, cursor: 12, anteriores: [], tamanho: 12 } },
+    },
+    {
+      tela: 'escalonamentos',
+      filtro: { nivelOrigem: 'N2', nivelDestino: 'N4' },
+      paginacao: { limite: 10 },
+    },
+  ])('ida e volta entre rota, endereco e historico preserva $tela', (rota) => {
     const url = new URL(enderecoDe(rota), 'http://local');
 
-    expect(lerRota(url.pathname, url.search)).toEqual(rota);
+    expect(lerRota(url.pathname, url.search, estadoDe(rota))).toEqual(rota);
   });
 
   it('sem janela escolhida, a URL nao leva dias e a API decide o padrao', () => {
     expect(enderecoDe({ tela: 'dashboard', plantaId: 1, dias: undefined })).toBe('/dashboard/1');
+  });
+});
+
+describe('pagina na URL', () => {
+  it('a pagina vem depois dos filtros, e mudar filtro sem pagina volta ao inicio', () => {
+    expect(
+      enderecoDe({
+        tela: 'reunioes',
+        filtro: { plantaId: 2 },
+        paginacao: { limite: 25, pagina: { numero: 2, cursor: 25, anteriores: [], tamanho: 25 } },
+      }),
+    ).toBe('/reunioes?plantaId=2&limite=25&pagina=2&cursor=25');
+    expect(
+      enderecoDe({ tela: 'reunioes', filtro: { plantaId: 3 }, paginacao: { limite: 25 } }),
+    ).toBe('/reunioes?plantaId=3&limite=25');
+  });
+
+  it('telas sem lista nao guardam nada no historico', () => {
+    expect(estadoDe({ tela: 'resumo', reuniaoId: 1 })).toBeNull();
   });
 });

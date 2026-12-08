@@ -1,3 +1,4 @@
+import type { Paginacao } from '../lib/paginacao';
 import type { Escalonamento, FiltroEscalonamentos } from '../api/contrato';
 import { CabecaDaTela } from '../components/CabecaDaTela';
 import { BarraDeFiltros, Selecao } from '../components/Campos';
@@ -20,10 +21,18 @@ import { rotuloStatus, rotuloTipoMovimento } from '../lib/rotulos';
 const OPCOES_NIVEL = comOpcaoTodos(OPCOES_DE_NIVEL);
 const ELOS_DESENHADOS = 8;
 
-export function TelaEscalonamentos({ filtro }: { filtro: FiltroEscalonamentos }) {
+export function TelaEscalonamentos({
+  filtro,
+}: {
+  filtro: FiltroEscalonamentos;
+  paginacao: Paginacao;
+}) {
   const consulta = useEscalonamentos(filtro);
   const filtrar = (mudanca: Partial<FiltroEscalonamentos>) =>
-    navegar({ tela: 'escalonamentos', filtro: { ...filtro, ...mudanca } }, { substituir: true });
+    navegar(
+      { tela: 'escalonamentos', filtro: { ...filtro, ...mudanca }, paginacao: {} },
+      { substituir: true },
+    );
   const filtrado = filtro.nivelOrigem !== undefined || filtro.nivelDestino !== undefined;
 
   return (

@@ -28,7 +28,7 @@ import {
 import { Elo } from '../lib/navegacao';
 import { rotuloSemaforo, rotuloStatus, textoDoPeriodo } from '../lib/rotulos';
 
-const VOLTAR = { tela: 'reunioes', filtro: {} } as const;
+const VOLTAR = { tela: 'reunioes', filtro: {}, paginacao: {} } as const;
 
 export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
   const consulta = useResumoDaReuniao(reuniaoId);

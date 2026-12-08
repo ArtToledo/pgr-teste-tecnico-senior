@@ -1,3 +1,4 @@
+import type { Paginacao } from '../lib/paginacao';
 import type { ReactNode } from 'react';
 import type { FiltroReunioes, ReuniaoListada } from '../api/contrato';
 import { CabecaDaTela } from '../components/CabecaDaTela';
@@ -33,10 +34,13 @@ const COLUNAS = [
   ['alerta', 'Alerta'],
 ] as const;
 
-export function TelaReunioes({ filtro }: { filtro: FiltroReunioes }) {
+export function TelaReunioes({ filtro }: { filtro: FiltroReunioes; paginacao: Paginacao }) {
   const consulta = useReunioes(filtro);
   const filtrar = (mudanca: Partial<FiltroReunioes>) =>
-    navegar({ tela: 'reunioes', filtro: { ...filtro, ...mudanca } }, { substituir: true });
+    navegar(
+      { tela: 'reunioes', filtro: { ...filtro, ...mudanca }, paginacao: {} },
+      { substituir: true },
+    );
   const filtrado = Object.values(filtro).some((valor) => valor !== undefined);
   const paginas = consulta.data?.pages;
   const primeira = paginas?.[0]?.itens[0];

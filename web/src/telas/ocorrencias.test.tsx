@@ -13,7 +13,7 @@ describe('TelaPiaps', () => {
   it('liga o PIAP a reuniao quando a API informa o id', async () => {
     respostas([200, umaPagina([umPiap({ reuniao_id: 2 })])]);
 
-    comConsultas(<TelaPiaps filtro={{}} />);
+    comConsultas(<TelaPiaps filtro={{}} paginacao={{}} />);
 
     expect(await screen.findByRole('link', { name: 'Reunião #2' })).toHaveAttribute(
       'href',
@@ -24,7 +24,7 @@ describe('TelaPiaps', () => {
   it('nao gera link nem numero quando a API manda 0 no lugar de reuniao e planta nulas', async () => {
     respostas([200, umaPagina([umPiap({ reuniao_id: 0, planta_id: 0 })])]);
 
-    comConsultas(<TelaPiaps filtro={{}} />);
+    comConsultas(<TelaPiaps filtro={{}} paginacao={{}} />);
 
     expect(await screen.findByText('Reunião não informada')).toBeInTheDocument();
     expect(screen.getByText('Planta não informada')).toBeInTheDocument();
@@ -45,7 +45,7 @@ describe('TelaEscalonamentos', () => {
       ]),
     ]);
 
-    comConsultas(<TelaEscalonamentos filtro={{}} />);
+    comConsultas(<TelaEscalonamentos filtro={{}} paginacao={{}} />);
 
     expect(await screen.findByText('PIAP não informado')).toBeInTheDocument();
     expect(screen.getByText(/Planta não informada/)).toBeInTheDocument();

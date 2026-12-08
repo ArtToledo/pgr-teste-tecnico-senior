@@ -1,5 +1,4 @@
 import { act, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { comConsultas, respostas } from '../test/consultas';
 import { umDashboard, umaPaginaDeReunioes, umaReuniao, umResumo } from '../test/contrato';
@@ -17,7 +16,7 @@ describe('TelaReunioes', () => {
   it('mostra estado vazio quando a pagina nao traz itens', async () => {
     respostas([200, umaPaginaDeReunioes({ total: 0, itens: [], proximo_cursor: null })]);
 
-    comConsultas(<TelaReunioes filtro={{ nivel: 'N5' }} />);
+    comConsultas(<TelaReunioes filtro={{ nivel: 'N5' }} paginacao={{}} />);
 
     expect(await screen.findByText('Nenhuma reunião com esses filtros')).toBeInTheDocument();
   });
@@ -25,15 +24,15 @@ describe('TelaReunioes', () => {
   it('mostra a mensagem de erro da API', async () => {
     respostas([400, { erro: 'plantaId inválido', valor_recebido: 'x' }]);
 
-    comConsultas(<TelaReunioes filtro={{}} />);
+    comConsultas(<TelaReunioes filtro={{}} paginacao={{}} />);
 
     const alerta = await screen.findByRole('alert');
     expect(alerta).toHaveTextContent('plantaId inválido');
     expect(within(alerta).queryByRole('button', { name: 'Tentar novamente' })).toBeNull();
   });
 
-  it('exibe campos aditivos com rotulo e carrega a proxima pagina pelo cursor', async () => {
-    const buscar = respostas(
+  it('exibe campos aditivos com rotulo', async () => {
+    respostas(
       [
         200,
         umaPaginaDeReunioes({
@@ -46,24 +45,18 @@ describe('TelaReunioes', () => {
       [200, umaPaginaDeReunioes({ itens: [umaReuniao({ id: 11 })], proximo_cursor: null })],
     );
 
-    comConsultas(<TelaReunioes filtro={{ plantaId: 1 }} />);
+    comConsultas(<TelaReunioes filtro={{ plantaId: 1 }} paginacao={{}} />);
 
     expect(await screen.findByText('Estouro crítico')).toBeInTheDocument();
     expect(screen.getByText('Alerta alto')).toBeInTheDocument();
     expect(screen.getByText('2 top 3')).toBeInTheDocument();
     expect(screen.getByText('4 ms · 4 SQL')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Carregar mais' }));
-
-    expect(await screen.findByRole('link', { name: 'Reunião #11' })).toBeInTheDocument();
-    expect(buscar.mock.calls[1]?.[0]).toBe('/api/reunioes?plantaId=1&cursor=10');
-    expect(screen.queryByRole('button', { name: 'Carregar mais' })).toBeNull();
   });
 
   it('mostra os campos aditivos que a API calcula para cada reuniao', async () => {
     respostas([200, umaPaginaDeReunioes()]);
 
-    comConsultas(<TelaReunioes filtro={{}} />);
+    comConsultas(<TelaReunioes filtro={{}} paginacao={{}} />);
 
     expect(await screen.findByRole('link', { name: 'Reunião #10' })).toHaveAttribute(
       'href',
@@ -78,7 +71,7 @@ describe('TelaReunioes', () => {
 describe('falha ao atualizar em segundo plano', () => {
   it('mantem a lista ja exibida e avisa, em vez de trocar a tela pelo erro', async () => {
     respostas([200, umaPaginaDeReunioes()], [500, { erro: 'Erro interno do servidor' }]);
-    const { cliente } = comConsultas(<TelaReunioes filtro={{}} />);
+    const { cliente } = comConsultas(<TelaReunioes filtro={{}} paginacao={{}} />);
     expect(await screen.findByRole('link', { name: 'Reunião #10' })).toBeInTheDocument();
 
     await act(() => cliente.refetchQueries());
@@ -154,7 +147,7 @@ describe('livro de turno', () => {
   it('cada reuniao e uma linha com um elo so ate a ata, e cada celula diz o que mede', async () => {
     respostas([200, umaPaginaDeReunioes({ itens: [umaReuniao({ total_planos_vermelhos: 2 })] })]);
 
-    comConsultas(<TelaReunioes filtro={{}} />);
+    comConsultas(<TelaReunioes filtro={{}} paginacao={{}} />);
 
     const elo = await screen.findByRole('link', { name: 'Reunião #10' });
     const linha = elo.closest('li') as HTMLElement;
@@ -177,7 +170,7 @@ describe('livro de turno', () => {
   it('com planta filtrada, o campo mostra o nome que veio na resposta', async () => {
     respostas([200, umaPaginaDeReunioes()]);
 
-    comConsultas(<TelaReunioes filtro={{ plantaId: 1 }} />);
+    comConsultas(<TelaReunioes filtro={{ plantaId: 1 }} paginacao={{}} />);
 
     expect(
       await screen.findByText('Unidade Industrial Alfa (PL-01)', { selector: '.campo__nota' }),

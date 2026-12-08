@@ -6,21 +6,27 @@ import {
   OPCOES_DE_TURNO,
   lerOpcao,
 } from './opcoes-de-filtro';
+import {
+  estadoDaPaginacao,
+  lerPaginacao,
+  parametrosDaPaginacao,
+  type Paginacao,
+} from './paginacao';
 import { montarQuery } from './query';
 
 export const PLANTA_PADRAO = 1;
 
 export type Rota =
-  | { tela: 'reunioes'; filtro: FiltroReunioes }
+  | { tela: 'reunioes'; filtro: FiltroReunioes; paginacao: Paginacao }
   | { tela: 'resumo'; reuniaoId: number }
   | { tela: 'dashboard'; plantaId: number; dias: number | undefined }
-  | { tela: 'piaps'; filtro: FiltroPiaps }
-  | { tela: 'escalonamentos'; filtro: FiltroEscalonamentos }
+  | { tela: 'piaps'; filtro: FiltroPiaps; paginacao: Paginacao }
+  | { tela: 'escalonamentos'; filtro: FiltroEscalonamentos; paginacao: Paginacao }
   | { tela: 'inexistente'; caminho: string };
 
 export type Tela = Exclude<Rota['tela'], 'inexistente' | 'resumo'>;
 
-export function lerRota(caminho: string, busca: string): Rota {
+export function lerRota(caminho: string, busca: string, estado: unknown = null): Rota {
   const partes = caminho.split('/').filter((parte) => parte !== '');
   const query = new URLSearchParams(busca);
   const [primeira, segunda, ...resto] = partes;
@@ -35,6 +41,7 @@ export function lerRota(caminho: string, busca: string): Rota {
         nivel: lerOpcao(query.get('nivel'), OPCOES_DE_NIVEL),
         turno: lerOpcao(query.get('turno'), OPCOES_DE_TURNO),
       },
+      paginacao: lerPaginacao(query, estado),
     };
   }
 
@@ -62,6 +69,7 @@ export function lerRota(caminho: string, busca: string): Rota {
         status: lerOpcao(query.get('status'), OPCOES_DE_STATUS_DO_PIAP),
         top3: lerSimNao(query.get('top3')),
       },
+      paginacao: lerPaginacao(query, estado),
     };
   }
 
@@ -72,6 +80,7 @@ export function lerRota(caminho: string, busca: string): Rota {
         nivelOrigem: lerOpcao(query.get('nivelOrigem'), OPCOES_DE_NIVEL),
         nivelDestino: lerOpcao(query.get('nivelDestino'), OPCOES_DE_NIVEL),
       },
+      paginacao: lerPaginacao(query, estado),
     };
   }
 
@@ -81,18 +90,24 @@ export function lerRota(caminho: string, busca: string): Rota {
 export function enderecoDe(rota: Rota): string {
   switch (rota.tela) {
     case 'reunioes':
-      return `/reunioes${montarQuery({ ...rota.filtro })}`;
+      return `/reunioes${montarQuery({ ...rota.filtro, ...parametrosDaPaginacao(rota.paginacao) })}`;
     case 'resumo':
       return `/reunioes/${rota.reuniaoId}`;
     case 'dashboard':
       return `/dashboard/${rota.plantaId}${montarQuery({ dias: rota.dias })}`;
     case 'piaps':
-      return `/piaps${montarQuery({ ...rota.filtro })}`;
+      return `/piaps${montarQuery({ ...rota.filtro, ...parametrosDaPaginacao(rota.paginacao) })}`;
     case 'escalonamentos':
-      return `/escalonamentos${montarQuery({ ...rota.filtro })}`;
+      return `/escalonamentos${montarQuery({ ...rota.filtro, ...parametrosDaPaginacao(rota.paginacao) })}`;
     case 'inexistente':
       return rota.caminho;
   }
+}
+
+export function estadoDe(rota: Rota): unknown {
+  return rota.tela === 'reunioes' || rota.tela === 'piaps' || rota.tela === 'escalonamentos'
+    ? estadoDaPaginacao(rota.paginacao)
+    : null;
 }
 
 export function telaAtiva(rota: Rota): Tela | undefined {

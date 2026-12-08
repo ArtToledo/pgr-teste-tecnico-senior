@@ -4,7 +4,7 @@ import { useTema } from '../lib/tema';
 import { Logotipo } from './Marca';
 import { Glifo } from './Sinal';
 
-const INICIO: Rota = { tela: 'reunioes', filtro: {} };
+const INICIO: Rota = { tela: 'reunioes', filtro: {}, paginacao: {} };
 
 const ABAS: readonly { tela: Tela; texto: string; curto?: string; destino: Rota }[] = [
   { tela: 'reunioes', texto: 'Reuniões', destino: INICIO },
@@ -14,11 +14,11 @@ const ABAS: readonly { tela: Tela; texto: string; curto?: string; destino: Rota 
     curto: 'Painel',
     destino: { tela: 'dashboard', plantaId: PLANTA_PADRAO, dias: undefined },
   },
-  { tela: 'piaps', texto: 'PIAPS', destino: { tela: 'piaps', filtro: {} } },
+  { tela: 'piaps', texto: 'PIAPS', destino: { tela: 'piaps', filtro: {}, paginacao: {} } },
   {
     tela: 'escalonamentos',
     texto: 'Escalonamentos',
-    destino: { tela: 'escalonamentos', filtro: {} },
+    destino: { tela: 'escalonamentos', filtro: {}, paginacao: {} },
   },
 ];
 
