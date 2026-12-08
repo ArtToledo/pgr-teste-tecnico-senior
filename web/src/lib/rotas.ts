@@ -16,9 +16,14 @@ import { montarQuery } from './query';
 
 export const PLANTA_PADRAO = 1;
 
+export interface ListaDeReunioes {
+  filtro: FiltroReunioes;
+  paginacao: Paginacao;
+}
+
 export type Rota =
-  | { tela: 'reunioes'; filtro: FiltroReunioes; paginacao: Paginacao }
-  | { tela: 'resumo'; reuniaoId: number }
+  | ({ tela: 'reunioes' } & ListaDeReunioes)
+  | { tela: 'resumo'; reuniaoId: number; origem?: ListaDeReunioes | undefined }
   | { tela: 'dashboard'; plantaId: number; dias: number | undefined }
   | { tela: 'piaps'; filtro: FiltroPiaps; paginacao: Paginacao }
   | { tela: 'escalonamentos'; filtro: FiltroEscalonamentos; paginacao: Paginacao }
@@ -50,7 +55,7 @@ export function lerRota(caminho: string, busca: string, estado: unknown = null):
 
     return reuniaoId === undefined
       ? { tela: 'inexistente', caminho }
-      : { tela: 'resumo', reuniaoId };
+      : { tela: 'resumo', reuniaoId, origem: lerOrigem(estado) };
   }
 
   if (primeira === 'dashboard') {
@@ -87,6 +92,21 @@ export function lerRota(caminho: string, busca: string, estado: unknown = null):
   return { tela: 'inexistente', caminho };
 }
 
+function lerOrigem(estado: unknown): ListaDeReunioes | undefined {
+  if (typeof estado !== 'object' || estado === null) return undefined;
+
+  const { origem } = estado as Record<string, unknown>;
+  if (typeof origem !== 'object' || origem === null) return undefined;
+
+  const { endereco, estado: estadoDaOrigem } = origem as Record<string, unknown>;
+  if (typeof endereco !== 'string' || !endereco.startsWith('/')) return undefined;
+
+  const url = new URL(endereco, 'http://origem');
+  const rota = lerRota(url.pathname, url.search, estadoDaOrigem);
+
+  return rota.tela === 'reunioes' ? { filtro: rota.filtro, paginacao: rota.paginacao } : undefined;
+}
+
 export function enderecoDe(rota: Rota): string {
   switch (rota.tela) {
     case 'reunioes':
@@ -105,6 +125,13 @@ export function enderecoDe(rota: Rota): string {
 }
 
 export function estadoDe(rota: Rota): unknown {
+  if (rota.tela === 'resumo') {
+    if (rota.origem === undefined) return null;
+    const lista: Rota = { tela: 'reunioes', ...rota.origem };
+
+    return { origem: { endereco: enderecoDe(lista), estado: estadoDe(lista) } };
+  }
+
   return rota.tela === 'reunioes' || rota.tela === 'piaps' || rota.tela === 'escalonamentos'
     ? estadoDaPaginacao(rota.paginacao)
     : null;

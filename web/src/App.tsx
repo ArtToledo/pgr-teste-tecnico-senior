@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Trilho } from './components/Trilho';
 import { CabecaDaTela } from './components/CabecaDaTela';
 import { Vazio } from './components/Estados';
-import { Elo, useRota } from './lib/navegacao';
+import { Elo, navegar, useRota } from './lib/navegacao';
 import { numeroDaPagina } from './lib/paginacao';
 import { telaAtiva, type Rota } from './lib/rotas';
 import { TelaDashboard } from './telas/TelaDashboard';
@@ -38,6 +38,10 @@ export function App() {
   }, [rota.tela, numero]);
 
   useEffect(() => {
+    if (rota.tela !== 'inexistente') navegar(rota, { substituir: true });
+  }, [rota]);
+
+  useEffect(() => {
     if (paginaAnterior.current === pagina) return;
     paginaAnterior.current = pagina;
     conteudo.current?.focus();
@@ -61,7 +65,7 @@ function Tela({ rota }: { rota: Rota }) {
     case 'reunioes':
       return <TelaReunioes filtro={rota.filtro} paginacao={rota.paginacao} />;
     case 'resumo':
-      return <TelaResumo reuniaoId={rota.reuniaoId} />;
+      return <TelaResumo reuniaoId={rota.reuniaoId} origem={rota.origem} />;
     case 'dashboard':
       return <TelaDashboard plantaId={rota.plantaId} dias={rota.dias} />;
     case 'piaps':

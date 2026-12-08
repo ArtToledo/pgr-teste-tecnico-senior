@@ -119,6 +119,10 @@ export function paginaAnterior(paginacao: Paginacao): Paginacao {
   };
 }
 
+function pilhaCoerente(pagina: Pagina): boolean {
+  return pagina.tamanho !== undefined && pagina.anteriores.length === pagina.numero - 2;
+}
+
 export function faixaDeItens(
   paginacao: Paginacao,
   itensNaPagina: number,
@@ -126,14 +130,14 @@ export function faixaDeItens(
 ): FaixaDeItens | undefined {
   if (itensNaPagina === 0) return undefined;
 
-  const numero = numeroDaPagina(paginacao);
-  const tamanho =
-    numero === 1
-      ? itensNaPagina
-      : (paginacao.limite ?? (temProxima ? itensNaPagina : paginacao.pagina?.tamanho));
+  const { pagina } = paginacao;
+  if (pagina === undefined) return { inicio: 1, fim: itensNaPagina };
+  if (!pilhaCoerente(pagina)) return undefined;
+
+  const tamanho = paginacao.limite ?? (temProxima ? itensNaPagina : pagina.tamanho);
   if (tamanho === undefined) return undefined;
 
-  const inicio = (numero - 1) * tamanho + 1;
+  const inicio = (pagina.numero - 1) * tamanho + 1;
 
   return { inicio, fim: inicio + itensNaPagina - 1 };
 }

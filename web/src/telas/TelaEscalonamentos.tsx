@@ -32,14 +32,11 @@ export function TelaEscalonamentos({
   const paginar = (destino: Paginacao) =>
     navegar({ tela: 'escalonamentos', filtro, paginacao: destino });
   const filtrar = (mudanca: Partial<FiltroEscalonamentos>) =>
-    navegar(
-      {
-        tela: 'escalonamentos',
-        filtro: { ...filtro, ...mudanca },
-        paginacao: { limite: paginacao.limite },
-      },
-      { substituir: true },
-    );
+    navegar({
+      tela: 'escalonamentos',
+      filtro: { ...filtro, ...mudanca },
+      paginacao: { limite: paginacao.limite },
+    });
   const filtrado = filtro.nivelOrigem !== undefined || filtro.nivelDestino !== undefined;
 
   return (

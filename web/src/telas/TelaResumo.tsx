@@ -26,16 +26,23 @@ import {
   textoOuVazio,
 } from '../lib/formatar';
 import { Elo } from '../lib/navegacao';
+import type { ListaDeReunioes } from '../lib/rotas';
 import { rotuloSemaforo, rotuloStatus, textoDoPeriodo } from '../lib/rotulos';
 
-const VOLTAR = { tela: 'reunioes', filtro: {}, paginacao: {} } as const;
+const LIVRO_SEM_FILTRO: ListaDeReunioes = { filtro: {}, paginacao: {} };
 
-export function TelaResumo({ reuniaoId }: { reuniaoId: number }) {
+export function TelaResumo({
+  reuniaoId,
+  origem = LIVRO_SEM_FILTRO,
+}: {
+  reuniaoId: number;
+  origem?: ListaDeReunioes | undefined;
+}) {
   const consulta = useResumoDaReuniao(reuniaoId);
 
   return (
     <>
-      <Elo para={VOLTAR} className="voltar">
+      <Elo para={{ tela: 'reunioes', ...origem }} className="voltar">
         <span aria-hidden="true">←</span> Livro de reuniões
       </Elo>
       {consulta.isPending ? (

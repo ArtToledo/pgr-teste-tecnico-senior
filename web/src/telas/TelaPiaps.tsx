@@ -26,10 +26,11 @@ export function TelaPiaps({ filtro, paginacao }: { filtro: FiltroPiaps; paginaca
   const consulta = usePiaps(filtro, paginacao);
   const paginar = (destino: Paginacao) => navegar({ tela: 'piaps', filtro, paginacao: destino });
   const filtrar = (mudanca: Partial<FiltroPiaps>) =>
-    navegar(
-      { tela: 'piaps', filtro: { ...filtro, ...mudanca }, paginacao: { limite: paginacao.limite } },
-      { substituir: true },
-    );
+    navegar({
+      tela: 'piaps',
+      filtro: { ...filtro, ...mudanca },
+      paginacao: { limite: paginacao.limite },
+    });
   const filtrado = filtro.status !== undefined || filtro.top3 !== undefined;
 
   return (

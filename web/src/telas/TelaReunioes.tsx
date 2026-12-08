@@ -18,6 +18,7 @@ import {
   textoOuVazio,
 } from '../lib/formatar';
 import { Elo, navegar } from '../lib/navegacao';
+import type { ListaDeReunioes } from '../lib/rotas';
 import { rotuloNivelAlerta, rotuloStatus, rotuloStatusTempo } from '../lib/rotulos';
 
 const OPCOES_NIVEL = comOpcaoTodos(OPCOES_DE_NIVEL);
@@ -43,21 +44,21 @@ export function TelaReunioes({
 }) {
   const consulta = useReunioes(filtro, paginacao);
   const paginar = (destino: Paginacao) => navegar({ tela: 'reunioes', filtro, paginacao: destino });
-  const filtrar = (mudanca: Partial<FiltroReunioes>) =>
+  const filtrar = (mudanca: Partial<FiltroReunioes>, { substituir = false } = {}) =>
     navegar(
       {
         tela: 'reunioes',
         filtro: { ...filtro, ...mudanca },
         paginacao: { limite: paginacao.limite },
       },
-      { substituir: true },
+      { substituir },
     );
   const filtrado = Object.values(filtro).some((valor) => valor !== undefined);
-  const primeira = consulta.data?.itens[0];
-  const nomeDaPlanta =
-    filtro.plantaId !== undefined && primeira?.planta_id === filtro.plantaId
-      ? (primeira.planta_nome ?? undefined)
-      : undefined;
+  const nomeDaPlanta = notaDaPlanta(
+    filtro.plantaId,
+    paginacao,
+    consulta.isPlaceholderData ? undefined : consulta.data?.itens,
+  );
 
   return (
     <>
@@ -77,7 +78,7 @@ export function TelaReunioes({
           <CampoPlanta
             valor={filtro.plantaId}
             nomeResolvido={nomeDaPlanta}
-            aoMudar={(plantaId) => filtrar({ plantaId })}
+            aoMudar={(plantaId, digitado) => filtrar({ plantaId }, { substituir: digitado })}
           />
           <Selecao
             rotulo="Nível"
@@ -118,10 +119,27 @@ export function TelaReunioes({
         classeDaLista="livro"
         classeDoItem="livro__linha"
       >
-        {(reuniao) => <LinhaDaReuniao reuniao={reuniao} />}
+        {(reuniao) => <LinhaDaReuniao reuniao={reuniao} origem={{ filtro, paginacao }} />}
       </ListaPaginada>
     </>
   );
+}
+
+function notaDaPlanta(
+  plantaId: number | undefined,
+  paginacao: Paginacao,
+  itens: readonly ReuniaoListada[] | undefined,
+): string | undefined {
+  if (plantaId === undefined || itens === undefined) return undefined;
+
+  const primeira = itens[0];
+  if (primeira === undefined) {
+    return paginacao.pagina === undefined
+      ? `Planta #${plantaId} · nenhum registro nesta lista`
+      : undefined;
+  }
+
+  return primeira.planta_id === plantaId ? (primeira.planta_nome ?? undefined) : undefined;
 }
 
 function Celula({
@@ -141,7 +159,7 @@ function Celula({
   );
 }
 
-function LinhaDaReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
+function LinhaDaReuniao({ reuniao, origem }: { reuniao: ReuniaoListada; origem: ListaDeReunioes }) {
   const vermelhos = reuniao.total_planos_vermelhos;
 
   return (
@@ -153,7 +171,7 @@ function LinhaDaReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
       <div className="livro__celula livro__celula--reuniao">
         <p className="livro__planta">{textoOuVazio(reuniao.planta_nome)}</p>
         <p className="livro__quando dado">
-          <Elo para={{ tela: 'resumo', reuniaoId: reuniao.id }} className="livro__elo">
+          <Elo para={{ tela: 'resumo', reuniaoId: reuniao.id, origem }} className="livro__elo">
             <span className="visually-hidden">Reunião </span>#{reuniao.id}
           </Elo>
           <span aria-hidden="true"> · </span>

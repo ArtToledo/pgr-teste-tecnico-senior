@@ -1,11 +1,13 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { lerInteiroPositivo } from '../lib/filtros';
+
+const ATRASO_DA_DIGITACAO_MS = 300;
 
 interface PropsCampoPlanta {
   valor: number | undefined;
   obrigatorio?: boolean;
   nomeResolvido?: string | undefined;
-  aoMudar: (plantaId: number | undefined) => void;
+  aoMudar: (plantaId: number | undefined, digitado: boolean) => void;
 }
 
 export function CampoPlanta({
@@ -27,22 +29,41 @@ export function CampoPlanta({
   const lido = lerInteiroPositivo(rascunho);
   const invalido = vazio ? obrigatorio : lido === undefined;
 
+  const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cancelarEspera = () => {
+    clearTimeout(espera.current);
+    espera.current = undefined;
+  };
+
   const confirmar = (novo: number | undefined) => {
+    cancelarEspera();
     setRascunho(novo === undefined ? '' : String(novo));
     if (novo !== valor) {
       setValorConfirmado(novo);
-      aoMudar(novo);
+      aoMudar(novo, false);
     }
   };
 
-  const aoDigitar = (texto: string) => {
-    setRascunho(texto);
+  const aceitarDigitado = (texto: string) => {
+    cancelarEspera();
     const novo = texto.trim() === '' ? undefined : lerInteiroPositivo(texto);
     const aceitavel = texto.trim() === '' ? !obrigatorio : novo !== undefined;
     if (aceitavel && novo !== valor) {
       setValorConfirmado(novo);
-      aoMudar(novo);
+      aoMudar(novo, true);
     }
+  };
+
+  const ultimoAceite = useRef(aceitarDigitado);
+  useEffect(() => {
+    ultimoAceite.current = aceitarDigitado;
+  });
+  useEffect(() => () => clearTimeout(espera.current), []);
+
+  const aoDigitar = (texto: string) => {
+    setRascunho(texto);
+    clearTimeout(espera.current);
+    espera.current = setTimeout(() => ultimoAceite.current(texto), ATRASO_DA_DIGITACAO_MS);
   };
 
   const base = lido ?? valor;
@@ -50,7 +71,9 @@ export function CampoPlanta({
   const proxima = base === undefined ? 1 : base + 1;
 
   const aoTeclar = (evento: KeyboardEvent<HTMLInputElement>) => {
-    if (evento.key === 'ArrowUp') {
+    if (evento.key === 'Enter') {
+      aceitarDigitado(rascunho);
+    } else if (evento.key === 'ArrowUp') {
       evento.preventDefault();
       confirmar(proxima);
     } else if (evento.key === 'ArrowDown' && anterior !== undefined) {
@@ -86,6 +109,7 @@ export function CampoPlanta({
           aria-describedby={descricao}
           onChange={(evento) => aoDigitar(evento.target.value)}
           onKeyDown={aoTeclar}
+          onBlur={() => aceitarDigitado(rascunho)}
         />
         <button
           type="button"

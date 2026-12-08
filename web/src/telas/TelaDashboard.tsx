@@ -28,8 +28,10 @@ import { rotuloSaude, rotuloSemaforo, rotuloTendencia, textoDoPeriodo } from '..
 
 export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: number | undefined }) {
   const consulta = useDashboard(plantaId, dias);
-  const ir = (mudanca: { plantaId?: number; dias?: number | undefined }) =>
-    navegar({ tela: 'dashboard', plantaId, dias, ...mudanca }, { substituir: true });
+  const ir = (
+    mudanca: { plantaId?: number; dias?: number | undefined },
+    { substituir = false } = {},
+  ) => navegar({ tela: 'dashboard', plantaId, dias, ...mudanca }, { substituir });
   const atual = consulta.isPlaceholderData ? undefined : consulta.data;
 
   return (
@@ -55,8 +57,8 @@ export function TelaDashboard({ plantaId, dias }: { plantaId: number; dias: numb
             nomeResolvido={
               atual === undefined ? undefined : `${atual.planta.codigo} · ${atual.planta.nome}`
             }
-            aoMudar={(novo) => {
-              if (novo !== undefined) ir({ plantaId: novo });
+            aoMudar={(novo, digitado) => {
+              if (novo !== undefined) ir({ plantaId: novo }, { substituir: digitado });
             }}
           />
           <Selecao
