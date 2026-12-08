@@ -19,6 +19,7 @@ export interface Rotulo {
   texto: string;
   tom: Tom;
   glifo: Glifo;
+  esperado: boolean;
 }
 
 const GLIFO_DO_TOM: Readonly<Record<Tom, Glifo>> = {
@@ -29,7 +30,11 @@ const GLIFO_DO_TOM: Readonly<Record<Tom, Glifo>> = {
 };
 
 function sinal(texto: string, tom: Tom, glifo: Glifo = GLIFO_DO_TOM[tom]): Rotulo {
-  return { texto, tom, glifo };
+  return { texto, tom, glifo, esperado: false };
+}
+
+function esperado(rotulo: Rotulo): Rotulo {
+  return { ...rotulo, esperado: true };
 }
 
 type Mapa = Readonly<Record<string, Rotulo>>;
@@ -45,14 +50,14 @@ const SEMAFORO: Mapa = {
 };
 
 const STATUS_TEMPO: Mapa = {
-  NO_PRAZO: sinal('No prazo', 'neutro', 'visto'),
+  NO_PRAZO: esperado(sinal('No prazo', 'neutro', 'visto')),
   MUITO_CURTA: sinal('Muito curta', 'atencao'),
   ACIMA_DO_PREVISTO: sinal('Acima do previsto', 'atencao'),
   ESTOURO_CRITICO: sinal('Estouro crítico', 'critico'),
 };
 
 const NIVEL_ALERTA: Mapa = {
-  NORMAL: sinal('Alerta normal', 'neutro'),
+  NORMAL: esperado(sinal('Alerta normal', 'neutro')),
   MODERADO: sinal('Alerta moderado', 'atencao'),
   ALTO: sinal('Alerta alto', 'critico'),
 };
@@ -87,7 +92,7 @@ const TENDENCIA: Mapa = {
 };
 
 const STATUS: Mapa = {
-  CONCLUIDA: sinal('Concluída', 'neutro', 'visto'),
+  CONCLUIDA: esperado(sinal('Concluída', 'neutro', 'visto')),
   CONCLUIDO: sinal('Concluído', 'neutro', 'visto'),
   EM_ANDAMENTO: sinal('Em andamento', 'neutro', 'andamento'),
   AGENDADA: sinal('Agendada', 'neutro', 'agenda'),

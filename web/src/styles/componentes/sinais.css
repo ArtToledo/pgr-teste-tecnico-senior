@@ -119,47 +119,23 @@
   stroke: var(--papel);
 }
 
-.regua {
+.sinal--esperado {
+  min-height: 18px;
+}
+
+.sinal__traco {
   display: block;
-  width: 100%;
-  height: 12px;
-  overflow: visible;
-}
-
-.regua__trilha {
-  fill: var(--vazio-grafico);
-}
-
-.regua__marca {
-  fill: var(--apagado);
-}
-
-.regua__tempo,
-.regua__estouro {
-  fill: var(--tinta-2);
-}
-
-.regua[data-tom='atencao'] .regua__tempo,
-.regua[data-tom='atencao'] .regua__estouro {
-  fill: var(--atencao);
-}
-
-.regua[data-tom='critico'] .regua__tempo,
-.regua[data-tom='critico'] .regua__estouro {
-  fill: var(--critico);
+  width: 12px;
+  height: 2px;
+  background: var(--apagado);
 }
 
 .cronometro {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.cronometro__leitura {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--e2);
+  flex-wrap: wrap;
+  gap: 2px var(--e3);
+  min-width: 0;
 }
 
 .cronometro__valor {

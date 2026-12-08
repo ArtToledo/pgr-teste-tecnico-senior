@@ -1,4 +1,5 @@
 .tabela-rolavel {
+  container: tabela / inline-size;
   position: relative;
   overflow-x: auto;
   max-width: 100%;
@@ -85,4 +86,120 @@
 
 .tabela tr:has(+ .tabela__anexo) > * {
   border-bottom: 0;
+}
+
+@container tabela (max-width: 719px) {
+  .tabela--empilhavel,
+  .tabela--empilhavel tbody,
+  .tabela--empilhavel tr,
+  .tabela--empilhavel th,
+  .tabela--empilhavel td {
+    display: block;
+  }
+
+  .tabela--empilhavel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .tabela--empilhavel tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--e5);
+    padding: var(--e3) 0;
+    border-bottom: var(--fio-fino);
+  }
+
+  .tabela--empilhavel tbody th,
+  .tabela--empilhavel .tabela__anexo td {
+    grid-column: 1 / -1;
+  }
+
+  .tabela--empilhavel tbody tr:first-child {
+    border-top: 1.5px solid var(--tinta);
+  }
+
+  .tabela--empilhavel tbody tr:hover {
+    background: none;
+  }
+
+  .tabela--empilhavel tbody th,
+  .tabela--empilhavel td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .tabela--empilhavel tbody th {
+    padding-bottom: var(--e2);
+    font-size: 15px;
+    white-space: normal;
+  }
+
+  .tabela--empilhavel tbody th .tabela__nota {
+    display: inline;
+    margin-left: var(--e2);
+  }
+
+  .tabela--empilhavel td {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--e2);
+    padding: 3px 0;
+    text-align: right;
+  }
+
+  .tabela--empilhavel td::before {
+    content: attr(data-rotulo) / '';
+    flex: none;
+    margin-right: auto;
+    padding-right: var(--e4);
+    font: var(--t-rotulo);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinta-2);
+    text-align: left;
+  }
+
+  .tabela--empilhavel td .tabela__nota {
+    display: inline;
+  }
+
+  .tabela--empilhavel .tabela__texto {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .tabela--empilhavel .tabela__recuo {
+    display: none;
+  }
+
+  .tabela--empilhavel .tabela__anexo {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .tabela--empilhavel tr:has(+ .tabela__anexo) {
+    border-bottom: 0;
+  }
+
+  .tabela--empilhavel .tabela__anexo td {
+    display: block;
+    text-align: left;
+  }
+
+  .tabela--empilhavel .tabela__anexo td::before {
+    display: block;
+    margin-bottom: 2px;
+  }
+}
+
+@container tabela (max-width: 339px) {
+  .tabela--empilhavel tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

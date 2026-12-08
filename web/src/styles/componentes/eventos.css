@@ -105,13 +105,13 @@
 
 .evento__elos {
   display: inline-flex;
-  gap: 2px;
+  gap: 3px;
 }
 
 .evento__elo {
-  width: 10px;
-  height: 6px;
-  border: 1.5px solid var(--tinta);
+  width: 4px;
+  height: 12px;
+  background: var(--tinta);
 }
 
 .evento__motivo {

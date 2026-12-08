@@ -7,7 +7,7 @@ import { Cronometro } from '../components/Cronometro';
 import { Vazio } from '../components/Estados';
 import { ListaPaginada } from '../components/ListaPaginada';
 import { IndicadorDeNivel } from '../components/Marca';
-import { Glifo, Sinal } from '../components/Sinal';
+import { Glifo, SinalDeDesvio } from '../components/Sinal';
 import { useReunioes } from '../lib/consultas';
 import { OPCOES_DE_NIVEL, OPCOES_DE_TURNO, comOpcaoTodos, lerOpcao } from '../lib/opcoes-de-filtro';
 import {
@@ -27,7 +27,7 @@ const COLUNAS = [
   ['nivel', 'Nível'],
   ['reuniao', 'Reunião'],
   ['status', 'Status'],
-  ['crono', 'Cronômetro · régua de 60 min'],
+  ['crono', 'Cronômetro'],
   ['presenca', 'Presença'],
   ['piaps', 'PIAPS'],
   ['planos', 'Planos abertos'],
@@ -165,7 +165,7 @@ function LinhaDaReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
       </div>
 
       <Celula area="status" rotulo="Status">
-        <Sinal rotulo={rotuloStatus(reuniao.status)} contexto="Status" />
+        <SinalDeDesvio rotulo={rotuloStatus(reuniao.status)} contexto="Status" />
       </Celula>
 
       <Celula area="crono" rotulo="Cronômetro">
@@ -203,7 +203,7 @@ function LinhaDaReuniao({ reuniao }: { reuniao: ReuniaoListada }) {
       </Celula>
 
       <Celula area="alerta" rotulo="Alerta">
-        <Sinal rotulo={rotuloNivelAlerta(reuniao.nivel_alerta)} />
+        <SinalDeDesvio rotulo={rotuloNivelAlerta(reuniao.nivel_alerta)} contexto="Alerta" />
       </Celula>
     </>
   );

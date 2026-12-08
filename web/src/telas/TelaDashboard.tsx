@@ -247,49 +247,63 @@ function TabelaDeMedicoes({ periodo, medicoes }: { periodo: string; medicoes: Kp
       role="region"
       aria-label={`Medições de ${formatarData(periodo)}`}
     >
-      <table className="tabela">
-        <thead>
-          <tr>
-            <th scope="col">Indicador</th>
-            <th scope="col" className="num">
+      <table role="table" className="tabela tabela--empilhavel">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">
+              Indicador
+            </th>
+            <th role="columnheader" scope="col" className="num">
               Real
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Override
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Efetivo
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Acumulado
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Meta
             </th>
-            <th scope="col">Origem</th>
-            <th scope="col">Semáforo</th>
+            <th role="columnheader" scope="col">
+              Origem
+            </th>
+            <th role="columnheader" scope="col">
+              Semáforo
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {medicoes.map((medicao) => (
-            <tr key={medicao.medicao_id}>
-              <th scope="row">{medicao.nome}</th>
-              <td className="num dado">{formatarValor(medicao.real, medicao.unidade)}</td>
-              <td className="num dado">
+            <tr role="row" key={medicao.medicao_id}>
+              <th role="rowheader" scope="row" data-rotulo="Indicador">
+                {medicao.nome}
+              </th>
+              <td role="cell" data-rotulo="Real" className="num dado">
+                {formatarValor(medicao.real, medicao.unidade)}
+              </td>
+              <td role="cell" data-rotulo="Override" className="num dado">
                 {medicao.override_valor === null
                   ? '—'
                   : formatarValor(medicao.override_valor, medicao.unidade)}
               </td>
-              <td className="num dado tabela__forte">
+              <td role="cell" data-rotulo="Efetivo" className="num dado tabela__forte">
                 {formatarValor(medicao.valor_efetivo, medicao.unidade)}
               </td>
-              <td className="num dado">{formatarValor(medicao.acumulado, medicao.unidade)}</td>
-              <td className="num dado">
+              <td role="cell" data-rotulo="Acumulado" className="num dado">
+                {formatarValor(medicao.acumulado, medicao.unidade)}
+              </td>
+              <td role="cell" data-rotulo="Meta" className="num dado">
                 {formatarValor(medicao.meta, medicao.unidade)}
                 <span className="tabela__nota">{textoDoPeriodo(medicao.tipo_periodo)}</span>
               </td>
-              <td className="tabela__codigo">{medicao.origem}</td>
-              <td>
+              <td role="cell" data-rotulo="Origem" className="tabela__codigo">
+                {medicao.origem}
+              </td>
+              <td role="cell" data-rotulo="Semáforo">
                 <Sinal rotulo={rotuloSemaforo(medicao.semaforo)} contexto="Semáforo" />
               </td>
             </tr>
@@ -309,23 +323,29 @@ function SnapshotsDaJanela({ snapshots }: { snapshots: readonly Snapshot[] }) {
         role="region"
         aria-label="Tabela de snapshots da janela"
       >
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th scope="col">Snapshot</th>
-              <th scope="col">Período</th>
+        <table role="table" className="tabela tabela--empilhavel">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">
+                Snapshot
+              </th>
+              <th role="columnheader" scope="col">
+                Período
+              </th>
               {CAMPOS_DO_SNAPSHOT.map((campo) => (
-                <th key={campo.chave} scope="col" className="num">
+                <th key={campo.chave} role="columnheader" scope="col" className="num">
                   {campo.nome}
                 </th>
               ))}
-              <th scope="col">Tendência</th>
+              <th role="columnheader" scope="col">
+                Tendência
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {snapshots.map((snapshot) => (
-              <tr key={snapshot.id}>
-                <th scope="row" className="dado">
+              <tr role="row" key={snapshot.id}>
+                <th role="rowheader" scope="row" data-rotulo="Snapshot" className="dado">
                   #{snapshot.id}
                   {snapshot.recalculado && (
                     <>
@@ -334,13 +354,15 @@ function SnapshotsDaJanela({ snapshots }: { snapshots: readonly Snapshot[] }) {
                     </>
                   )}
                 </th>
-                <td className="dado">{formatarData(snapshot.periodo)}</td>
+                <td role="cell" data-rotulo="Período" className="dado">
+                  {formatarData(snapshot.periodo)}
+                </td>
                 {CAMPOS_DO_SNAPSHOT.map((campo) => (
-                  <td key={campo.chave} className="num dado">
+                  <td role="cell" key={campo.chave} data-rotulo={campo.nome} className="num dado">
                     {formatarValor(snapshot[campo.chave], UNIDADE_DO_SNAPSHOT)}
                   </td>
                 ))}
-                <td>
+                <td role="cell" data-rotulo="Tendência">
                   <Sinal rotulo={rotuloTendencia(snapshot.tendencia)} contexto="Tendência" />
                 </td>
               </tr>

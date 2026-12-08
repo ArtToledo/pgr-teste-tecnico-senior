@@ -43,10 +43,22 @@ export function Sinal({ rotulo, contexto }: Props) {
   );
 }
 
-export function SinalDeDesvio({ rotulo, contexto }: Props): never {
-  throw new Error(`nao implementado: ${rotulo.texto} ${String(contexto)}`);
-}
+export function SinalDeDesvio({
+  rotulo,
+  contexto,
+  semTraco = false,
+}: Props & { semTraco?: boolean }) {
+  if (!rotulo.esperado) return <Sinal rotulo={rotulo} contexto={contexto} />;
 
+  return (
+    <span className="sinal sinal--esperado" data-tom={rotulo.tom} data-esperado="true">
+      {!semTraco && <span className="sinal__traco" aria-hidden="true" />}
+      <span className="visually-hidden">
+        {contexto === undefined ? rotulo.texto : `${contexto}: ${rotulo.texto}`}
+      </span>
+    </span>
+  );
+}
 export function Marcador({ children }: { children: string }) {
   return <span className="marcador">{children}</span>;
 }

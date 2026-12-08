@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { EscalonamentoDoPiap } from '../api/contrato';
 import { formatarDataHora } from '../lib/formatar';
 import { NIVEIS } from '../lib/opcoes-de-filtro';
-import { posicaoDoNivel, Simbolo } from './Marca';
+import { posicaoDoNivel, SimboloCompacto } from './Marca';
 
 export function CadeiaDeEscalonamento({ passos }: { passos: readonly EscalonamentoDoPiap[] }) {
   if (passos.length === 0) {
@@ -14,7 +14,7 @@ export function CadeiaDeEscalonamento({ passos }: { passos: readonly Escalonamen
       {passos.map((passo) => (
         <li key={passo.id} className="cadeia__passo">
           <span className="cadeia__salto">
-            <Simbolo acesos={posicaoDoNivel(passo.nivel_destino)} />
+            <SimboloCompacto acesos={posicaoDoNivel(passo.nivel_destino)} />
             <span className="dado">
               {passo.nivel_origem}
               <span aria-hidden="true"> → </span>

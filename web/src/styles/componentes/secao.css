@@ -109,11 +109,6 @@
   font-weight: 500;
 }
 
-.cadeia__salto .simbolo {
-  width: 16px;
-  height: 16px;
-}
-
 .cadeia__motivo {
   color: var(--tinta-2);
   font-size: 13px;

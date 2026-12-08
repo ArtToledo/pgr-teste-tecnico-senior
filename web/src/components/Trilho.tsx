@@ -1,3 +1,4 @@
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { PLANTA_PADRAO, type Rota, type Tela } from '../lib/rotas';
 import { Elo } from '../lib/navegacao';
 import { useTema } from '../lib/tema';
@@ -24,6 +25,15 @@ const ABAS: readonly { tela: Tela; texto: string; curto?: string; destino: Rota 
 
 export function Trilho({ ativa }: { ativa: Tela | undefined }) {
   const [tema, alternarTema] = useTema();
+  const idDaLegenda = useId();
+  const [legendaAberta, setLegendaAberta] = useState(false);
+  const botaoDaLegenda = useRef<HTMLButtonElement>(null);
+
+  const fecharComEsc = (evento: KeyboardEvent) => {
+    if (evento.key !== 'Escape' || !legendaAberta) return;
+    setLegendaAberta(false);
+    botaoDaLegenda.current?.focus();
+  };
 
   return (
     <header className="trilho">
@@ -56,8 +66,14 @@ export function Trilho({ ativa }: { ativa: Tela | undefined }) {
           </ol>
         </nav>
 
-        <section className="trilho__legenda" aria-labelledby="legenda-titulo">
-          <h2 className="rotulo" id="legenda-titulo">
+        <section
+          className="trilho__legenda"
+          id={idDaLegenda}
+          aria-labelledby={`${idDaLegenda}-titulo`}
+          data-aberta={legendaAberta}
+          onKeyDown={fecharComEsc}
+        >
+          <h2 className="rotulo" id={`${idDaLegenda}-titulo`}>
             Legenda dos sinais
           </h2>
           <ul>
@@ -77,6 +93,28 @@ export function Trilho({ ativa }: { ativa: Tela | undefined }) {
         </section>
 
         <div className="trilho__pe">
+          <button
+            type="button"
+            ref={botaoDaLegenda}
+            className="trilho__botao-legenda"
+            aria-expanded={legendaAberta}
+            aria-controls={idDaLegenda}
+            onClick={() => setLegendaAberta((aberta) => !aberta)}
+            onKeyDown={fecharComEsc}
+          >
+            <span className="trilho__glifos" aria-hidden="true">
+              <span data-tom="ok">
+                <Glifo glifo="circulo" />
+              </span>
+              <span data-tom="atencao">
+                <Glifo glifo="triangulo" />
+              </span>
+              <span data-tom="critico">
+                <Glifo glifo="losango" />
+              </span>
+            </span>
+            <span className="trilho__texto-legenda">Legenda dos sinais</span>
+          </button>
           <button
             type="button"
             className="trilho__tema"

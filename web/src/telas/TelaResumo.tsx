@@ -207,52 +207,64 @@ function Indicadores({ indicadores }: { indicadores: IndicadorDaReuniao[] }) {
 
   return (
     <div className="tabela-rolavel" tabIndex={0} role="region" aria-label="Tabela de indicadores">
-      <table className="tabela">
-        <thead>
-          <tr>
-            <th scope="col">Indicador</th>
-            <th scope="col">Período</th>
-            <th scope="col" className="num">
+      <table role="table" className="tabela tabela--empilhavel">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">
+              Indicador
+            </th>
+            <th role="columnheader" scope="col">
+              Período
+            </th>
+            <th role="columnheader" scope="col" className="num">
               Real
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Override
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Efetivo
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Acumulado
             </th>
-            <th scope="col" className="num">
+            <th role="columnheader" scope="col" className="num">
               Meta
             </th>
-            <th scope="col">Semáforo</th>
+            <th role="columnheader" scope="col">
+              Semáforo
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {indicadores.map((indicador) => (
-            <tr key={indicador.id}>
-              <th scope="row">
+            <tr role="row" key={indicador.id}>
+              <th role="rowheader" scope="row" data-rotulo="Indicador">
                 {indicador.nome}
                 <span className="tabela__nota">{indicador.origem}</span>
               </th>
-              <td className="dado">{formatarData(indicador.periodo)}</td>
-              <td className="num dado">{formatarValor(indicador.real, indicador.unidade)}</td>
-              <td className="num dado">
+              <td role="cell" data-rotulo="Período" className="dado">
+                {formatarData(indicador.periodo)}
+              </td>
+              <td role="cell" data-rotulo="Real" className="num dado">
+                {formatarValor(indicador.real, indicador.unidade)}
+              </td>
+              <td role="cell" data-rotulo="Override" className="num dado">
                 {indicador.override_valor === null
                   ? '—'
                   : formatarValor(indicador.override_valor, indicador.unidade)}
               </td>
-              <td className="num dado tabela__forte">
+              <td role="cell" data-rotulo="Efetivo" className="num dado tabela__forte">
                 {formatarValor(indicador.valor_efetivo, indicador.unidade)}
               </td>
-              <td className="num dado">{formatarValor(indicador.acumulado, indicador.unidade)}</td>
-              <td className="num dado">
+              <td role="cell" data-rotulo="Acumulado" className="num dado">
+                {formatarValor(indicador.acumulado, indicador.unidade)}
+              </td>
+              <td role="cell" data-rotulo="Meta" className="num dado">
                 {formatarValor(indicador.meta, indicador.unidade)}
                 <span className="tabela__nota">{textoDoPeriodo(indicador.tipo_periodo)}</span>
               </td>
-              <td>
+              <td role="cell" data-rotulo="Semáforo">
                 <Sinal rotulo={rotuloSemaforo(indicador.semaforo)} contexto="Semáforo" />
               </td>
             </tr>
@@ -273,26 +285,40 @@ function Planos({ planos }: { planos: PlanoDeAcao[] }) {
       role="region"
       aria-label="Tabela de planos de ação"
     >
-      <table className="tabela tabela--planos">
-        <thead>
-          <tr>
-            <th scope="col">Plano</th>
-            <th scope="col">Contramedida</th>
-            <th scope="col">Dono</th>
-            <th scope="col">Prazo</th>
-            <th scope="col">Status</th>
-            <th scope="col">Semáforo</th>
+      <table role="table" className="tabela tabela--planos tabela--empilhavel">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">
+              Plano
+            </th>
+            <th role="columnheader" scope="col">
+              Contramedida
+            </th>
+            <th role="columnheader" scope="col">
+              Dono
+            </th>
+            <th role="columnheader" scope="col">
+              Prazo
+            </th>
+            <th role="columnheader" scope="col">
+              Status
+            </th>
+            <th role="columnheader" scope="col">
+              Semáforo
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {planos.map((plano) => (
             <Fragment key={plano.id}>
-              <tr>
-                <th scope="row" className="dado">
+              <tr role="row">
+                <th role="rowheader" scope="row" data-rotulo="Plano" className="dado">
                   #{plano.id}
                 </th>
-                <td className="tabela__texto">{plano.descricao}</td>
-                <td>
+                <td role="cell" data-rotulo="Contramedida" className="tabela__texto">
+                  {plano.descricao}
+                </td>
+                <td role="cell" data-rotulo="Dono">
                   {plano.dono === null ? (
                     'Não informado'
                   ) : (
@@ -302,11 +328,13 @@ function Planos({ planos }: { planos: PlanoDeAcao[] }) {
                     </>
                   )}
                 </td>
-                <td className="dado">{formatarData(plano.prazo)}</td>
-                <td>
+                <td role="cell" data-rotulo="Prazo" className="dado">
+                  {formatarData(plano.prazo)}
+                </td>
+                <td role="cell" data-rotulo="Status">
                   <Sinal rotulo={rotuloStatus(plano.status)} contexto="Status" />
                 </td>
-                <td>
+                <td role="cell" data-rotulo="Semáforo">
                   {plano.semaforo === '' ? (
                     '—'
                   ) : (
@@ -315,9 +343,9 @@ function Planos({ planos }: { planos: PlanoDeAcao[] }) {
                 </td>
               </tr>
               {plano.comentarios.length > 0 && (
-                <tr className="tabela__anexo">
-                  <td />
-                  <td colSpan={5}>
+                <tr role="row" className="tabela__anexo">
+                  <td role="cell" className="tabela__recuo" />
+                  <td role="cell" data-rotulo="Comentários" colSpan={5}>
                     <ul className="comentarios comentarios--compacto">
                       {plano.comentarios.map((comentario, indice) => (
                         <li key={indice} className="comentario">

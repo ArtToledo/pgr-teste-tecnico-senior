@@ -182,6 +182,10 @@
   left: 15px;
 }
 
+.trilho__botao-legenda {
+  display: none;
+}
+
 .trilho__assinatura {
   font: 400 11px/16px var(--fonte-dado);
   color: var(--trilho-apagado);
@@ -206,7 +210,8 @@
     grid-template-columns: 1fr auto;
     grid-template-areas:
       'marca pe'
-      'nav nav';
+      'nav nav'
+      'legenda legenda';
     gap: 0;
     padding: 0;
     overflow: visible;
@@ -254,6 +259,56 @@
     display: none;
   }
 
+  .trilho__legenda[data-aberta='true'] {
+    grid-area: legenda;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2) var(--e5);
+    padding: var(--e3) var(--e4);
+    border-top: 1px solid var(--trilho-fio);
+  }
+
+  .trilho__legenda ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2) var(--e5);
+  }
+
+  .trilho__botao-legenda {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    min-height: 32px;
+    padding: 0 var(--e2);
+    border: 1px solid var(--trilho-fio);
+    background: none;
+    color: var(--trilho-tinta);
+    font: var(--t-rotulo);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .trilho__botao-legenda[aria-expanded='true'] {
+    background: var(--trilho-fio);
+    border-color: var(--trilho-tinta);
+  }
+
+  .trilho__glifos {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .trilho__glifos > span {
+    display: inline-flex;
+  }
+
+  .trilho__glifos .glifo {
+    width: 10px;
+    height: 10px;
+  }
+
   .trilho__aba[aria-current='page']::before {
     top: auto;
     right: 0;
@@ -265,7 +320,9 @@
     grid-area: pe;
     margin: 0;
     padding: 0 var(--e4);
-    align-content: center;
+    display: flex;
+    align-items: center;
+    gap: var(--e4);
   }
 
   .conteudo {
@@ -286,6 +343,20 @@
   .trilho__tema {
     font-size: 0;
     gap: 0;
+  }
+
+  .trilho__texto-legenda {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .trilho__pe {
+    gap: var(--e3);
+    padding: 0 var(--e3);
   }
 
   .trilho__texto[data-curto] {

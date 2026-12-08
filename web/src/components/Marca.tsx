@@ -21,6 +21,33 @@ export function Simbolo({ acesos = BARRAS.length }: { acesos?: number }) {
   );
 }
 
+const DEGRAUS_COMPACTOS = [4, 7, 10, 13, 16] as const;
+
+export function SimboloCompacto({ acesos }: { acesos: number }) {
+  return (
+    <svg
+      className="simbolo-compacto"
+      viewBox="0 0 23 16"
+      width="23"
+      height="16"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {DEGRAUS_COMPACTOS.map((altura, indice) => (
+        <rect
+          key={altura}
+          x={indice * 5}
+          y={16 - altura}
+          width="3"
+          height={altura}
+          data-aceso={indice < acesos}
+        />
+      ))}
+    </svg>
+  );
+}
+
 export function Logotipo() {
   return (
     <svg className="logotipo" viewBox="0 0 114 24" role="img" aria-label="Cadência">

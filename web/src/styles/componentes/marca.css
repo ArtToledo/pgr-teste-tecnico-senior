@@ -13,7 +13,14 @@
   fill: currentColor;
 }
 
-.simbolo [data-aceso='false'] {
+.simbolo-compacto {
+  display: block;
+  flex: none;
+  fill: currentColor;
+}
+
+.simbolo [data-aceso='false'],
+.simbolo-compacto [data-aceso='false'] {
   fill: var(--vazio-grafico);
 }
 
